@@ -1,0 +1,452 @@
+[
+  {
+    "id": 1,
+    "created_at": "2024-12-28 15:04:59.969456",
+    "updated_at": "2024-12-28 15:04:59.969464",
+    "population": "الأطفال والمراهقون ممن هم في سن 6 سنوات أو أكبر",
+    "recommendation": "**التوصية الطبية:** بأن يقوم الأطباء بتقديم أو إحالة الأطفال والمراهقين الذين تبلغ أعمارهم 6 سنوات أو أكثر، ولديهم مؤشر كتلة جسم (BMI) مرتفع (عند أو فوق الشريحة المئوية 95 للعمر والجنس)، إلى تدخلات سلوكية شاملة ومكثفة.\r\n\r\nراجع قسم اعتبارات الممارسة لمزيدٍ من المعلومات حول التدخلات السلوكية.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/obesity-in-children-and-adolescents-screening"
+  },
+  {
+    "id": 2,
+    "created_at": "2024-12-28 15:05:01.284536",
+    "updated_at": "2024-12-28 15:05:01.284545",
+    "population": "البالغون المقيمون في المجتمع ممن هم في سن 65 عامًا أو أكثر",
+    "recommendation": "**التوصية الطبية:** باتباع تدخلات تمارين رياضية للوقاية من السقوط لدى البالغين المقيمين في المجتمع ممن تبلغ أعمارهم 65 عامًا أو أكثر ويواجهون زيادة في خطر السقوط.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/falls-prevention-community-dwelling-older-adults-interventions"
+  },
+  {
+    "id": 4,
+    "created_at": "2024-12-28 15:05:03.410293",
+    "updated_at": "2024-12-28 15:05:03.410298",
+    "population": "النساء اللواتي تتراوح أعمارهن بين 40 و74 عامًا",
+    "recommendation": "**التوصية الطبية:** بإجراء التصوير الشعاعي للثدي كل سنتين للنساء اللواتي تتراوح أعمارهن بين 40 و74 عامًا.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-screening"
+  },
+  {
+    "id": 6,
+    "created_at": "2024-12-28 15:05:06.12851",
+    "updated_at": "2024-12-28 15:05:06.128521",
+    "population": "المراهقون والبالغون المعرضون لخطر متزايد للإصابة بفيروس نقص المناعة البشرية (HIV)",
+    "recommendation": "**التوصية الطبية:** بأن يصف الأطباء العلاج الوقائي قبل التعرض (PrEP) باستخدام العلاج المضاد للفيروسات القهقرية الفعّال للأشخاص المعرضين لخطر متزايد للإصابة بعدوى فيروس نقص المناعة البشرية (HIV)، وذلك لتقليل خطر الإصابة بالفيروس.\r\n\r\nراجع قسم اعتبارات الممارسة لمزيد من المعلومات حول تحديد الأشخاص المعرضين لمخاطر أعلى وحول العلاج المضاد للفيروسات القهقرية الفعّال.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/prevention-of-human-immunodeficiency-virus-hiv-infection-pre-exposure-prophylaxis"
+  },
+  {
+    "id": 7,
+    "created_at": "2024-12-28 15:05:07.93491",
+    "updated_at": "2024-12-28 15:05:07.934925",
+    "population": "الأشخاص الذين يخططون للحمل أو الذين يمكنهم أن يصبحوا حوامل",
+    "recommendation": "**التوصية الطبية:** تذكر بأن يتناول جميع الأشخاص الذين يخططون للحمل أو الذين يمكنهم أن يصبحوا حوامل مكملًا يوميًا يحتوي على 0.4 إلى 0.8 ملغم (400 إلى 800 ميكروغرام) من حمض الفوليك.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/folic-acid-for-the-prevention-of-neural-tube-defects-preventive-medication"
+  },
+  {
+    "id": 8,
+    "created_at": "2024-12-28 15:05:09.29037",
+    "updated_at": "2024-12-28 15:05:09.290376",
+    "population": "البالغون الذين تبلغ أعمارهم 64 عامًا أو أقل، بما في ذلك الحوامل ومن هن في فترة ما بعد الولادة",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن اضطرابات القلق لدى البالغين، بما في ذلك الحوامل ومن هن في فترة ما بعد الولادة.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/anxiety-adults-screening"
+  },
+  {
+    "id": 9,
+    "created_at": "2024-12-28 15:05:11.467566",
+    "updated_at": "2024-12-28 15:05:11.467576",
+    "population": "البالغون، بمن فيهم الحوامل ومن هن في فترة ما بعد الولادة، والبالغون الأكبر سنًا (65 عامًا أو أكثر)",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الاكتئاب لدى البالغين، بما في ذلك الحوامل ومن هن في فترة ما بعد الولادة، وكذلك لدى كبار السن.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-depression-suicide-risk-adults"
+  },
+  {
+    "id": 10,
+    "created_at": "2024-12-28 15:05:12.872357",
+    "updated_at": "2024-12-28 15:05:12.872368",
+    "population": "البالغون الذين لا يعانون من أعراض ولكنهم معرضون لخطر متزايد للإصابة بالسل الكامن (LTBI)",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن السل الكامن (LTBI) في الفئات السكانية المعرضة لخطر متزايد.\r\n\r\nراجع قسم \"تقييم المخاطر\" لمزيد من المعلومات حول البالغين المعرضين لخطر متزايد.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/latent-tuberculosis-infection-screening"
+  },
+  {
+    "id": 11,
+    "created_at": "2024-12-28 15:05:14.368733",
+    "updated_at": "2024-12-28 15:05:14.368746",
+    "population": "الأطفال والمراهقون الذين تتراوح أعمارهم بين 8 و18 عامًا",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن القلق لدى الأطفال والمراهقين الذين تتراوح أعمارهم بين 8 و18 عامًا.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-anxiety-children-adolescents"
+  },
+  {
+    "id": 12,
+    "created_at": "2024-12-28 15:05:15.735829",
+    "updated_at": "2024-12-28 15:05:15.735839",
+    "population": "المراهقون الذين تتراوح أعمارهم بين 12 و18 عامًا",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الاضطراب الاكتئابي الشديد (MDD) لدى المراهقين الذين تتراوح أعمارهم بين 12 و18 عامًا.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-depression-suicide-risk-children-adolescents"
+  },
+  {
+    "id": 13,
+    "created_at": "2024-12-28 15:05:17.071704",
+    "updated_at": "2024-12-28 15:05:17.071852",
+    "population": "المراهقون والبالغون غير الحوامل الذين لا تظهر عليهم أعراض ولكنهم معرضون لخطر متزايد للإصابة بعدوى الزهري",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الإصابة بعدوى الزهري لدى الأفراد المعرضين لخطر متزايد للإصابة.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/syphilis-infection-nonpregnant-adults-adolescents-screening"
+  },
+  {
+    "id": 14,
+    "created_at": "2024-12-28 15:05:18.251002",
+    "updated_at": "2024-12-28 15:05:18.251015",
+    "population": "البالغون الذين تتراوح أعمارهم بين 40 و75 عامًا ويملكون عامل خطر واحد أو أكثر للإصابة بأمراض القلب والأوعية الدموية، مع تقدير لخطر الإصابة بأمراض القلب والأوعية الدموية بنسبة 10% أو أكثر خلال 10 سنوات",
+    "recommendation": "**التوصية الطبية:** بأن يصف الأطباء دواء الستاتين للوقاية الأولية من أمراض القلب والأوعية الدموية لدى البالغين الذين تتراوح أعمارهم بين 40 و75 عامًا ولديهم عامل خطر واحد أو أكثر (مثل خلل الدهون في الدم أو السكري أو ارتفاع ضغط الدم أو التدخين) وتقدير لخطر حدوث حدث قلبي وعائي بنسبة 10% أو أكثر خلال 10 سنوات.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/statin-use-in-adults-preventive-medication"
+  },
+  {
+    "id": 16,
+    "created_at": "2024-12-28 15:05:19.786842",
+    "updated_at": "2024-12-28 15:05:19.786858",
+    "population": "البالغون ممن هم في سن 18 عامًا أو أكبر ولا يعانون من عوامل خطر معروفة للإصابة بأمراض القلب والأوعية الدموية",
+    "recommendation": "**التوصية الطبية:** بأن يحدد الأطباء بشكل فردي قرار تقديم أو إحالة البالغين الذين لا يعانون من عوامل خطر لأمراض القلب والأوعية الدموية إلى تدخلات التوعية السلوكية لتعزيز النظام الغذائي الصحي والنشاط البدني.\r\n\r\nراجع قسم \"اعتبارات الممارسة\" لمعرفة المعلومات حول تحديد المرضى الذين قد يستفيدون أكثر من هذه الخدمة.",
+    "grade": "C",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/healthy-lifestyle-and-physical-activity-for-cvd-prevention-adults-without-known-risk-factors-behavioral-counseling"
+  },
+  {
+    "id": 34,
+    "created_at": "2024-12-28 15:05:38.503103",
+    "updated_at": "2024-12-28 15:05:38.503107",
+    "population": "البالغون الذين لديهم عوامل خطر الإصابة بأمراض القلب والأوعية الدموية",
+    "recommendation": "**التوصية الطبية:** بتقديم أو إحالة البالغين الذين لديهم عوامل خطر للإصابة بأمراض القلب والأوعية الدموية إلى تدخلات التوعية السلوكية لتعزيز النظام الغذائي الصحي والنشاط البدني.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/healthy-diet-and-physical-activity-counseling-adults-with-high-risk-of-cvd"
+  },
+  {
+    "id": 17,
+    "created_at": "2024-12-28 15:05:21.009244",
+    "updated_at": "2024-12-28 15:05:21.009253",
+    "population": "البالغون الذين تتراوح أعمارهم بين 40 و59 عامًا ويملكون خطرًا للإصابة بأمراض القلب والأوعية الدموية بنسبة 10% أو أكثر خلال 10 سنوات",
+    "recommendation": "يجب أن يكون قرار البدء في استخدام الأسبرين بجرعة منخفضة للوقاية الأولية من أمراض القلب والأوعية الدموية لدى البالغين الذين تتراوح أعمارهم بين 40 و59 عامًا ولديهم خطر بنسبة 10% أو أكثر خلال 10 سنوات قرارًا فرديًا. تشير الأدلة إلى أن الفائدة الصافية لاستخدام الأسبرين في هذه الفئة ضئيلة. الأشخاص الذين لا يرتفع لديهم خطر النزيف والذين على استعداد لتناول الأسبرين بجرعة منخفضة يوميًا هم الأكثر احتمالًا للاستفادة.",
+    "grade": "C",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/aspirin-to-prevent-cardiovascular-disease-preventive-medication"
+  },
+  {
+    "id": 18,
+    "created_at": "2024-12-28 15:05:22.242798",
+    "updated_at": "2024-12-28 15:05:22.242804",
+    "population": "الأطفال الذين تقل أعمارهم عن 5 سنوات",
+    "recommendation": "**التوصية الطبية:** بأن يصف أطباء الرعاية الأولية مكملات الفلورايد الفموية اعتبارًا من عمر 6 أشهر للأطفال الذين يفتقر مصدر مياههم إلى كمية كافية من الفلورايد.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/prevention-of-dental-caries-in-children-younger-than-age-5-years-screening-and-interventions1"
+  },
+  {
+    "id": 20,
+    "created_at": "2024-12-28 15:05:23.823455",
+    "updated_at": "2024-12-28 15:05:23.823461",
+    "population": "الحوامل المعرضات لخطر مرتفع للإصابة بمقدمات الارتعاج (preeclampsia)",
+    "recommendation": "**التوصية الطبية:** باستخدام الأسبرين بجرعة منخفضة (81 ملغم/اليوم) كدواء وقائي بعد الأسبوع الثاني عشر من الحمل لدى الحوامل المعرضات لخطر مرتفع للإصابة بمقدمات الارتعاج.\r\n\r\nراجع قسم اعتبارات الممارسة لمزيدٍ من المعلومات حول عوامل الخطر المرتفعة وجرعة الأسبرين.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/low-dose-aspirin-use-for-the-prevention-of-morbidity-and-mortality-from-preeclampsia-preventive-medication"
+  },
+  {
+    "id": 21,
+    "created_at": "2024-12-28 15:05:25.051524",
+    "updated_at": "2024-12-28 15:05:25.051538",
+    "population": "النساء النشطات جنسيًا، بما في ذلك الحوامل",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الكلاميديا لدى جميع النساء النشطات جنسيًا اللواتي يبلغن من العمر 24 عامًا أو أقل، وكذلك لدى النساء اللواتي يبلغن 25 عامًا أو أكثر ويواجهن زيادة في خطر الإصابة بالعدوى.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/chlamydia-and-gonorrhea-screening"
+  },
+  {
+    "id": 23,
+    "created_at": "2024-12-28 15:05:26.618895",
+    "updated_at": "2024-12-28 15:05:26.618904",
+    "population": "البالغون الذين تتراوح أعمارهم بين 35 و70 عامًا ولا تظهر عليهم أعراض، ويعانون من زيادة الوزن أو السمنة",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن مقدمات السكري وداء السكري من النوع الثاني لدى البالغين الذين تتراوح أعمارهم بين 35 و70 عامًا ويعانون من زيادة الوزن أو السمنة. ينبغي على الأطباء تقديم التدخلات الوقائية الفعالة للمرضى المصابين بمقدمات السكري أو إحالتهم إليها.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-for-prediabetes-and-type-2-diabetes"
+  },
+  {
+    "id": 24,
+    "created_at": "2024-12-28 15:05:27.810359",
+    "updated_at": "2024-12-28 15:05:27.810367",
+    "population": "الحوامل اللواتي لا تظهر عليهن أعراض عند الأسبوع 24 من الحمل أو بعده",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن سكري الحمل لدى الحوامل اللواتي لا تظهر عليهن أعراض عند الأسبوع 24 من الحمل أو بعده.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/gestational-diabetes-screening"
+  },
+  {
+    "id": 25,
+    "created_at": "2024-12-28 15:05:29.890883",
+    "updated_at": "2024-12-28 15:05:29.890893",
+    "population": "الحوامل",
+    "recommendation": "**التوصية الطبية:** بأن يقدم الأطباء للحوامل تدخلات استشارية سلوكية فعالة تهدف إلى تعزيز زيادة وزن صحية ومنع زيادة الوزن المفرطة خلال الحمل.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/healthy-weight-and-weight-gain-during-pregnancy-behavioral-counseling-interventions"
+  },
+  {
+    "id": 26,
+    "created_at": "2024-12-28 15:05:31.119993",
+    "updated_at": "2024-12-28 15:05:31.120003",
+    "population": "البالغون الذين تتراوح أعمارهم بين 50 و75 عامًا",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن سرطان القولون والمستقيم لدى جميع البالغين الذين تتراوح أعمارهم بين 50 و75 عامًا.\r\n\r\nراجع قسم \"اعتبارات الممارسة\" والجدول 1 للاطلاع على تفاصيل استراتيجيات الفحص.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/colorectal-cancer-screening"
+  },
+  {
+    "id": 29,
+    "created_at": "2024-12-28 15:05:32.923841",
+    "updated_at": "2024-12-28 15:05:32.923852",
+    "population": "البالغون ممن هم في سن 18 عامًا أو أكبر ولا يعانون من ارتفاع ضغط دم معروف",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن ارتفاع ضغط الدم لدى البالغين ممن هم في سن 18 عامًا أو أكبر باستخدام قياسات ضغط الدم في العيادة. كما توصي فرقة الخدمات الوقائية الأمريكية (USPSTF) بالحصول على قياسات ضغط الدم خارج البيئة السريرية للتحقق التشخيصي قبل بدء العلاج.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hypertension-in-adults-screening"
+  },
+  {
+    "id": 30,
+    "created_at": "2024-12-28 15:05:34.215465",
+    "updated_at": "2024-12-28 15:05:34.215476",
+    "population": "البالغون الذين تتراوح أعمارهم بين 50 و80 عامًا، ولديهم تاريخ تدخين يبلغ 20 علبة/سنة وما زالوا يدخنون حاليًا أو أقلعوا خلال السنوات الـ15 الماضية",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات سنوية للكشف عن سرطان الرئة باستخدام التصوير المقطعي المحوسب بجرعة منخفضة (LDCT) لدى البالغين الذين تتراوح أعمارهم بين 50 و80 عامًا ولديهم تاريخ تدخين يبلغ 20 علبة/سنة، وما زالوا يدخنون حاليًا أو أقلعوا خلال الـ15 سنة الماضية. يجب إيقاف الفحص بمجرد مرور 15 عامًا على التوقف عن التدخين أو إذا ظهرت مشكلة صحية تحد بشكل كبير من متوسط العمر المتوقع أو من القدرة أو الرغبة في إجراء جراحة شافية للرئة.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/lung-cancer-screening"
+  },
+  {
+    "id": 31,
+    "created_at": "2024-12-28 15:05:35.596072",
+    "updated_at": "2024-12-28 15:05:35.596082",
+    "population": "البالغون غير الحوامل",
+    "recommendation": "**التوصية الطبية:** بأن يسأل الأطباء جميع البالغين عن استخدام التبغ، وينصحوهم بالتوقف عن استخدامه، ويقدموا لهم تدخلات سلوكية وعلاجات دوائية معتمدة من إدارة الغذاء والدواء الأمريكية (FDA) لمساعدة البالغين غير الحوامل الذين يستخدمون التبغ على الإقلاع.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/tobacco-use-in-adults-and-pregnant-women-counseling-and-interventions"
+  },
+  {
+    "id": 33,
+    "created_at": "2024-12-28 15:05:37.22993",
+    "updated_at": "2024-12-28 15:05:37.22995",
+    "population": "المراهقون والبالغون المعرضون لخطر متزايد للإصابة بالعدوى",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الإصابة بفيروس التهاب الكبد (HBV) لدى المراهقين والبالغين المعرضين لخطر متزايد للإصابة.\r\n\r\nراجع قسم اعتبارات الممارسة للاطلاع على وصف المراهقين والبالغين المعرضين لخطر متزايد للإصابة.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hepatitis-b-virus-infection-screening"
+  },
+  {
+    "id": 35,
+    "created_at": "2024-12-28 15:05:39.706975",
+    "updated_at": "2024-12-28 15:05:39.706982",
+    "population": "المراهقون والبالغون النشطون جنسيًا والمعرضون لخطر متزايد",
+    "recommendation": "**التوصية الطبية:** بتقديم الاستشارات السلوكية لجميع المراهقين النشطين جنسيًا وللبالغين المعرضين لخطر متزايد للإصابة بالعدوى المنقولة جنسيًا.\r\n\r\nراجع قسم اعتبارات الممارسة لمزيد من المعلومات حول الفئات السكانية المعرضة لخطر متزايد للإصابة بالعدوى المنقولة جنسيًا.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/sexually-transmitted-infections-behavioral-counseling"
+  },
+  {
+    "id": 36,
+    "created_at": "2024-12-28 15:05:40.931303",
+    "updated_at": "2024-12-28 15:05:40.93131",
+    "population": "البالغون ممن هم في سن 18 عامًا أو أكبر",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات عن طريق طرح أسئلة حول تعاطي المخدرات غير الصحي لدى البالغين ممن هم في سن 18 عامًا أو أكبر. يجب تنفيذ الفحص عندما يكون بالإمكان توفير خدمات للتشخيص الدقيق والعلاج الفعال والرعاية المناسبة أو الإحالة إليها.\r\n(يشير الفحص هنا إلى طرح الأسئلة حول تعاطي المخدرات غير الصحي، وليس إلى اختبار العينات البيولوجية.)",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/drug-use-illicit-screening"
+  },
+  {
+    "id": 37,
+    "created_at": "2024-12-28 15:05:42.204228",
+    "updated_at": "2024-12-28 15:05:42.204239",
+    "population": "الأطفال والمراهقون في سن المدرسة الذين لم يبدأوا باستخدام التبغ بعد",
+    "recommendation": "**التوصية الطبية:** بأن يقدم أطباء الرعاية الأولية تدخلات، بما في ذلك التثقيف أو الاستشارة الموجزة، لمنع بدء استخدام التبغ لدى الأطفال والمراهقين في سن المدرسة.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/tobacco-and-nicotine-use-prevention-in-children-and-adolescents-primary-care-interventions"
+  },
+  {
+    "id": 38,
+    "created_at": "2024-12-28 15:05:43.456826",
+    "updated_at": "2024-12-28 15:05:43.456836",
+    "population": "البالغون الذين تتراوح أعمارهم بين 18 و79 عامًا",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن فيروس التهاب الكبد C (HCV) لدى البالغين الذين تتراوح أعمارهم بين 18 و79 عامًا.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hepatitis-c-screening"
+  },
+  {
+    "id": 39,
+    "created_at": "2024-12-28 15:05:44.725947",
+    "updated_at": "2024-12-28 15:05:44.725954",
+    "population": "الرجال الذين تتراوح أعمارهم بين 65 و75 عامًا وقد سبق لهم التدخين",
+    "recommendation": "**التوصية الطبية:** بإجراء فحص لمرة واحدة للكشف عن أم الدم الأبهرية البطنية (AAA) باستخدام الموجات فوق الصوتية لدى الرجال الذين تتراوح أعمارهم بين 65 و75 عامًا والذين سبق لهم التدخين.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/abdominal-aortic-aneurysm-screening"
+  },
+  {
+    "id": 41,
+    "created_at": "2024-12-28 15:05:46.870706",
+    "updated_at": "2024-12-28 15:05:46.870718",
+    "population": "الحوامل",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن البيلة الجرثومية عديمة الأعراض باستخدام مزرعة البول لدى الحوامل.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/asymptomatic-bacteriuria-in-adults-screening"
+  },
+  {
+    "id": 42,
+    "created_at": "2024-12-28 15:05:48.173189",
+    "updated_at": "2024-12-28 15:05:48.173212",
+    "population": "النساء اللواتي يبلغن 35 عامًا أو أكثر والمعرضات لخطر متزايد للإصابة بسرطان الثدي",
+    "recommendation": "**التوصية الطبية:** بأن يعرض الأطباء وصف الأدوية المُخفضة للمخاطر، مثل التاموكسيفين أو الرالوكسيفين أو مثبطات الأروماتاز، للنساء اللواتي يواجهن خطرًا متزايدًا للإصابة بسرطان الثدي ويتمتعن بخطر منخفض للآثار الجانبية للأدوية.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-medications-for-risk-reduction"
+  },
+  {
+    "id": 43,
+    "created_at": "2024-12-28 15:05:49.426034",
+    "updated_at": "2024-12-28 15:05:49.426042",
+    "population": "النساء اللواتي لديهن تاريخ شخصي أو عائلي للإصابة بسرطان الثدي أو المبيض أو قناة فالوب أو البريتوان، أو اللواتي لديهن أصل جيني مرتبط بطفرات جين BRCA1/2",
+    "recommendation": "**التوصية الطبية:** بأن يقوم أطباء الرعاية الأولية بتقييم النساء اللواتي لديهن تاريخ شخصي أو عائلي للإصابة بسرطان الثدي أو المبيض أو قناة فالوب أو البريتوان، أو اللواتي لديهن أصل جيني مرتبط بطفرات جين BRCA1/2، باستخدام أداة تقييم مختصرة ومناسبة للمخاطر العائلية. يجب أن تتلقى النساء اللواتي كانت نتيجة تقييم المخاطر لديهن إيجابية استشارةً وراثية، وإذا استدعى الأمر بعد الاستشارة، فحصًا وراثيًا.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/brca-related-cancer-risk-assessment-genetic-counseling-and-genetic-testing"
+  },
+  {
+    "id": 44,
+    "created_at": "2024-12-28 15:05:50.669994",
+    "updated_at": "2024-12-28 15:05:50.670001",
+    "population": "النساء الحوامل",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الإصابة بفيروس التهاب الكبد B (HBV) لدى النساء الحوامل في أول زيارة قبل الولادة.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hepatitis-b-virus-infection-in-pregnant-women-screening"
+  },
+  {
+    "id": 45,
+    "created_at": "2024-12-28 15:05:51.887719",
+    "updated_at": "2024-12-28 15:05:51.887729",
+    "population": "الحوامل",
+    "recommendation": "**التوصية الطبية:** بأن يجري الأطباء فحوصات للكشف عن فيروس نقص المناعة البشرية (HIV) لدى جميع الحوامل، بما في ذلك اللواتي يقدمن في مرحلة المخاض أو عند الولادة ولا تُعرف حالة إصابتهن بالفيروس.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/human-immunodeficiency-virus-hiv-infection-screening"
+  },
+  {
+    "id": 47,
+    "created_at": "2024-12-28 15:05:53.406699",
+    "updated_at": "2024-12-28 15:05:53.406708",
+    "population": "الحوامل ومن في فترة ما بعد الولادة",
+    "recommendation": "**التوصية الطبية:** بأن يقدم الأطباء أو يحيلوا الحوامل ومن هن في فترة ما بعد الولادة المعرضات لخطر متزايد للاكتئاب المحيط بالولادة إلى تدخلات استشارية.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/perinatal-depression-preventive-interventions"
+  },
+  {
+    "id": 48,
+    "created_at": "2024-12-28 15:05:54.59748",
+    "updated_at": "2024-12-28 15:05:54.597489",
+    "population": "حديثو الولادة",
+    "recommendation": "**التوصية الطبية:** باستخدام دواء موضعي وقائي للعين لجميع حديثي الولادة لمنع الإصابة بالتهاب الملتحمة الوليدي الناجم عن النيسرية البنية.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/ocular-prophylaxis-for-gonococcal-ophthalmia-neonatorum-preventive-medication"
+  },
+  {
+    "id": 49,
+    "created_at": "2024-12-28 15:05:55.852509",
+    "updated_at": "2024-12-28 15:05:55.852523",
+    "population": "البالغون ممن هم في سن 18 عامًا أو أكبر، بما في ذلك النساء الحوامل",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الاستخدام غير الصحي للكحول في مرافق الرعاية الأولية لدى البالغين ممن هم في سن 18 عامًا أو أكبر، بما في ذلك النساء الحوامل، وتقديم تدخلات سلوكية موجزة للأشخاص الذين ينخرطون في شرب محفوف بالمخاطر أو الضار لتقليل تعاطي الكحول غير الصحي.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/unhealthy-alcohol-use-in-adolescents-and-adults-screening-and-behavioral-counseling-interventions"
+  },
+  {
+    "id": 50,
+    "created_at": "2024-12-28 15:05:58.094982",
+    "updated_at": "2024-12-28 15:05:58.095",
+    "population": "النساء في سن الإنجاب",
+    "recommendation": "**التوصية الطبية:** بأن يجري الأطباء فحوصات للكشف عن العنف من الشريك الحميم (IPV) لدى النساء في سن الإنجاب، وأن يقدموا أو يحيلوهن إلى خدمات دعم مستمرة في حال كانت نتيجة الفحص إيجابية.\n\n\n\nاطلع على قسم الاعتبارات السريرية لمزيد من المعلومات حول خدمات الدعم المستمرة والفعّالة لمواجهة العنف من الشريك الحميم، وللحصول على معلومات حول العنف لدى الرجال.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening"
+  },
+  {
+    "id": 51,
+    "created_at": "2024-12-28 15:05:59.340733",
+    "updated_at": "2024-12-28 15:05:59.340743",
+    "population": "البالغون",
+    "recommendation": "**التوصية الطبية:** بأن يقدم الأطباء أو يحيلوا البالغين الذين لديهم مؤشر كتلة جسم (BMI) يبلغ 30 أو أكثر (يُحسب بقسمة الوزن بالكيلوغرام على مربع الطول بالمتر) إلى تدخلات سلوكية مكثفة متعددة المكونات.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/obesity-in-adults-interventions"
+  },
+  {
+    "id": 52,
+    "created_at": "2024-12-28 15:06:00.73854",
+    "updated_at": "2024-12-28 15:06:00.738549",
+    "population": "النساء الحوامل",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات مبكرة للكشف عن الإصابة بعدوى الزهري لدى جميع النساء الحوامل.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/syphilis-infection-in-pregnancy-screening"
+  },
+  {
+    "id": 53,
+    "created_at": "2024-12-28 15:06:01.963213",
+    "updated_at": "2024-12-28 15:06:01.963226",
+    "population": "النساء اللواتي تتراوح أعمارهن بين 21 و65 عامًا",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن سرطان عنق الرحم كل 3 سنوات باستخدام الاختبار الخلوي لعنق الرحم فقط لدى النساء اللواتي تتراوح أعمارهن بين 21 و29 عامًا. وبالنسبة للنساء اللواتي تتراوح أعمارهن بين 30 و65 عامًا، التوصية الطبية: بإجراء الفحص كل 3 سنوات باستخدام الاختبار الخلوي فقط، أو كل 5 سنوات باستخدام اختبار فيروس الورم الحليمي البشري عالي الخطورة (hrHPV) فقط، أو كل 5 سنوات باستخدام الاختبار الخلوي واختبار فيروس الورم الحليمي البشري معًا (الفحص المزدوج).\n\n\n\nاطلع على قسم الاعتبارات السريرية لمعرفة الفوائد والأضرار النسبية لاستراتيجيات الفحص البديلة للنساء اللواتي يبلغن 21 عامًا أو أكثر.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/cervical-cancer-screening"
+  },
+  {
+    "id": 54,
+    "created_at": "2024-12-28 15:06:03.248934",
+    "updated_at": "2024-12-28 15:06:03.248944",
+    "population": "النساء اللواتي يبلغن 65 عامًا أو أكثر",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن هشاشة العظام باستخدام اختبار قياس كثافة العظام للوقاية من الكسور الهشاشة لدى النساء اللواتي يبلغن 65 عامًا أو أكثر.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening"
+  },
+  {
+    "id": 56,
+    "created_at": "2024-12-28 15:06:04.804356",
+    "updated_at": "2024-12-28 15:06:04.804368",
+    "population": "الرجال الذين تتراوح أعمارهم بين 55 و69 عامًا",
+    "recommendation": "بالنسبة للرجال الذين تتراوح أعمارهم بين 55 و69 عامًا، ينبغي أن يكون قرار الخضوع لفحص دوري للكشف عن سرطان البروستاتا اعتمادًا على مستضد البروستاتا النوعي (PSA) قرارًا فرديًا. قبل تحديد ما إذا كان ينبغي إجراء الفحص، يجب أن تتاح للرجال فرصة مناقشة الفوائد والأضرار المحتملة للفحص مع طبيبهم وأن يدمجوا قيمهم وتفضيلاتهم في القرار. يقدم الفحص فائدة محتملة صغيرة في تقليل فرصة الوفاة من سرطان البروستاتا لدى بعض الرجال. ومع ذلك، سيواجه العديد من الرجال أضرارًا محتملة من الفحص، بما في ذلك النتائج الإيجابية الزائفة التي تتطلب اختبارات إضافية وربما خزعة من البروستاتا؛ والتشخيص والعلاج المفرط؛ ومضاعفات العلاج مثل السلس البولي وضعف الانتصاب. عند تحديد ما إذا كانت هذه الخدمة مناسبة في الحالات الفردية، يجب على المرضى والأطباء النظر في التوازن بين الفوائد والأضرار بالاستناد إلى التاريخ العائلي والعِرق/الإثنية والأمراض المصاحبة وقيم المريض بشأن فوائد الفحص وأضراره ونتائج العلاجات المحددة واحتياجات صحية أخرى. ينبغي ألا يقوم الأطباء بإجراء الفحص للرجال الذين لا يُعربون عن رغبة في الفحص.",
+    "grade": "C",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/prostate-cancer-screening"
+  },
+  {
+    "id": 57,
+    "created_at": "2024-12-28 15:06:06.04537",
+    "updated_at": "2024-12-28 15:06:06.045378",
+    "population": "الشباب والمراهقون والأطفال وأولياء أمور الأطفال الصغار",
+    "recommendation": "**التوصية الطبية:** بإرشاد الشباب والمراهقين والأطفال وأولياء أمور الأطفال الصغار حول تقليل التعرض للأشعة فوق البنفسجية (UV) للأشخاص الذين تتراوح أعمارهم بين 6 أشهر و24 عامًا ويملكون بشرة فاتحة، وذلك لتقليل خطر الإصابة بسرطان الجلد.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/skin-cancer-counseling"
+  },
+  {
+    "id": 59,
+    "created_at": "2024-12-28 15:06:07.564163",
+    "updated_at": "2024-12-28 15:06:07.564176",
+    "population": "الأطفال الذين تتراوح أعمارهم بين 3 و5 سنوات",
+    "recommendation": "**التوصية الطبية:** بإجراء فحص بصري مرة واحدة على الأقل لدى جميع الأطفال الذين تتراوح أعمارهم بين 3 و5 سنوات للكشف عن الغمش (كسل العين) أو عوامل الخطر المرتبطة به.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/vision-in-children-ages-6-months-to-5-years-screening"
+  },
+  {
+    "id": 60,
+    "created_at": "2024-12-28 15:06:08.773444",
+    "updated_at": "2024-12-28 15:06:08.773453",
+    "population": "النساء الحوامل والأمهات الجدد وأطفالهن",
+    "recommendation": "**التوصية الطبية:** بتقديم تدخلات أثناء الحمل وبعد الولادة لدعم الرضاعة الطبيعية.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breastfeeding-primary-care-interventions"
+  },
+  {
+    "id": 61,
+    "created_at": "2024-12-28 15:06:09.888081",
+    "updated_at": "2024-12-28 15:06:09.88809",
+    "population": "النساء الحوامل، خلال أول زيارة رعاية مرتبطة بالحمل",
+    "recommendation": "**التوصية الطبية:** بشدة بإجراء تحليل فصيلة الدم (Rh(D)) واختبار الأجسام المضادة لجميع النساء الحوامل خلال أول زيارة رعاية مرتبطة بالحمل.",
+    "grade": "A",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/rh-d-incompatibility-screening"
+  },
+  {
+    "id": 67,
+    "created_at": "2024-12-29 10:20:46.060082",
+    "updated_at": "2024-12-29 10:20:46.060093",
+    "population": "النساء الحوامل اللواتي لا تظهر عليهن أعراض",
+    "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن اضطرابات ارتفاع ضغط الدم لدى الحوامل من خلال قياس ضغط الدم طوال فترة الحمل.",
+    "grade": "B",
+    "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hypertensive-disorders-pregnancy-screening"
+  }
+]

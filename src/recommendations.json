@@ -1,0 +1,452 @@
+[
+    {
+      "id": 1,
+      "created_at": "2024-12-28 15:04:59.969456",
+      "updated_at": "2024-12-28 15:04:59.969464",
+      "population": "Children and adolescents 6 years or older",
+      "recommendation": "The USPSTF recommends that clinicians provide or refer children and adolescents 6 years or older with a high body mass index (BMI) (≥95th percentile for age and sex) to comprehensive, intensive behavioral interventions. \r\n\r\nSee the Practice Considerations section for more information about behavioral interventions.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/obesity-in-children-and-adolescents-screening"
+    },
+    {
+      "id": 2,
+      "created_at": "2024-12-28 15:05:01.284536",
+      "updated_at": "2024-12-28 15:05:01.284545",
+      "population": "Community-dwelling adults 65 years or older",
+      "recommendation": "The USPSTF recommends exercise interventions to prevent falls in community-dwelling adults 65 years or older who are at increased risk for falls.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/falls-prevention-community-dwelling-older-adults-interventions"
+    },
+    {
+      "id": 4,
+      "created_at": "2024-12-28 15:05:03.410293",
+      "updated_at": "2024-12-28 15:05:03.410298",
+      "population": "Women aged 40 to 74 years",
+      "recommendation": "The USPSTF recommends biennial screening mammography for women aged 40 to 74 years.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-screening"
+    },
+    {
+      "id": 6,
+      "created_at": "2024-12-28 15:05:06.12851",
+      "updated_at": "2024-12-28 15:05:06.128521",
+      "population": "Adolescents and adults at increased risk of HIV",
+      "recommendation": "The USPSTF recommends that clinicians prescribe preexposure prophylaxis using effective antiretroviral therapy to persons who are at increased risk of HIV acquisition to decrease the risk of acquiring HIV. \r\n\r\nSee the Practice Considerations section for more information about identification of persons at increased risk and about effective antiretroviral therapy.",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/prevention-of-human-immunodeficiency-virus-hiv-infection-pre-exposure-prophylaxis"
+    },
+    {
+      "id": 7,
+      "created_at": "2024-12-28 15:05:07.93491",
+      "updated_at": "2024-12-28 15:05:07.934925",
+      "population": "Persons who plan to or could become pregnant",
+      "recommendation": "The USPSTF recommends that all persons planning to or who could become pregnant take a daily supplement containing 0.4 to 0.8 mg (400 to 800 mcg) of folic acid.",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/folic-acid-for-the-prevention-of-neural-tube-defects-preventive-medication"
+    },
+    {
+      "id": 8,
+      "created_at": "2024-12-28 15:05:09.29037",
+      "updated_at": "2024-12-28 15:05:09.290376",
+      "population": "Adults 64 years or younger, including pregnant and postpartum persons",
+      "recommendation": "The USPSTF recommends screening for anxiety disorders in adults, including pregnant and postpartum persons.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/anxiety-adults-screening"
+    },
+    {
+      "id": 9,
+      "created_at": "2024-12-28 15:05:11.467566",
+      "updated_at": "2024-12-28 15:05:11.467576",
+      "population": "Adults, including pregnant and postpartum persons, and older adults (65 years or older)",
+      "recommendation": "The USPSTF recommends screening for depression in the adult population, including pregnant and postpartum persons, as well as older adults.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-depression-suicide-risk-adults"
+    },
+    {
+      "id": 10,
+      "created_at": "2024-12-28 15:05:12.872357",
+      "updated_at": "2024-12-28 15:05:12.872368",
+      "population": "Asymptomatic adults at increased risk of latent tuberculosis infection (LTBI)",
+      "recommendation": "The USPSTF recommends screening for LTBI in populations at increased risk.\r\n\r\nSee the \"Assessment of Risk\" section for additional information on adults at increased risk.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/latent-tuberculosis-infection-screening"
+    },
+    {
+      "id": 11,
+      "created_at": "2024-12-28 15:05:14.368733",
+      "updated_at": "2024-12-28 15:05:14.368746",
+      "population": "Children and adolescents aged 8 to 18 years",
+      "recommendation": "The USPSTF recommends screening for anxiety in children and adolescents aged 8 to 18 years.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-anxiety-children-adolescents"
+    },
+    {
+      "id": 12,
+      "created_at": "2024-12-28 15:05:15.735829",
+      "updated_at": "2024-12-28 15:05:15.735839",
+      "population": "Adolescents aged 12 to 18 years",
+      "recommendation": "The USPSTF recommends screening for major depressive disorder (MDD) in adolescents aged 12 to 18 years.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-depression-suicide-risk-children-adolescents"
+    },
+    {
+      "id": 13,
+      "created_at": "2024-12-28 15:05:17.071704",
+      "updated_at": "2024-12-28 15:05:17.071852",
+      "population": "Asymptomatic, nonpregnant adolescents and adults who are at increased risk for syphilis infection",
+      "recommendation": "The USPSTF recommends screening for syphilis infection in persons who are at increased risk for infection.",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/syphilis-infection-nonpregnant-adults-adolescents-screening"
+    },
+    {
+      "id": 14,
+      "created_at": "2024-12-28 15:05:18.251002",
+      "updated_at": "2024-12-28 15:05:18.251015",
+      "population": "Adults aged 40 to 75 years who have 1 or more cardiovascular risk factors and an estimated 10-year cardiovascular disease (CVD) risk of 10% or greater",
+      "recommendation": "The USPSTF recommends that clinicians prescribe a statin for the primary prevention of CVD for adults aged 40 to 75 years who have 1 or more CVD risk factors (i.e. dyslipidemia, diabetes, hypertension, or smoking) and an estimated 10-year risk of a cardiovascular event of 10% or greater.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/statin-use-in-adults-preventive-medication"
+    },
+    {
+      "id": 16,
+      "created_at": "2024-12-28 15:05:19.786842",
+      "updated_at": "2024-12-28 15:05:19.786858",
+      "population": "Adults 18 years or older without known cardiovascular disease risk factors",
+      "recommendation": "The USPSTF recommends that clinicians individualize the decision to offer or refer adults without cardiovascular disease risk factors to behavioral counseling interventions to promote a healthy diet and physical activity. \r\n\r\nSee the \"Practice Considerations\" section for information on determining which patients may benefit most from this service.",
+      "grade": "C",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/healthy-lifestyle-and-physical-activity-for-cvd-prevention-adults-without-known-risk-factors-behavioral-counseling"
+    },
+    {
+      "id": 34,
+      "created_at": "2024-12-28 15:05:38.503103",
+      "updated_at": "2024-12-28 15:05:38.503107",
+      "population": "Adults with cardiovascular disease risk factors",
+      "recommendation": "The USPSTF recommends offering or referring adults with cardiovascular disease risk factors to behavioral counseling interventions to promote a healthy diet and physical activity.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/healthy-diet-and-physical-activity-counseling-adults-with-high-risk-of-cvd"
+    },
+    {
+      "id": 17,
+      "created_at": "2024-12-28 15:05:21.009244",
+      "updated_at": "2024-12-28 15:05:21.009253",
+      "population": "Adults aged 40 to 59 years with a 10% or greater 10-year cardiovascular disease (CVD) risk",
+      "recommendation": "The decision to initiate low-dose aspirin use for the primary prevention of CVD in adults aged 40 to 59 years who have a 10% or greater 10-year CVD risk should be an individual one. Evidence indicates that the net benefit of aspirin use in this group is small. Persons who are not at increased risk for bleeding and are willing to take low-dose aspirin daily are more likely to benefit.",
+      "grade": "C",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/aspirin-to-prevent-cardiovascular-disease-preventive-medication"
+    },
+    {
+      "id": 18,
+      "created_at": "2024-12-28 15:05:22.242798",
+      "updated_at": "2024-12-28 15:05:22.242804",
+      "population": "Children younger than 5 years",
+      "recommendation": "The USPSTF recommends that primary care clinicians prescribe oral fluoride supplementation starting at age 6 months for children whose water supply is deficient in fluoride.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/prevention-of-dental-caries-in-children-younger-than-age-5-years-screening-and-interventions1"
+    },
+    {
+      "id": 20,
+      "created_at": "2024-12-28 15:05:23.823455",
+      "updated_at": "2024-12-28 15:05:23.823461",
+      "population": "Pregnant persons at high risk for preeclampsia",
+      "recommendation": "The USPSTF recommends the use of low-dose aspirin (81 mg/day) as preventive medication after 12 weeks of gestation in persons who are at high risk for preeclampsia.\r\n\r\nSee the Practice Considerations section for information on high risk and aspirin dose.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/low-dose-aspirin-use-for-the-prevention-of-morbidity-and-mortality-from-preeclampsia-preventive-medication"
+    },
+    {
+      "id": 21,
+      "created_at": "2024-12-28 15:05:25.051524",
+      "updated_at": "2024-12-28 15:05:25.051538",
+      "population": "Sexually active women, including pregnant persons",
+      "recommendation": "The USPSTF recommends screening for chlamydia in all sexually active women 24 years or younger and in women 25 years or older who are at increased risk for infection.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/chlamydia-and-gonorrhea-screening"
+    },
+    {
+      "id": 23,
+      "created_at": "2024-12-28 15:05:26.618895",
+      "updated_at": "2024-12-28 15:05:26.618904",
+      "population": "Asymptomatic adults aged 35 to 70 years who have overweight or obesity",
+      "recommendation": "The USPSTF recommends screening for prediabetes and type 2 diabetes in adults aged 35 to 70 years who have overweight or obesity. Clinicians should offer or refer patients with prediabetes to effective preventive interventions.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-for-prediabetes-and-type-2-diabetes"
+    },
+    {
+      "id": 24,
+      "created_at": "2024-12-28 15:05:27.810359",
+      "updated_at": "2024-12-28 15:05:27.810367",
+      "population": "Asymptomatic pregnant persons at 24 weeks of gestation or after",
+      "recommendation": "The USPSTF recommends screening for gestational diabetes in asymptomatic pregnant persons at 24 weeks of gestation or after.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/gestational-diabetes-screening"
+    },
+    {
+      "id": 25,
+      "created_at": "2024-12-28 15:05:29.890883",
+      "updated_at": "2024-12-28 15:05:29.890893",
+      "population": "Pregnant persons",
+      "recommendation": "The USPSTF recommends that clinicians offer pregnant persons effective behavioral counseling interventions aimed at promoting healthy weight gain and preventing excess gestational weight gain in pregnancy.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/healthy-weight-and-weight-gain-during-pregnancy-behavioral-counseling-interventions"
+    },
+    {
+      "id": 26,
+      "created_at": "2024-12-28 15:05:31.119993",
+      "updated_at": "2024-12-28 15:05:31.120003",
+      "population": "Adults aged 50 to 75 years",
+      "recommendation": "The USPSTF recommends screening for colorectal cancer in all adults aged 50 to 75 years. \r\n\r\nSee the \"Practice Considerations\" section and Table 1 for details about screening strategies.",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/colorectal-cancer-screening"
+    },
+    {
+      "id": 29,
+      "created_at": "2024-12-28 15:05:32.923841",
+      "updated_at": "2024-12-28 15:05:32.923852",
+      "population": "Adults 18 years or older without known hypertension",
+      "recommendation": "The USPSTF recommends screening for hypertension in adults 18 years or older with office blood pressure measurement (OBPM). The USPSTF recommends obtaining blood pressure measurements outside of the clinical setting for diagnostic confirmation before starting treatment.",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hypertension-in-adults-screening"
+    },
+    {
+      "id": 30,
+      "created_at": "2024-12-28 15:05:34.215465",
+      "updated_at": "2024-12-28 15:05:34.215476",
+      "population": "Adults aged 50 to 80 years who have a 20 pack-year smoking history and currently smoke or have quit within the past 15 years",
+      "recommendation": "The USPSTF recommends annual screening for lung cancer with low-dose computed tomography (LDCT) in adults aged 50 to 80 years who have a 20 pack-year smoking history and currently smoke or have quit within the past 15 years. Screening should be discontinued once a person has not smoked for 15 years or develops a health problem that substantially limits life expectancy or the ability or willingness to have curative lung surgery.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/lung-cancer-screening"
+    },
+    {
+      "id": 31,
+      "created_at": "2024-12-28 15:05:35.596072",
+      "updated_at": "2024-12-28 15:05:35.596082",
+      "population": "Nonpregnant adults",
+      "recommendation": "The USPSTF recommends that clinicians ask all adults about tobacco use, advise them to stop using tobacco, and provide behavioral interventions and US Food and Drug Administration (FDA)--approved pharmacotherapy for cessation to nonpregnant adults who use tobacco.",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/tobacco-use-in-adults-and-pregnant-women-counseling-and-interventions"
+    },
+    {
+      "id": 33,
+      "created_at": "2024-12-28 15:05:37.22993",
+      "updated_at": "2024-12-28 15:05:37.22995",
+      "population": "Adolescents and adults at increased risk for infection",
+      "recommendation": "The USPSTF recommends screening for hepatitis B virus (HBV) infection in adolescents and adults at increased risk for infection.\r\n\r\nSee the Practice Considerations section for a description of adolescents and adults at increased risk for infection.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hepatitis-b-virus-infection-screening"
+    },
+    {
+      "id": 35,
+      "created_at": "2024-12-28 15:05:39.706975",
+      "updated_at": "2024-12-28 15:05:39.706982",
+      "population": "Sexually active adolescents and adults at increased risk",
+      "recommendation": "The USPSTF recommends behavioral counseling for all sexually active adolescents and for adults who are at increased risk for sexually transmitted infections (STIs).\r\n\r\nSee the Practice Considerations section for more information on populations at increased risk for acquiring STIs.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/sexually-transmitted-infections-behavioral-counseling"
+    },
+    {
+      "id": 36,
+      "created_at": "2024-12-28 15:05:40.931303",
+      "updated_at": "2024-12-28 15:05:40.93131",
+      "population": "Adults age 18 years or older",
+      "recommendation": "The USPSTF recommends screening by asking questions about unhealthy drug use in adults age 18 years or older. Screening should be implemented when services for accurate diagnosis, effective treatment, and appropriate care can be offered or referred. \r\n(Screening refers to asking questions about unhealthy drug use, not testing biological specimens.)",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/drug-use-illicit-screening"
+    },
+    {
+      "id": 37,
+      "created_at": "2024-12-28 15:05:42.204228",
+      "updated_at": "2024-12-28 15:05:42.204239",
+      "population": "School-aged children and adolescents who have not started to use tobacco",
+      "recommendation": "The USPSTF recommends that primary care clinicians provide interventions, including education or brief counseling, to prevent initiation of tobacco use among school-aged children and adolescents.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/tobacco-and-nicotine-use-prevention-in-children-and-adolescents-primary-care-interventions"
+    },
+    {
+      "id": 38,
+      "created_at": "2024-12-28 15:05:43.456826",
+      "updated_at": "2024-12-28 15:05:43.456836",
+      "population": "Adults aged 18 to 79 years",
+      "recommendation": "The USPSTF recommends screening for hepatitis C virus (HCV) infection in adults aged 18 to 79 years.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hepatitis-c-screening"
+    },
+    {
+      "id": 39,
+      "created_at": "2024-12-28 15:05:44.725947",
+      "updated_at": "2024-12-28 15:05:44.725954",
+      "population": "Men aged 65 to 75 years who have ever smoked",
+      "recommendation": "The USPSTF recommends 1-time screening for abdominal aortic aneurysm (AAA) with ultrasonography in men aged 65 to 75 years who have ever smoked.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/abdominal-aortic-aneurysm-screening"
+    },
+    {
+      "id": 41,
+      "created_at": "2024-12-28 15:05:46.870706",
+      "updated_at": "2024-12-28 15:05:46.870718",
+      "population": "Pregnant persons",
+      "recommendation": "The USPSTF recommends screening for asymptomatic bacteriuria using urine culture in pregnant persons.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/asymptomatic-bacteriuria-in-adults-screening"
+    },
+    {
+      "id": 42,
+      "created_at": "2024-12-28 15:05:48.173189",
+      "updated_at": "2024-12-28 15:05:48.173212",
+      "population": "Women at increased risk for breast cancer aged 35 years or older",
+      "recommendation": "The USPSTF recommends that clinicians offer to prescribe risk-reducing medications, such as tamoxifen, raloxifene, or aromatase inhibitors, to women who are at increased risk for breast cancer and at low risk for adverse medication effects.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-medications-for-risk-reduction"
+    },
+    {
+      "id": 43,
+      "created_at": "2024-12-28 15:05:49.426034",
+      "updated_at": "2024-12-28 15:05:49.426042",
+      "population": "Women with a personal or family history of breast, ovarian, tubal, or peritoneal cancer or an ancestry associated with BRCA1/2 gene mutation",
+      "recommendation": "The USPSTF recommends that primary care clinicians assess women with a personal or family history of breast, ovarian, tubal, or peritoneal cancer or who have an ancestry associated with breast cancer susceptibility 1 and 2 (BRCA1/2) gene mutations with an appropriate brief familial risk assessment tool. Women with a positive result on the risk assessment tool should receive genetic counseling and, if indicated after counseling, genetic testing.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/brca-related-cancer-risk-assessment-genetic-counseling-and-genetic-testing"
+    },
+    {
+      "id": 44,
+      "created_at": "2024-12-28 15:05:50.669994",
+      "updated_at": "2024-12-28 15:05:50.670001",
+      "population": "Pregnant women",
+      "recommendation": "The USPSTF recommends screening for hepatitis B virus (HBV) infection in pregnant women at their first prenatal visit",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hepatitis-b-virus-infection-in-pregnant-women-screening"
+    },
+    {
+      "id": 45,
+      "created_at": "2024-12-28 15:05:51.887719",
+      "updated_at": "2024-12-28 15:05:51.887729",
+      "population": "Pregnant persons",
+      "recommendation": "The USPSTF recommends that clinicians screen for HIV infection in all pregnant persons, including those who present in labor or at delivery whose HIV status is unknown.",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/human-immunodeficiency-virus-hiv-infection-screening"
+    },
+    {
+      "id": 47,
+      "created_at": "2024-12-28 15:05:53.406699",
+      "updated_at": "2024-12-28 15:05:53.406708",
+      "population": "Pregnant and postpartum persons",
+      "recommendation": "The USPSTF recommends that clinicians provide or refer pregnant and postpartum persons who are at increased risk of perinatal depression to counseling interventions.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/perinatal-depression-preventive-interventions"
+    },
+    {
+      "id": 48,
+      "created_at": "2024-12-28 15:05:54.59748",
+      "updated_at": "2024-12-28 15:05:54.597489",
+      "population": "Newborns",
+      "recommendation": "The USPSTF recommends prophylactic ocular topical medication for all newborns to prevent gonococcal ophthalmia neonatorum.",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/ocular-prophylaxis-for-gonococcal-ophthalmia-neonatorum-preventive-medication"
+    },
+    {
+      "id": 49,
+      "created_at": "2024-12-28 15:05:55.852509",
+      "updated_at": "2024-12-28 15:05:55.852523",
+      "population": "Adults 18 years or older, including pregnant women",
+      "recommendation": "The USPSTF recommends screening for unhealthy alcohol use in primary care settings in adults 18 years or older, including pregnant women, and providing persons engaged in risky or hazardous drinking with brief behavioral counseling interventions to reduce unhealthy alcohol use.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/unhealthy-alcohol-use-in-adolescents-and-adults-screening-and-behavioral-counseling-interventions"
+    },
+    {
+      "id": 50,
+      "created_at": "2024-12-28 15:05:58.094982",
+      "updated_at": "2024-12-28 15:05:58.095",
+      "population": "Women of reproductive age",
+      "recommendation": "The USPSTF recommends that clinicians screen for intimate partner violence (IPV) in women of reproductive age and provide or refer women who screen positive to ongoing support services.\n\n \n\nSee the Clinical Considerations section for more information on effective ongoing support services for IPV and for information on IPV in men.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening"
+    },
+    {
+      "id": 51,
+      "created_at": "2024-12-28 15:05:59.340733",
+      "updated_at": "2024-12-28 15:05:59.340743",
+      "population": "Adults",
+      "recommendation": "The USPSTF recommends that clinicians offer or refer adults with a body mass index (BMI) of 30 or higher (calculated as weight in kilograms divided by height in meters squared) to intensive, multicomponent behavioral interventions.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/obesity-in-adults-interventions"
+    },
+    {
+      "id": 52,
+      "created_at": "2024-12-28 15:06:00.73854",
+      "updated_at": "2024-12-28 15:06:00.738549",
+      "population": "Pregnant women",
+      "recommendation": "The USPSTF recommends early screening for syphilis infection in all pregnant women.",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/syphilis-infection-in-pregnancy-screening"
+    },
+    {
+      "id": 53,
+      "created_at": "2024-12-28 15:06:01.963213",
+      "updated_at": "2024-12-28 15:06:01.963226",
+      "population": "Women aged 21 to 65 years",
+      "recommendation": "The USPSTF recommends screening for cervical cancer every 3 years with cervical cytology alone in women aged 21 to 29 years. For women aged 30 to 65 years, the USPSTF recommends screening every 3 years with cervical cytology alone, every 5 years with high-risk human papillomavirus (hrHPV) testing alone, or every 5 years with hrHPV testing in combination with cytology (cotesting).\n\n \n\nSee the Clinical Considerations section for the relative benefits and harms of alternative screening strategies for women 21 years or older.",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/cervical-cancer-screening"
+    },
+    {
+      "id": 54,
+      "created_at": "2024-12-28 15:06:03.248934",
+      "updated_at": "2024-12-28 15:06:03.248944",
+      "population": "Women 65 years and older",
+      "recommendation": "The USPSTF recommends screening for osteoporosis with bone measurement testing to prevent osteoporotic fractures in women 65 years and older.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/osteoporosis-screening"
+    },
+    {
+      "id": 56,
+      "created_at": "2024-12-28 15:06:04.804356",
+      "updated_at": "2024-12-28 15:06:04.804368",
+      "population": "Men aged 55 to 69 years",
+      "recommendation": "For men aged 55 to 69 years, the decision to undergo periodic prostate-specific antigen (PSA)-based screening for prostate cancer should be an individual one. Before deciding whether to be screened, men should have an opportunity to discuss the potential benefits and harms of screening with their clinician and to incorporate their values and preferences in the decision. Screening offers a small potential benefit of reducing the chance of death from prostate cancer in some men. However, many men will experience potential harms of screening, including false-positive results that require additional testing and possible prostate biopsy; overdiagnosis and overtreatment; and treatment complications, such as incontinence and erectile dysfunction. In determining whether this service is appropriate in individual cases, patients and clinicians should consider the balance of benefits and harms on the basis of family history, race/ethnicity, comorbid medical conditions, patient values about the benefits and harms of screening and treatment-specific outcomes, and other health needs. Clinicians should not screen men who do not express a preference for screening.",
+      "grade": "C",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/prostate-cancer-screening"
+    },
+    {
+      "id": 57,
+      "created_at": "2024-12-28 15:06:06.04537",
+      "updated_at": "2024-12-28 15:06:06.045378",
+      "population": "Young adults, adolescents, children, and parents of young children",
+      "recommendation": "The USPSTF recommends counseling young adults, adolescents, children, and parents of young children about minimizing exposure to ultraviolet (UV) radiation for persons aged 6 months to 24 years with fair skin types to reduce their risk of skin cancer.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/skin-cancer-counseling"
+    },
+    {
+      "id": 59,
+      "created_at": "2024-12-28 15:06:07.564163",
+      "updated_at": "2024-12-28 15:06:07.564176",
+      "population": "Children aged 3 to 5 years",
+      "recommendation": "The USPSTF recommends vision screening at least once in all children aged 3 to 5 years to detect amblyopia or its risk factors.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/vision-in-children-ages-6-months-to-5-years-screening"
+    },
+    {
+      "id": 60,
+      "created_at": "2024-12-28 15:06:08.773444",
+      "updated_at": "2024-12-28 15:06:08.773453",
+      "population": "Pregnant women, new mothers, and their children",
+      "recommendation": "The USPSTF recommends providing interventions during pregnancy and after birth to support breastfeeding.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breastfeeding-primary-care-interventions"
+    },
+    {
+      "id": 61,
+      "created_at": "2024-12-28 15:06:09.888081",
+      "updated_at": "2024-12-28 15:06:09.88809",
+      "population": "Pregnant women, during the first pregnancy-related care visit",
+      "recommendation": "The USPSTF strongly recommends Rh(D) blood typing and antibody testing for all pregnant women during their first visit for pregnancy-related care.",
+      "grade": "A",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/rh-d-incompatibility-screening"
+    },
+    {
+      "id": 67,
+      "created_at": "2024-12-29 10:20:46.060082",
+      "updated_at": "2024-12-29 10:20:46.060093",
+      "population": "Asymptomatic pregnant persons",
+      "recommendation": "The USPSTF recommends screening for hypertensive disorders in pregnant persons with blood pressure measurements throughout pregnancy.",
+      "grade": "B",
+      "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hypertensive-disorders-pregnancy-screening"
+    }
+  ]
