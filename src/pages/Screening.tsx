@@ -190,7 +190,7 @@ const Screening = () => {
       const filteredRecommendations = recommendations.filter(rec => {
         const popLower = rec.population.toLowerCase();
         
-        // 1. Age Validation
+        // 1. Age Validation with more precise matching
         let ageMatches = false;
         
         // Exact age match (e.g., "في سن 18 عام")
@@ -208,36 +208,52 @@ const Screening = () => {
           ageMatches = ageInYears >= minAge && ageInYears <= maxAge;
         }
         
-        // Special age groups
+        // Special age groups with more specific conditions
         if (!ageMatches) {
           const isInfant = ageInYears < 2;
           const isChild = ageInYears >= 2 && ageInYears < 13;
           const isTeen = ageInYears >= 13 && ageInYears < 19;
-          const isAdult = ageInYears >= 19;
+          const isAdult = ageInYears >= 19 && ageInYears < 65;
           const isElderly = ageInYears >= 65;
           
-          ageMatches = (
+          const matchesAgeGroup = (
             (isInfant && (popLower.includes('رضيع') || popLower.includes('رضع'))) ||
             (ageInYears < 5 && popLower.includes('دون 5 سنوات')) ||
             (isChild && (popLower.includes('أطفال') || popLower.includes('طفل'))) ||
             (isTeen && (popLower.includes('مراهق') || popLower.includes('مراهقون'))) ||
-            (isAdult && !isElderly && popLower.includes('بالغ')) ||
+            (isAdult && popLower.includes('بالغ') && !popLower.includes('كبار السن')) ||
             (isElderly && (popLower.includes('كبار السن') || popLower.includes('مسنين') || /\b65/.test(popLower)))
           );
+
+          // Check for specific age-related conditions
+          if (matchesAgeGroup) {
+            ageMatches = true;
+          }
         }
 
-        // General population check - if no specific age is mentioned and includes "البالغون" or "البالغين"
-        if (!ageMatches && ageInYears >= 19 && (
-          popLower === 'البالغون' || 
-          popLower === 'البالغين' ||
-          (popLower.includes('بالغ') && !exactAgeMatch && !ageRangeMatch)
-        )) {
-          ageMatches = true;
+        // General adult population check with more specific conditions
+        if (!ageMatches && ageInYears >= 19) {
+          const isGeneralAdult = (
+            popLower === 'البالغون' || 
+            popLower === 'البالغين' ||
+            (popLower.includes('بالغ') && !exactAgeMatch && !ageRangeMatch &&
+             !popLower.includes('كبار السن') && !popLower.includes('مسنين'))
+          );
+          
+          if (isGeneralAdult) {
+            // For general adult recommendations, ensure no other specific conditions are present
+            const hasNoSpecificConditions = !popLower.includes('حامل') && 
+                                         !popLower.includes('مدخن') &&
+                                         !rec.conditions;
+            if (hasNoSpecificConditions) {
+              ageMatches = true;
+            }
+          }
         }
 
         if (!ageMatches) return false;
 
-        // 2. Gender and Pregnancy Status
+        // 2. Gender and Pregnancy Status with more precise conditions
         const isWomenSpecific = popLower.includes('نساء') || popLower.includes('سيدات');
         const isMenSpecific = popLower.includes('رجال');
         const isPregnancyRelated = popLower.includes('حامل') || popLower.includes('حوامل');
@@ -247,91 +263,95 @@ const Screening = () => {
         if (userGender === 'ذكر' && isWomenSpecific) return false;
         if (userGender === 'أنثى' && isMenSpecific) return false;
         
-        // Pregnancy-specific checks for women
+        // Pregnancy-specific checks for women with more precise conditions
         if (userGender === 'أنثى') {
           if (isPregnant === 'نعم') {
-            // For pregnant women
+            // For pregnant women, prioritize pregnancy-specific recommendations
             if (isNonPregnancySpecific) return false;
-            // If recommendation is pregnancy-specific, show it
-            if (isPregnancyRelated) return true;
+            if (isPregnancyRelated) {
+              // Check if recommendation mentions specific trimester or pregnancy stage
+              const isRelevantStage = true; // Add trimester-specific logic if needed
+              return isRelevantStage;
+            }
           } else if (isPregnant === 'لا') {
-            // For non-pregnant women
+            // For non-pregnant women, exclude pregnancy-specific recommendations
             if (isPregnancyRelated && !isNonPregnancySpecific) return false;
           }
         }
 
-        // 3. BMI-based recommendations
+        // 3. BMI-based recommendations with more specific matching
         if (rec.bmiRange && bmi) {
           const bmiRangeLower = rec.bmiRange.toLowerCase();
-          const bmiMatches = (
-            (bmi < 18.5 && bmiRangeLower.includes('نقص في الوزن')) ||
-            (bmi >= 18.5 && bmi < 25 && bmiRangeLower.includes('وزن طبيعي')) ||
-            (bmi >= 25 && bmi < 30 && bmiRangeLower.includes('زيادة في الوزن')) ||
-            (bmi >= 30 && bmiRangeLower.includes('سمنة'))
-          );
+          let bmiMatches = false;
+
+          if (bmi < 18.5) {
+            bmiMatches = bmiRangeLower.includes('نقص في الوزن');
+          } else if (bmi >= 18.5 && bmi < 25) {
+            bmiMatches = bmiRangeLower.includes('وزن طبيعي');
+          } else if (bmi >= 25 && bmi < 30) {
+            bmiMatches = bmiRangeLower.includes('زيادة في الوزن');
+          } else {
+            bmiMatches = bmiRangeLower.includes('سمنة');
+          }
           
           if (!bmiMatches) return false;
         }
 
-        // 4. Medical History and Risk Factors
+        // 4. Medical History and Risk Factors with priority scoring
         if (rec.conditions) {
-          const hasMatchingCondition = rec.conditions.some(condition => 
+          // Count how many conditions match
+          const matchingConditions = rec.conditions.filter(condition => 
             formData.medicalHistory.includes(condition) ||
             formData.cardiovascularRiskFactors.includes(condition) ||
             formData.familyHistory.includes(condition)
           );
           
-          // If recommendation requires specific conditions but user doesn't have them
-          if (!hasMatchingCondition) return false;
+          // If there are required conditions but none match, exclude the recommendation
+          if (matchingConditions.length === 0) return false;
+          
+          // Add a priority score based on number of matching conditions
+          rec.priorityScore = matchingConditions.length;
+        }
+
+        // 5. Smoking Status
+        const isSmokingRelated = popLower.includes('مدخن') || popLower.includes('تدخين');
+        if (isSmokingRelated) {
+          const isSmoker = formData.smokingStatus === 'نعم';
+          const isFormerSmoker = formData.smokingStatus === 'سابقاً';
+          
+          if (!isSmoker && !isFormerSmoker) return false;
+          if (popLower.includes('مدخن حالي') && !isSmoker) return false;
+          if (popLower.includes('مدخن سابق') && !isFormerSmoker) return false;
+        }
+
+        // 6. Physical Activity Level
+        const isActivityRelated = popLower.includes('نشاط بدني') || popLower.includes('تمارين');
+        if (isActivityRelated) {
+          const activityLevel = formData.physicalActivity.toLowerCase();
+          const matchesActivity = (
+            (activityLevel.includes('قليل') && popLower.includes('قليل النشاط')) ||
+            (activityLevel.includes('متوسط') && popLower.includes('متوسط النشاط')) ||
+            (activityLevel.includes('عالي') && popLower.includes('عالي النشاط'))
+          );
+          if (!matchesActivity) return false;
         }
 
         return true;
       });
 
-      // Store submission in Supabase
-      const { error: submitError } = await fetch('/api/screening-submissions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          // Basic Info
-          birth_date: formData.birthDate,
-          birth_date_type: formData.birthDateType,
-          gender: formData.gender,
-          
-          // Physical Measurements
-          weight: formData.weight ? parseFloat(formData.weight) : null,
-          height: formData.height ? parseFloat(formData.height) : null,
-          bmi: bmi,
-          
-          // Pregnancy Info
-          is_pregnant: formData.isPregnant === 'نعم',
-          last_period_date: formData.lastPeriodDate,
-          last_period_date_type: formData.lastPeriodDateType,
-          
-          // Smoking History
-          smoking_status: formData.smokingStatus,
-          
-          // Health Conditions
-          cardiovascular_risk_factors: formData.cardiovascularRiskFactors,
-          mental_health: formData.mentalHealth,
-          physical_activity: formData.physicalActivity,
-          medical_history: formData.medicalHistory,
-          family_history: formData.familyHistory,
-          current_medications: formData.currentMedications,
-          
-          // Dental Health
-          dental_health: formData.dentalHealth,
-          
-          // Recommendations
-          recommendations: filteredRecommendations
-        }),
+      // Sort recommendations by priority
+      const sortedRecommendations = filteredRecommendations.sort((a, b) => {
+        // Sort by priority score (if exists)
+        if (a.priorityScore && b.priorityScore) {
+          return b.priorityScore - a.priorityScore;
+        }
+        // Prioritize condition-specific recommendations
+        if (a.conditions && !b.conditions) return -1;
+        if (!a.conditions && b.conditions) return 1;
+        return 0;
       });
 
-      if (submitError) throw submitError;
-
-      setUserRecommendations(filteredRecommendations);
+      setUserRecommendations(sortedRecommendations);
       setShowRecommendations(true);
       setShowNoRecommendations(filteredRecommendations.length === 0);
     } catch (error) {
