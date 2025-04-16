@@ -11,6 +11,7 @@ import DatePicker from '../components/DatePicker';
 import { translateRecommendation } from '../utils/translations';
 import '@fortawesome/fontawesome-free/css/all.css';
 import ReactMarkdown from 'react-markdown';
+import { supabase } from '../lib/supabase';
 
 registerLocale('ar', ar);
 
@@ -351,12 +352,65 @@ const Screening = () => {
         return 0;
       });
 
+      // Store submission in Supabase
+      const { error: submitError } = await supabase
+        .from('screening_submissions')
+        .insert([
+          {
+            // Basic Info
+            birth_date: formData.birthDate,
+            birth_date_type: formData.birthDateType,
+            gender: formData.gender,
+            
+            // Physical Measurements
+            weight: formData.weight ? parseFloat(formData.weight) : null,
+            height: formData.height ? parseFloat(formData.height) : null,
+            bmi: bmi,
+            
+            // Pregnancy Info
+            is_pregnant: formData.isPregnant === 'نعم',
+            last_period_date: formData.lastPeriodDate,
+            last_period_date_type: formData.lastPeriodDateType,
+            
+            // Smoking History
+            smoking_status: formData.smokingStatus,
+            
+            // Health Conditions
+            cardiovascular_risk_factors: formData.cardiovascularRiskFactors,
+            mental_health: formData.mentalHealth,
+            physical_activity: formData.physicalActivity,
+            medical_history: formData.medicalHistory,
+            family_history: formData.familyHistory,
+            current_medications: formData.currentMedications,
+            
+            // Dental Health
+            dental_health: formData.dentalHealth,
+            
+            // Recommendations
+            recommendations: sortedRecommendations.map(rec => ({
+              id: rec.id,
+              population: rec.population,
+              recommendation: rec.recommendation,
+              grade: rec.grade,
+              url: rec.url,
+              priority_score: rec.priorityScore || 0
+            }))
+          }
+        ]);
+
+      if (submitError) {
+        console.error('Error storing data:', submitError);
+        throw submitError;
+      }
+
       setUserRecommendations(sortedRecommendations);
       setShowRecommendations(true);
-      setShowNoRecommendations(filteredRecommendations.length === 0);
+      setShowNoRecommendations(sortedRecommendations.length === 0);
     } catch (error) {
-      console.error('Error processing form:', error);
-      // You might want to show an error message to the user here
+      console.error('Error:', error);
+      setIsLoading(false);
+      // Show error message to user
+      alert('حدث خطأ أثناء معالجة البيانات. يرجى المحاولة مرة أخرى.');
     } finally {
       setIsLoading(false);
     }
