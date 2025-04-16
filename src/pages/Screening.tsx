@@ -62,6 +62,7 @@ interface FormData {
 }
 
 const Screening = () => {
+  const recommendationsRef = React.useRef<HTMLHeadingElement | null>(null);
   const navigate = useNavigate();
   const [formData, setFormData] = useState<FormData>({
     // Basic Info
@@ -96,6 +97,13 @@ const Screening = () => {
 
   const [userRecommendations, setUserRecommendations] = useState<Recommendation[]>([]);
   const [showRecommendations, setShowRecommendations] = useState(false);
+
+  // Scroll to recommendations when they appear
+  useEffect(() => {
+    if (showRecommendations && recommendationsRef.current) {
+      recommendationsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [showRecommendations]);
   const [showNoRecommendations, setShowNoRecommendations] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -187,73 +195,28 @@ const Screening = () => {
       const isPregnant = formData.isPregnant === 'نعم';
       const userGender = formData.gender;
 
-      // Filter recommendations based on user criteria
-      const filteredRecommendations = recommendations.filter(rec => {
+      // Filter recommendations based on user criteria (age_years & pregnancy)
+      let filteredRecommendations = recommendations.filter(rec => {
+        // 1. Age check: Only show if user's age is in age_years array
+        if (Array.isArray(rec.age_years)) {
+          if (!rec.age_years.includes(String(ageInYears))) return false;
+        }
+        // 2. Pregnancy: If male, exclude all pregnancy: "True"
+        if (userGender === 'ذكر' && rec.pregnancy === 'True') return false;
+        // If user is female
+        if (userGender === 'أنثى') {
+          if (isPregnant === 'نعم') {
+            // Show all pregnancy: "True" recommendations (and others)
+          } else {
+            // Not pregnant: exclude all pregnancy: "True"
+            if (rec.pregnancy === 'True') return false;
+          }
+        }
+        // 3. Gender: Only show recommendations matching user's gender
+        if (userGender === 'ذكر' && rec.gender !== 'male' && rec.gender !== 'both') return false;
+        if (userGender === 'أنثى' && rec.gender !== 'female' && rec.gender !== 'both') return false;
         const popLower = rec.population.toLowerCase();
         
-        // 1. Age Validation with more precise matching
-        let ageMatches = false;
-        
-        // Exact age match (e.g., "في سن 18 عام")
-        const exactAgeMatch = /في سن (\d+) عام/.exec(popLower);
-        if (exactAgeMatch) {
-          const exactAge = parseInt(exactAgeMatch[1]);
-          ageMatches = ageInYears === exactAge;
-        }
-        
-        // Age range match (e.g., "بين 40 و 74 عام")
-        const ageRangeMatch = /بين (\d+)\s*و\s*(\d+)\s*عام/.exec(popLower);
-        if (ageRangeMatch) {
-          const minAge = parseInt(ageRangeMatch[1]);
-          const maxAge = parseInt(ageRangeMatch[2]);
-          ageMatches = ageInYears >= minAge && ageInYears <= maxAge;
-        }
-        
-        // Special age groups with more specific conditions
-        if (!ageMatches) {
-          const isInfant = ageInYears < 2;
-          const isChild = ageInYears >= 2 && ageInYears < 13;
-          const isTeen = ageInYears >= 13 && ageInYears < 19;
-          const isAdult = ageInYears >= 19 && ageInYears < 65;
-          const isElderly = ageInYears >= 65;
-          
-          const matchesAgeGroup = (
-            (isInfant && (popLower.includes('رضيع') || popLower.includes('رضع'))) ||
-            (ageInYears < 5 && popLower.includes('دون 5 سنوات')) ||
-            (isChild && (popLower.includes('أطفال') || popLower.includes('طفل'))) ||
-            (isTeen && (popLower.includes('مراهق') || popLower.includes('مراهقون'))) ||
-            (isAdult && popLower.includes('بالغ') && !popLower.includes('كبار السن')) ||
-            (isElderly && (popLower.includes('كبار السن') || popLower.includes('مسنين') || /\b65/.test(popLower)))
-          );
-
-          // Check for specific age-related conditions
-          if (matchesAgeGroup) {
-            ageMatches = true;
-          }
-        }
-
-        // General adult population check with more specific conditions
-        if (!ageMatches && ageInYears >= 19) {
-          const isGeneralAdult = (
-            popLower === 'البالغون' || 
-            popLower === 'البالغين' ||
-            (popLower.includes('بالغ') && !exactAgeMatch && !ageRangeMatch &&
-             !popLower.includes('كبار السن') && !popLower.includes('مسنين'))
-          );
-          
-          if (isGeneralAdult) {
-            // For general adult recommendations, ensure no other specific conditions are present
-            const hasNoSpecificConditions = !popLower.includes('حامل') && 
-                                         !popLower.includes('مدخن') &&
-                                         !rec.conditions;
-            if (hasNoSpecificConditions) {
-              ageMatches = true;
-            }
-          }
-        }
-
-        if (!ageMatches) return false;
-
         // 2. Gender and Pregnancy Status with more precise conditions
         const isWomenSpecific = popLower.includes('نساء') || popLower.includes('سيدات');
         const isMenSpecific = popLower.includes('رجال');
@@ -339,6 +302,16 @@ const Screening = () => {
 
         return true;
       });
+
+      // If user is pregnant, add all pregnancy-specific recommendations
+      if (formData.isPregnant === 'نعم') {
+        const pregnancyRecommendations = recommendations.filter(rec => rec.pregnancy === 'True');
+        pregnancyRecommendations.forEach(rec => {
+          if (!filteredRecommendations.some(r => r.id === rec.id)) {
+            filteredRecommendations.push(rec);
+          }
+        });
+      }
 
       // Sort recommendations by priority
       const sortedRecommendations = filteredRecommendations.sort((a, b) => {
@@ -428,7 +401,16 @@ const Screening = () => {
   const showInfantQuestions = age && age.years < 2;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-700 via-purple-800 to-teal-900 text-right">
+    <div className="min-h-screen bg-gradient-to-br from-purple-700 via-purple-800 to-teal-900 text-right relative">
+      {/* Loading Overlay */}
+      {isLoading && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
+          <div className="flex flex-col items-center">
+            <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-teal-400"></div>
+            <div className="mt-4 text-white text-xl font-bold">جاري التحميل...</div>
+          </div>
+        </div>
+      )}
       <div className="flex justify-between items-center p-4">
         <div className="flex gap-4">
           <button
@@ -613,7 +595,12 @@ const Screening = () => {
           {/* Recommendations Section */}
           {showRecommendations && (
             <div className="mt-8 mx-auto max-w-4xl px-4">
-              <h2 className="text-3xl text-white font-bold mb-8 text-center">التوصيات المناسبة لك</h2>
+              <h2
+  ref={recommendationsRef}
+  className="text-3xl text-white font-bold mb-8 text-center"
+>
+  التوصيات المناسبة لك
+</h2>
               {userRecommendations.length > 0 ? (
                 <div className="space-y-8" dir="rtl">
                   {userRecommendations.map((rec) => (
