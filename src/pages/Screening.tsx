@@ -610,7 +610,6 @@ const Screening = () => {
           {/* Child-specific Questions */}
           {showChildQuestions && (
             <div className="space-y-4">
-              <h2 className="text-2xl text-white font-bold mb-4">معلومات الطفل</h2>
               {/* Add child-specific questions here */}
             </div>
           )}
