@@ -181,11 +181,19 @@ const Screening = () => {
 
     try {
       // Fetch recommendations from local JSON file
-      const response = await fetch('/recommendations.json');
-      if (!response.ok) {
-        throw new Error('Failed to fetch recommendations');
+      let recommendations;
+      try {
+        const response = await fetch('/recommendations.json');
+        if (!response.ok) {
+          throw new Error('Failed to fetch recommendations');
+        }
+        recommendations = await response.json();
+      } catch (error) {
+        console.error('Error fetching recommendations:', error);
+        // Use the imported recommendations as fallback
+        const importedRecommendations = await import('../recommendations.json');
+        recommendations = importedRecommendations.default || [];
       }
-      const recommendations = await response.json();
 
       // Calculate age in years for filtering
       const birthDate = new Date(formData.birthDate!);
@@ -325,55 +333,62 @@ const Screening = () => {
         return 0;
       });
 
-      // Store submission in Supabase
-      const { error: submitError } = await supabase
-        .from('screening_submissions')
-        .insert([
-          {
-            // Basic Info
-            birth_date: formData.birthDate,
-            birth_date_type: formData.birthDateType,
-            gender: formData.gender,
-            
-            // Physical Measurements
-            weight: formData.weight ? parseFloat(formData.weight) : null,
-            height: formData.height ? parseFloat(formData.height) : null,
-            bmi: bmi,
-            
-            // Pregnancy Info
-            is_pregnant: formData.isPregnant === 'نعم',
-            last_period_date: formData.lastPeriodDate,
-            last_period_date_type: formData.lastPeriodDateType,
-            
-            // Smoking History
-            smoking_status: formData.smokingStatus,
-            
-            // Health Conditions
-            cardiovascular_risk_factors: formData.cardiovascularRiskFactors,
-            mental_health: formData.mentalHealth,
-            physical_activity: formData.physicalActivity,
-            medical_history: formData.medicalHistory,
-            family_history: formData.familyHistory,
-            current_medications: formData.currentMedications,
-            
-            // Dental Health
-            dental_health: formData.dentalHealth,
-            
-            // Recommendations
-            recommendations: sortedRecommendations.map(rec => ({
-              id: rec.id,
-              population: rec.population,
-              recommendation: rec.recommendation,
-              grade: rec.grade,
-              url: rec.url,
-              priority_score: rec.priorityScore || 0
-            }))
-          }
-        ]);
+      // Store submission in Supabase (with fallback handling)
+      try {
+        const { error: submitError } = await supabase
+          .from('screening_submissions')
+          .insert([
+            {
+              // Basic Info
+              birth_date: formData.birthDate,
+              birth_date_type: formData.birthDateType,
+              gender: formData.gender,
+              
+              // Physical Measurements
+              weight: formData.weight ? parseFloat(formData.weight) : null,
+              height: formData.height ? parseFloat(formData.height) : null,
+              bmi: bmi,
+              
+              // Pregnancy Info
+              is_pregnant: formData.isPregnant === 'نعم',
+              last_period_date: formData.lastPeriodDate,
+              last_period_date_type: formData.lastPeriodDateType,
+              
+              // Smoking History
+              smoking_status: formData.smokingStatus,
+              
+              // Health Conditions
+              cardiovascular_risk_factors: formData.cardiovascularRiskFactors,
+              mental_health: formData.mentalHealth,
+              physical_activity: formData.physicalActivity,
+              medical_history: formData.medicalHistory,
+              family_history: formData.familyHistory,
+              current_medications: formData.currentMedications,
+              
+              // Dental Health
+              dental_health: formData.dentalHealth,
+              
+              // Recommendations
+              recommendations: sortedRecommendations.map(rec => ({
+                id: rec.id,
+                population: rec.population,
+                recommendation: rec.recommendation,
+                grade: rec.grade,
+                url: rec.url,
+                priority_score: rec.priorityScore || 0
+              }))
+            }
+          ]);
 
-      if (submitError) {
-        console.error('Error storing data:', submitError);
-        throw submitError;
+        if (submitError) {
+          console.error('Error storing data:', submitError);
+          // Continue to show recommendations even if storage fails
+          console.warn('Continuing with recommendations display despite storage error');
+        }
+      } catch (storageError) {
+        console.error('Failed to store data:', storageError);
+        // Continue to show recommendations even if storage fails completely
+        console.warn('Continuing with recommendations display despite storage failure');
       }
 
       setUserRecommendations(sortedRecommendations);
@@ -381,9 +396,37 @@ const Screening = () => {
       setShowNoRecommendations(sortedRecommendations.length === 0);
     } catch (error) {
       console.error('Error:', error);
-      setIsLoading(false);
-      // Show error message to user
-      alert('حدث خطأ أثناء معالجة البيانات. يرجى المحاولة مرة أخرى.');
+      
+      try {
+        // Try to get recommendations from local file as a fallback
+        const importedRecommendations = await import('../recommendations.json');
+        const recommendations = importedRecommendations.default || [];
+        
+        // Do basic filtering based on user data
+        const filteredRecommendations = recommendations.filter((rec: any) => {
+          // Basic gender filter based on population text
+          const popLower = rec.population?.toLowerCase() || '';
+          const isFemaleSpecific = popLower.includes('نساء') || popLower.includes('سيدات');
+          const isMaleSpecific = popLower.includes('رجال');
+          
+          if (formData.gender === 'ذكر' && isFemaleSpecific) return false;
+          if (formData.gender === 'أنثى' && isMaleSpecific) return false;
+          return true;
+        });
+        
+        if (filteredRecommendations.length > 0) {
+          console.warn('Error occurred but we have fallback recommendations to show, continuing...');
+          setUserRecommendations(filteredRecommendations);
+          setShowRecommendations(true);
+          setShowNoRecommendations(false);
+        } else {
+          // Only show error message if we couldn't get recommendations
+          alert('حدث خطأ أثناء معالجة البيانات. يرجى المحاولة مرة أخرى.');
+        }
+      } catch (fallbackError) {
+        console.error('Fallback error:', fallbackError);
+        alert('حدث خطأ أثناء معالجة البيانات. يرجى المحاولة مرة أخرى.');
+      }
     } finally {
       setIsLoading(false);
     }

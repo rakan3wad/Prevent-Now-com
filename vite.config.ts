@@ -12,6 +12,9 @@ export default defineConfig({
     exclude: ['lucide-react'],
   },
   server: {
-    port: 6001
+    port: 6001,
+    hmr: {
+      overlay: true
+    }
   }
 });
