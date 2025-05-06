@@ -188,23 +188,25 @@ const Screening = () => {
     setShowNoRecommendations(false);
 
     try {
-      // Fetch recommendations from local JSON file
+      // Fetch recommendations from the Arabic recommendations file in /public/recommendations.json
       let recommendations;
       try {
-        // First try to use the static import
-        const recommendationsModule = await import('../recommendations.json');
-        recommendations = recommendationsModule.default || [];
+        // Always fetch from the public folder to get the Arabic recommendations
+        const response = await fetch('/recommendations.json');
+        if (!response.ok) {
+          throw new Error('Failed to fetch Arabic recommendations');
+        }
+        recommendations = await response.json();
+        console.log('Successfully loaded Arabic recommendations');
       } catch (error) {
-        console.error('Error importing recommendations:', error);
-        // Fallback to fetch
+        console.error('Error fetching Arabic recommendations:', error);
+        // Fallback to the English recommendations as a last resort
         try {
-          const response = await fetch('/recommendations.json');
-          if (!response.ok) {
-            throw new Error('Failed to fetch recommendations');
-          }
-          recommendations = await response.json();
-        } catch (fetchError) {
-          console.error('Error fetching recommendations:', fetchError);
+          const recommendationsModule = await import('../recommendations.json');
+          recommendations = recommendationsModule.default || [];
+          console.warn('Falling back to English recommendations');
+        } catch (fallbackError) {
+          console.error('Error with fallback recommendations:', fallbackError);
           recommendations = [];
         }
       }
@@ -219,96 +221,40 @@ const Screening = () => {
       const userGender = formData.gender;
 
       // Filter recommendations based on user criteria
-      let filteredRecommendations = recommendations.filter(rec => {
-        // Skip age check since age_years property doesn't exist in the data
-        // Instead, we'll use the population field to make basic age-related decisions
+      let filteredRecommendations = recommendations.filter((rec: any) => {
         const popLower = (rec.population || '').toLowerCase();
-        // Basic age filtering based on population text
-        const isChildSpecific = popLower.includes('children') || popLower.includes('adolescents');
-        const isAdultSpecific = popLower.includes('adults') || popLower.includes('men') || popLower.includes('women');
         
-        // If it's child-specific and user is adult (18+)
-        if (isChildSpecific && ageInYears >= 18) return false;
-        
-        // If it's adult-specific and user is child
-        if (isAdultSpecific && ageInYears < 18) return false;
-        
-        // Check for specific age ranges in population
-        if (popLower.includes('years')) {
-          const ageRanges = popLower.match(/(\d+)\s*to\s*(\d+)\s*years/g) || [];
-          const specificAges = popLower.match(/(\d+)\s*years/g) || [];
-          
-          if (ageRanges.length > 0 || specificAges.length > 0) {
-            let ageMatches = false;
-            
-            // Check age ranges
-            for (const range of ageRanges) {
-              const [min, max] = range.match(/(\d+)/g)!.map(Number);
-              if (ageInYears >= min && ageInYears <= max) {
-                ageMatches = true;
-                break;
-              }
-            }
-            
-            // Check specific ages
-            for (const ageStr of specificAges) {
-              // Handle cases like "65 years or older"
-              if (ageStr.includes('or older')) {
-                const minAge = parseInt(ageStr.match(/(\d+)/)![0]);
-                if (ageInYears >= minAge) {
-                  ageMatches = true;
-                  break;
-                }
-              } 
-              // Handle specific age
-              else {
-                const age = parseInt(ageStr.match(/(\d+)/)![0]);
-                if (ageInYears === age) {
-                  ageMatches = true;
-                  break;
-                }
-              }
-            }
-            
-            if (!ageMatches) return false;
-          }
+        // 1. Age check using age_years array
+        if (Array.isArray(rec.age_years)) {
+          if (!rec.age_years.includes(String(ageInYears))) return false;
         }
         
-        // Pregnancy: We'll use population text since pregnancy property may not exist
-        const isPregnancyRelated = popLower.includes('pregnant') || popLower.includes('pregnancy');
+        // 2. Gender check
+        if (userGender === 'ذكر' && rec.gender === 'female') return false;
+        if (userGender === 'أنثى' && rec.gender === 'male') return false;
         
-        // If it's pregnancy-related and user is male
-        if (isPregnancyRelated && userGender === 'ذكر') return false;
+        // 3. Pregnancy check
+        if (rec.pregnancy === 'True') {
+          // Pregnancy-specific recommendations
+          if (userGender === 'ذكر') return false; // Men can't be pregnant
+          if (userGender === 'أنثى' && formData.isPregnant !== 'نعم') return false; // Only show to pregnant women
+        }
         
-        // If it's pregnancy-related and user is female but not pregnant
-        if (isPregnancyRelated && userGender === 'أنثى' && formData.isPregnant === 'لا') return false;
-        // Gender: Use population text since gender property may not exist
-        const isMaleSpecific = popLower.includes('men') && !popLower.includes('women');
-        const isFemaleSpecific = popLower.includes('women') && !popLower.includes('men');
-        
-        if (userGender === 'ذكر' && isFemaleSpecific) return false;
-        if (userGender === 'أنثى' && isMaleSpecific) return false;
-        
-        // 2. Gender and Pregnancy Status with more precise conditions in Arabic text
+        // 4. Additional Arabic text-based checks for gender and pregnancy
         const isWomenSpecificArabic = popLower.includes('نساء') || popLower.includes('سيدات');
         const isMenSpecificArabic = popLower.includes('رجال');
         const isPregnancyRelatedArabic = popLower.includes('حامل') || popLower.includes('حوامل');
         const isNonPregnancySpecific = popLower.includes('غير الحوامل');
         
-        // Gender-specific checks using Arabic text
+        // Gender-specific checks using Arabic text as a backup
         if (userGender === 'ذكر' && isWomenSpecificArabic) return false;
         if (userGender === 'أنثى' && isMenSpecificArabic) return false;
         
         // Pregnancy-specific checks for women with more precise conditions
         if (userGender === 'أنثى') {
           if (isPregnant === 'نعم') {
-            // For pregnant women, prioritize pregnancy-specific recommendations
+            // For pregnant women, exclude non-pregnancy recommendations
             if (isNonPregnancySpecific) return false;
-            if (isPregnancyRelatedArabic) {
-              // Check if recommendation mentions specific trimester or pregnancy stage
-              const isRelevantStage = true; // Add trimester-specific logic if needed
-              return isRelevantStage;
-            }
           } else if (isPregnant === 'لا') {
             // For non-pregnant women, exclude pregnancy-specific recommendations
             if (isPregnancyRelatedArabic && !isNonPregnancySpecific) return false;
@@ -378,8 +324,9 @@ const Screening = () => {
       // If user is pregnant, add all pregnancy-specific recommendations
       if (formData.isPregnant === 'نعم') {
         const pregnancyRecommendations = recommendations.filter((rec: any) => {
-          const popLower = (rec.population || '').toLowerCase();
-          return popLower.includes('pregnant') || popLower.includes('pregnancy');
+          return rec.pregnancy === 'True' || 
+                 (rec.population || '').toLowerCase().includes('حامل') || 
+                 (rec.population || '').toLowerCase().includes('حوامل');
         });
         pregnancyRecommendations.forEach(rec => {
           if (!filteredRecommendations.some(r => r.id === rec.id)) {
