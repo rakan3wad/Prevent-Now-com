@@ -183,16 +183,22 @@ const Screening = () => {
       // Fetch recommendations from local JSON file
       let recommendations;
       try {
-        const response = await fetch('/recommendations.json');
-        if (!response.ok) {
-          throw new Error('Failed to fetch recommendations');
-        }
-        recommendations = await response.json();
+        // First try to use the static import
+        const recommendationsModule = await import('../recommendations.json');
+        recommendations = recommendationsModule.default || [];
       } catch (error) {
-        console.error('Error fetching recommendations:', error);
-        // Use the imported recommendations as fallback
-        const importedRecommendations = await import('../recommendations.json');
-        recommendations = importedRecommendations.default || [];
+        console.error('Error importing recommendations:', error);
+        // Fallback to fetch
+        try {
+          const response = await fetch('/recommendations.json');
+          if (!response.ok) {
+            throw new Error('Failed to fetch recommendations');
+          }
+          recommendations = await response.json();
+        } catch (fetchError) {
+          console.error('Error fetching recommendations:', fetchError);
+          recommendations = [];
+        }
       }
 
       // Calculate age in years for filtering
@@ -335,60 +341,92 @@ const Screening = () => {
 
       // Store submission in Supabase (with fallback handling)
       try {
-        const { error: submitError } = await supabase
-          .from('screening_submissions')
-          .insert([
-            {
-              // Basic Info
-              birth_date: formData.birthDate,
-              birth_date_type: formData.birthDateType,
-              gender: formData.gender,
-              
-              // Physical Measurements
-              weight: formData.weight ? parseFloat(formData.weight) : null,
-              height: formData.height ? parseFloat(formData.height) : null,
-              bmi: bmi,
-              
-              // Pregnancy Info
-              is_pregnant: formData.isPregnant === 'نعم',
-              last_period_date: formData.lastPeriodDate,
-              last_period_date_type: formData.lastPeriodDateType,
-              
-              // Smoking History
-              smoking_status: formData.smokingStatus,
-              
-              // Health Conditions
-              cardiovascular_risk_factors: formData.cardiovascularRiskFactors,
-              mental_health: formData.mentalHealth,
-              physical_activity: formData.physicalActivity,
-              medical_history: formData.medicalHistory,
-              family_history: formData.familyHistory,
-              current_medications: formData.currentMedications,
-              
-              // Dental Health
-              dental_health: formData.dentalHealth,
-              
-              // Recommendations
-              recommendations: sortedRecommendations.map(rec => ({
-                id: rec.id,
-                population: rec.population,
-                recommendation: rec.recommendation,
-                grade: rec.grade,
-                url: rec.url,
-                priority_score: rec.priorityScore || 0
-              }))
-            }
-          ]);
+        // Attempt to store the screening data in Supabase
+        // Use a timeout to prevent long waits if the server is unreachable
+        const storeDataPromise = new Promise(async (resolve) => {
+          try {
+            const { error: submitError, data } = await supabase
+              .from('screening_submissions')
+              .insert([
+                {
+                  // Basic Info
+                  birth_date: formData.birthDate,
+                  birth_date_type: formData.birthDateType,
+                  gender: formData.gender,
+                  
+                  // Physical Measurements
+                  weight: formData.weight ? parseFloat(formData.weight) : null,
+                  height: formData.height ? parseFloat(formData.height) : null,
+                  bmi: bmi,
+                  
+                  // Pregnancy Info
+                  is_pregnant: formData.isPregnant === 'نعم',
+                  last_period_date: formData.lastPeriodDate,
+                  last_period_date_type: formData.lastPeriodDateType,
+                  
+                  // Smoking History
+                  smoking_status: formData.smokingStatus,
+                  
+                  // Health Conditions
+                  cardiovascular_risk_factors: formData.cardiovascularRiskFactors,
+                  mental_health: formData.mentalHealth,
+                  physical_activity: formData.physicalActivity,
+                  medical_history: formData.medicalHistory,
+                  family_history: formData.familyHistory,
+                  current_medications: formData.currentMedications,
+                  
+                  // Dental Health
+                  dental_health: formData.dentalHealth,
+                  
+                  // Recommendations
+                  recommendations: sortedRecommendations.map(rec => ({
+                    id: rec.id,
+                    population: rec.population,
+                    recommendation: rec.recommendation,
+                    grade: rec.grade,
+                    url: rec.url,
+                    priority_score: rec.priorityScore || 0
+                  }))
+                }
+              ]);
 
-        if (submitError) {
-          console.error('Error storing data:', submitError);
-          // Continue to show recommendations even if storage fails
-          console.warn('Continuing with recommendations display despite storage error');
-        }
-      } catch (storageError) {
-        console.error('Failed to store data:', storageError);
-        // Continue to show recommendations even if storage fails completely
-        console.warn('Continuing with recommendations display despite storage failure');
+            if (submitError) {
+              console.error('Error storing data:', submitError);
+              // Continue to show recommendations even if storage fails
+              console.warn('Continuing with recommendations display despite storage error');
+            } else {
+              console.log('Successfully stored screening data');
+            }
+            resolve(true);
+          } catch (storageError: any) {
+            console.error('Failed to store data:', storageError);
+            // Log specific error details for debugging
+            if (storageError.message) {
+              console.error('Error message:', storageError.message);
+            }
+            if (storageError.code) {
+              console.error('Error code:', storageError.code);
+            }
+            // Continue to show recommendations even if storage fails completely
+            console.warn('Continuing with recommendations display despite storage failure');
+            resolve(false);
+          }
+        });
+        
+        // Set a timeout for the storage operation
+        const timeoutPromise = new Promise(resolve => {
+          setTimeout(() => {
+            console.warn('Storage operation timed out, continuing with recommendations display');
+            resolve(false);
+          }, 3000); // 3 second timeout
+        });
+        
+        // Race between the storage operation and the timeout
+        await Promise.race([storeDataPromise, timeoutPromise]);
+      } catch (error) {
+        console.error('Unexpected error during data storage:', error);
+        // Continue with recommendations display regardless of errors
+        console.warn('Continuing with recommendations display despite unexpected error');
       }
 
       setUserRecommendations(sortedRecommendations);
