@@ -594,7 +594,7 @@ const Screening = () => {
           {/* Adult Questions */}
           {showAdultQuestions && (
             <div className="space-y-4">
-              <h2 className="text-2xl text-white font-bold mb-4">معلومات إضافية</h2>
+              <h2 className="text-2xl text-white font-bold mb-4">بيانات إضافية</h2>
 
               {/* Smoking Status */}
               <div className="mb-4">
