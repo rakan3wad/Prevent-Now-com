@@ -23,6 +23,7 @@ interface Recommendation {
   url: string;
   conditions?: string[];
   bmiRange?: string;
+  priorityScore?: number;
 }
 
 interface FormData {
@@ -164,13 +165,20 @@ const Screening = () => {
     }));
   };
 
-  const handleMultiSelectChange = (name: string, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      [name]: prev[name].includes(value)
-        ? prev[name].filter(item => item !== value)
-        : [...prev[name], value]
-    }));
+  const handleMultiSelectChange = (name: keyof FormData, value: string) => {
+    setFormData(prev => {
+      // Type guard to ensure we're only working with array properties
+      if (Array.isArray(prev[name])) {
+        const currentArray = prev[name] as string[];
+        return {
+          ...prev,
+          [name]: currentArray.includes(value)
+            ? currentArray.filter(item => item !== value)
+            : [...currentArray, value]
+        };
+      }
+      return prev;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -205,55 +213,105 @@ const Screening = () => {
       const birthDate = new Date(formData.birthDate!);
       const today = new Date();
       const ageInYears = today.getFullYear() - birthDate.getFullYear();
-      const isSmoker = formData.smokingStatus === 'نعم';
+      // We'll use this variable directly where needed instead
+      // const isSmoker = formData.smokingStatus === 'نعم';
       const isPregnant = formData.isPregnant === 'نعم';
       const userGender = formData.gender;
 
-      // Filter recommendations based on user criteria (age_years & pregnancy)
+      // Filter recommendations based on user criteria
       let filteredRecommendations = recommendations.filter(rec => {
-        // 1. Age check: Only show if user's age is in age_years array
-        if (Array.isArray(rec.age_years)) {
-          if (!rec.age_years.includes(String(ageInYears))) return false;
-        }
-        // 2. Pregnancy: If male, exclude all pregnancy: "True"
-        if (userGender === 'ذكر' && rec.pregnancy === 'True') return false;
-        // If user is female
-        if (userGender === 'أنثى') {
-          if (isPregnant === 'نعم') {
-            // Show all pregnancy: "True" recommendations (and others)
-          } else {
-            // Not pregnant: exclude all pregnancy: "True"
-            if (rec.pregnancy === 'True') return false;
+        // Skip age check since age_years property doesn't exist in the data
+        // Instead, we'll use the population field to make basic age-related decisions
+        const popLower = (rec.population || '').toLowerCase();
+        // Basic age filtering based on population text
+        const isChildSpecific = popLower.includes('children') || popLower.includes('adolescents');
+        const isAdultSpecific = popLower.includes('adults') || popLower.includes('men') || popLower.includes('women');
+        
+        // If it's child-specific and user is adult (18+)
+        if (isChildSpecific && ageInYears >= 18) return false;
+        
+        // If it's adult-specific and user is child
+        if (isAdultSpecific && ageInYears < 18) return false;
+        
+        // Check for specific age ranges in population
+        if (popLower.includes('years')) {
+          const ageRanges = popLower.match(/(\d+)\s*to\s*(\d+)\s*years/g) || [];
+          const specificAges = popLower.match(/(\d+)\s*years/g) || [];
+          
+          if (ageRanges.length > 0 || specificAges.length > 0) {
+            let ageMatches = false;
+            
+            // Check age ranges
+            for (const range of ageRanges) {
+              const [min, max] = range.match(/(\d+)/g)!.map(Number);
+              if (ageInYears >= min && ageInYears <= max) {
+                ageMatches = true;
+                break;
+              }
+            }
+            
+            // Check specific ages
+            for (const ageStr of specificAges) {
+              // Handle cases like "65 years or older"
+              if (ageStr.includes('or older')) {
+                const minAge = parseInt(ageStr.match(/(\d+)/)![0]);
+                if (ageInYears >= minAge) {
+                  ageMatches = true;
+                  break;
+                }
+              } 
+              // Handle specific age
+              else {
+                const age = parseInt(ageStr.match(/(\d+)/)![0]);
+                if (ageInYears === age) {
+                  ageMatches = true;
+                  break;
+                }
+              }
+            }
+            
+            if (!ageMatches) return false;
           }
         }
-        // 3. Gender: Only show recommendations matching user's gender
-        if (userGender === 'ذكر' && rec.gender !== 'male' && rec.gender !== 'both') return false;
-        if (userGender === 'أنثى' && rec.gender !== 'female' && rec.gender !== 'both') return false;
-        const popLower = rec.population.toLowerCase();
         
-        // 2. Gender and Pregnancy Status with more precise conditions
-        const isWomenSpecific = popLower.includes('نساء') || popLower.includes('سيدات');
-        const isMenSpecific = popLower.includes('رجال');
-        const isPregnancyRelated = popLower.includes('حامل') || popLower.includes('حوامل');
+        // Pregnancy: We'll use population text since pregnancy property may not exist
+        const isPregnancyRelated = popLower.includes('pregnant') || popLower.includes('pregnancy');
+        
+        // If it's pregnancy-related and user is male
+        if (isPregnancyRelated && userGender === 'ذكر') return false;
+        
+        // If it's pregnancy-related and user is female but not pregnant
+        if (isPregnancyRelated && userGender === 'أنثى' && formData.isPregnant === 'لا') return false;
+        // Gender: Use population text since gender property may not exist
+        const isMaleSpecific = popLower.includes('men') && !popLower.includes('women');
+        const isFemaleSpecific = popLower.includes('women') && !popLower.includes('men');
+        
+        if (userGender === 'ذكر' && isFemaleSpecific) return false;
+        if (userGender === 'أنثى' && isMaleSpecific) return false;
+        
+        // 2. Gender and Pregnancy Status with more precise conditions in Arabic text
+        const isWomenSpecificArabic = popLower.includes('نساء') || popLower.includes('سيدات');
+        const isMenSpecificArabic = popLower.includes('رجال');
+        const isPregnancyRelatedArabic = popLower.includes('حامل') || popLower.includes('حوامل');
         const isNonPregnancySpecific = popLower.includes('غير الحوامل');
         
-        // Gender-specific checks
-        if (userGender === 'ذكر' && isWomenSpecific) return false;
-        if (userGender === 'أنثى' && isMenSpecific) return false;
+        // Gender-specific checks using Arabic text
+        if (userGender === 'ذكر' && isWomenSpecificArabic) return false;
+        if (userGender === 'أنثى' && isMenSpecificArabic) return false;
         
         // Pregnancy-specific checks for women with more precise conditions
         if (userGender === 'أنثى') {
           if (isPregnant === 'نعم') {
             // For pregnant women, prioritize pregnancy-specific recommendations
             if (isNonPregnancySpecific) return false;
-            if (isPregnancyRelated) {
+            if (isPregnancyRelatedArabic) {
               // Check if recommendation mentions specific trimester or pregnancy stage
               const isRelevantStage = true; // Add trimester-specific logic if needed
               return isRelevantStage;
             }
           } else if (isPregnant === 'لا') {
             // For non-pregnant women, exclude pregnancy-specific recommendations
-            if (isPregnancyRelated && !isNonPregnancySpecific) return false;
+            if (isPregnancyRelatedArabic && !isNonPregnancySpecific) return false;
           }
         }
 
@@ -319,7 +377,10 @@ const Screening = () => {
 
       // If user is pregnant, add all pregnancy-specific recommendations
       if (formData.isPregnant === 'نعم') {
-        const pregnancyRecommendations = recommendations.filter(rec => rec.pregnancy === 'True');
+        const pregnancyRecommendations = recommendations.filter((rec: any) => {
+          const popLower = (rec.population || '').toLowerCase();
+          return popLower.includes('pregnant') || popLower.includes('pregnancy');
+        });
         pregnancyRecommendations.forEach(rec => {
           if (!filteredRecommendations.some(r => r.id === rec.id)) {
             filteredRecommendations.push(rec);
@@ -379,7 +440,7 @@ const Screening = () => {
                   dental_health: formData.dentalHealth,
                   
                   // Recommendations
-                  recommendations: sortedRecommendations.map(rec => ({
+                  recommendations: sortedRecommendations.map((rec: Recommendation) => ({
                     id: rec.id,
                     population: rec.population,
                     recommendation: rec.recommendation,
