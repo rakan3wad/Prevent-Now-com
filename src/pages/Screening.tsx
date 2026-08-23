@@ -1,497 +1,370 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import moment from 'moment-hijri';
-moment.locale('ar-SA');
+import React, { useState, useEffect, useMemo } from 'react';
 import "./Screening.css";
-import { CalendarIcon } from '@heroicons/react/24/outline';
-import "react-datepicker/dist/react-datepicker.css";
-import { registerLocale } from "react-datepicker";
-import ar from 'date-fns/locale/ar';
-import DatePicker from '../components/DatePicker';
-import { translateRecommendation } from '../utils/translations';
 import '@fortawesome/fontawesome-free/css/all.css';
 import ReactMarkdown from 'react-markdown';
+import DatePicker from '../components/DatePicker';
 import { supabase } from '../lib/supabase';
-
-registerLocale('ar', ar);
-
-interface Recommendation {
-  id: number;
-  population: string;
-  recommendation: string;
-  grade: string;
-  url: string;
-  conditions?: string[];
-  bmiRange?: string;
-  priorityScore?: number;
-}
+import {
+  matchRecommendations,
+  calculateAge,
+  calculateBMI,
+  classifyBMI,
+  childBmi95,
+  GRADE_LABEL,
+  type HealthProfile,
+  type MatchedRecommendation,
+  type Recommendation,
+  type Gender,
+  type SmokingStatus,
+  type YesNo,
+} from '../utils/recommendationEngine';
 
 interface FormData {
-  // Basic Info
-  name: string;
   birthDate: Date | null;
   birthDateType: 'ميلادي' | 'هجري';
-  gender: string;
-  
-  // Physical Measurements
+  gender: Gender;
   weight: string;
   height: string;
-  
-  // Pregnancy Info
-  isPregnant: string;
-  lastPeriodDate: Date | null;
-  lastPeriodDateType: 'ميلادي' | 'هجري';
-  
-  // Smoking History
-  smokingStatus: string;
-  packYears?: string;
-  quitDate?: Date;
-  
-  // Health Conditions
-  cardiovascularRiskFactors: string[];
-  mentalHealth: string[];
-  physicalActivity: string;
-  medicalHistory: string[];
-  familyHistory: string[];
-  currentMedications: string[];
-  
-  // Women's Health
-  breastCancerScreeningDate?: Date;
-  
-  // Dental Health
-  dentalHealth: string;
+  isPregnant: YesNo;
+  smokingStatus: SmokingStatus;
+  packYears: string;
+  yearsSinceQuit: string;
+  riskFactors: string[];
 }
+
+const CVD_RISK_OPTIONS = [
+  { key: 'hypertension', label: 'ارتفاع ضغط الدم' },
+  { key: 'diabetes', label: 'السكري' },
+  { key: 'dyslipidemia', label: 'ارتفاع الكوليسترول' },
+  { key: 'family_history_cvd', label: 'تاريخ عائلي للإصابة بأمراض القلب المبكرة' },
+];
+
+const OTHER_RISK_OPTIONS = [
+  { key: 'increased_risk_hiv', label: 'عوامل خطر للإصابة بفيروس نقص المناعة (HIV)' },
+  { key: 'increased_risk_sti', label: 'عوامل خطر للإصابة بالأمراض المنقولة جنسيًا' },
+  { key: 'increased_risk_tb', label: 'مخالطة مريض سل، أو الولادة/الإقامة في منطقة عالية الانتشار' },
+];
+
+const FEMALE_RISK_OPTIONS = [
+  { key: 'family_history_breast_ovarian', label: 'تاريخ شخصي أو عائلي لسرطان الثدي أو المبيض' },
+];
+
+const PREGNANCY_RISK_OPTIONS = [
+  { key: 'high_risk_preeclampsia', label: 'خطر مرتفع للإصابة بمقدمات الارتعاج' },
+];
+
+/** Human-readable reason a recommendation is only "possibly" relevant. */
+const MISSING_FACT_LABEL: Record<string, string> = {
+  cvd_risk_factor: 'عوامل خطر أمراض القلب والأوعية الدموية',
+  hypertension: 'حالة ضغط الدم',
+  bmi_overweight_or_obese: 'الطول والوزن',
+  bmi_high_child: 'الطول والوزن',
+  smoker_ever: 'تاريخ التدخين',
+  smoker_20py_recent: 'عدد علب/سنة التدخين',
+  increased_risk_hiv: 'عوامل خطر فيروس نقص المناعة',
+  increased_risk_sti: 'عوامل خطر الأمراض المنقولة جنسيًا',
+  increased_risk_tb: 'عوامل خطر السل',
+  family_history_breast_ovarian: 'التاريخ العائلي لسرطان الثدي/المبيض',
+  increased_risk_breast_cancer: 'خطر الإصابة بسرطان الثدي',
+  high_risk_preeclampsia: 'خطر مقدمات الارتعاج',
+};
+
+/** Colour for a measurement the user should read at a glance. */
+const TONE_STYLE: Record<string, string> = {
+  ok: 'bg-green-500/15 border-green-400/30 text-green-200',
+  warn: 'bg-amber-500/15 border-amber-400/30 text-amber-200',
+  bad: 'bg-red-500/15 border-red-400/30 text-red-200',
+};
+
+const GRADE_STYLE: Record<string, string> = {
+  A: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40',
+  B: 'bg-teal-500/20 text-teal-200 border-teal-400/40',
+  C: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
+};
 
 const Screening = () => {
   const recommendationsRef = React.useRef<HTMLHeadingElement | null>(null);
-  const navigate = useNavigate();
   const [formData, setFormData] = useState<FormData>({
-    // Basic Info
-    name: '',
     birthDate: null,
     birthDateType: 'ميلادي',
     gender: '',
-    
-    // Physical Measurements
     weight: '',
     height: '',
-    
-    // Pregnancy Info
     isPregnant: '',
-    lastPeriodDate: null,
-    lastPeriodDateType: 'ميلادي',
-    
-    // Smoking History
     smokingStatus: '',
-    
-    // Health Conditions
-    cardiovascularRiskFactors: [],
-    mentalHealth: [],
-    physicalActivity: '',
-    medicalHistory: [],
-    familyHistory: [],
-    currentMedications: [],
-    
-    // Dental Health
-    dentalHealth: ''
+    packYears: '',
+    yearsSinceQuit: '',
+    riskFactors: [],
   });
 
-  const [userRecommendations, setUserRecommendations] = useState<Recommendation[]>([]);
+  const [results, setResults] = useState<MatchedRecommendation[]>([]);
   const [showRecommendations, setShowRecommendations] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Scroll to recommendations when they appear
+  const age = useMemo(
+    () => (formData.birthDate ? calculateAge(formData.birthDate) : null),
+    [formData.birthDate],
+  );
+
+  const bmi = useMemo(() => {
+    const h = Number(formData.height);
+    const w = Number(formData.weight);
+    if (!h || !w) return null;
+    return calculateBMI(w, h);
+  }, [formData.height, formData.weight]);
+
   useEffect(() => {
     if (showRecommendations && recommendationsRef.current) {
       recommendationsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  }, [showRecommendations]);
-  const [showNoRecommendations, setShowNoRecommendations] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  }, [showRecommendations, results]);
 
-  const [age, setAge] = useState<{ years: number; months: number; days: number } | null>(null);
-  const [bmi, setBmi] = useState<number | null>(null);
+  /** For under-20s the adult 25/30 cut-offs do not apply; show their own. */
+  const childCut = useMemo(
+    () => (age && age.years < 20 ? childBmi95(age.years, formData.gender) : null),
+    [age, formData.gender],
+  );
 
-  useEffect(() => {
-    if (formData.birthDate) {
-      const birthDate = new Date(formData.birthDate);
-      const today = new Date();
-      
-      let years = today.getFullYear() - birthDate.getFullYear();
-      let months = today.getMonth() - birthDate.getMonth();
-      let days = today.getDate() - birthDate.getDate();
-      
-      if (months < 0) {
-        years--;
-        months += 12;
-      }
-      
-      if (days < 0) {
-        months--;
-        days += 30;
-      }
-      
-      setAge({ years, months, days });
-    }
-  }, [formData.birthDate]);
-
-  useEffect(() => {
-    if (formData.height && formData.weight) {
-      const heightInMeters = Number(formData.height) / 100;
-      const weightInKg = Number(formData.weight);
-      if (heightInMeters > 0 && weightInKg > 0) {
-        const calculatedBmi = weightInKg / (heightInMeters * heightInMeters);
-        setBmi(Math.round(calculatedBmi * 10) / 10);
-      }
-    }
-  }, [formData.height, formData.weight]);
-
-  const getBMIClassification = (bmi: number): { text: string; color: string } => {
-    if (bmi < 18.5) {
-      return { text: 'نقص في الوزن', color: 'text-blue-500' };
-    } else if (bmi >= 18.5 && bmi < 25) {
-      return { text: 'وزن طبيعي', color: 'text-green-500' };
-    } else if (bmi >= 25 && bmi < 30) {
-      return { text: 'زيادة في الوزن', color: 'text-yellow-500' };
-    } else {
-      return { text: 'سمنة', color: 'text-red-500' };
-    }
+  const bmiTone = (value: number): 'ok' | 'warn' | 'bad' => {
+    if (childCut !== null) return value >= childCut ? 'bad' : 'ok';
+    if (value >= 30) return 'bad';
+    if (value >= 25 || value < 18.5) return 'warn';
+    return 'ok';
   };
+
+  const isAdult = (age?.years ?? 0) >= 18;
+  const isFemale = formData.gender === 'أنثى';
+  const showPregnancyQuestion = isAdult && isFemale;
+  const showPregnancyRisks = showPregnancyQuestion && formData.isPregnant === 'نعم';
+  /* Several USPSTF recommendations start at 13 (HIV, syphilis, hepatitis B,
+     STI counselling). Asking their risk questions only from 18 would leave a
+     14-year-old with cards asking for information the form never offers. */
+  const showRiskSection = (age?.years ?? 0) >= 13 && !!formData.gender;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const toggleRiskFactor = (key: string) => {
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      riskFactors: prev.riskFactors.includes(key)
+        ? prev.riskFactors.filter(k => k !== key)
+        : [...prev.riskFactors, key],
     }));
   };
 
-  const handleMultiSelectChange = (name: keyof FormData, value: string) => {
-    setFormData(prev => {
-      // Type guard to ensure we're only working with array properties
-      if (Array.isArray(prev[name])) {
-        const currentArray = prev[name] as string[];
-        return {
-          ...prev,
-          [name]: currentArray.includes(value)
-            ? currentArray.filter(item => item !== value)
-            : [...currentArray, value]
-        };
-      }
-      return prev;
-    });
+  const buildProfile = (): HealthProfile => ({
+    birthDate: formData.birthDate,
+    gender: formData.gender,
+    heightCm: formData.height ? Number(formData.height) : null,
+    weightKg: formData.weight ? Number(formData.weight) : null,
+    isPregnant: showPregnancyQuestion ? formData.isPregnant : 'لا',
+    smokingStatus: showRiskSection ? formData.smokingStatus : 'لا',
+    packYears: formData.packYears ? Number(formData.packYears) : null,
+    yearsSinceQuit: formData.yearsSinceQuit ? Number(formData.yearsSinceQuit) : null,
+    riskFactors: formData.riskFactors,
+    // Below 13 the risk section is not rendered at all, so those answers are
+    // genuinely unknown rather than "no".
+    riskFactorsAnswered: showRiskSection,
+  });
+
+  const loadRecommendations = async (): Promise<Recommendation[]> => {
+    const response = await fetch('/recommendations.json');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error('Unexpected recommendations payload');
+    return data as Recommendation[];
+  };
+
+  const storeSubmission = async (profile: HealthProfile, matched: MatchedRecommendation[]) => {
+    const insert = supabase.from('screening_submissions').insert([{
+      birth_date: formData.birthDate,
+      birth_date_type: formData.birthDateType,
+      gender: formData.gender,
+      weight: formData.weight ? parseFloat(formData.weight) : null,
+      height: formData.height ? parseFloat(formData.height) : null,
+      bmi,
+      is_pregnant: profile.isPregnant === 'نعم',
+      smoking_status: formData.smokingStatus,
+      pack_years: formData.packYears ? parseFloat(formData.packYears) : null,
+      years_since_quit: formData.yearsSinceQuit ? parseFloat(formData.yearsSinceQuit) : null,
+      risk_factors: formData.riskFactors,
+      recommendations: matched.map(rec => ({
+        id: rec.id,
+        population: rec.population,
+        grade: rec.grade,
+        url: rec.url,
+        eligibility: rec.eligibility,
+        missing_facts: rec.missingFacts,
+      })),
+    }]);
+
+    // Never let analytics storage delay or block the user's result.
+    const timeout = new Promise<void>(resolve => setTimeout(resolve, 3000));
+    await Promise.race([
+      insert.then(({ error }: { error: unknown }) => {
+        if (error) console.error('Error storing data:', error);
+      }),
+      timeout,
+    ]).catch(err => console.error('Failed to store data:', err));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formData.birthDate) return;
+
     setIsLoading(true);
+    setLoadError(null);
     setShowRecommendations(false);
-    setShowNoRecommendations(false);
 
     try {
-      // Fetch recommendations from the Arabic recommendations file in /public/recommendations.json
-      let recommendations;
-      try {
-        // Always fetch from the public folder to get the Arabic recommendations
-        const response = await fetch('/recommendations.json');
-        if (!response.ok) {
-          throw new Error('Failed to fetch Arabic recommendations');
-        }
-        recommendations = await response.json();
-        console.log('Successfully loaded Arabic recommendations');
-      } catch (error) {
-        console.error('Error fetching Arabic recommendations:', error);
-        // Fallback to the English recommendations as a last resort
-        try {
-          const recommendationsModule = await import('../recommendations.json');
-          recommendations = recommendationsModule.default || [];
-          console.warn('Falling back to English recommendations');
-        } catch (fallbackError) {
-          console.error('Error with fallback recommendations:', fallbackError);
-          recommendations = [];
-        }
-      }
+      const recommendations = await loadRecommendations();
+      const profile = buildProfile();
+      const matched = matchRecommendations(recommendations, profile);
 
-      // Calculate age in years for filtering
-      const birthDate = new Date(formData.birthDate!);
-      const today = new Date();
-      const ageInYears = today.getFullYear() - birthDate.getFullYear();
-      // We'll use this variable directly where needed instead
-      // const isSmoker = formData.smokingStatus === 'نعم';
-      const isPregnant = formData.isPregnant === 'نعم';
-      const userGender = formData.gender;
-
-      // Filter recommendations based on user criteria
-      let filteredRecommendations = recommendations.filter((rec: any) => {
-        const popLower = (rec.population || '').toLowerCase();
-        
-        // 1. Age check using age_years array
-        if (Array.isArray(rec.age_years)) {
-          if (!rec.age_years.includes(String(ageInYears))) return false;
-        }
-        
-        // 2. Gender check
-        if (userGender === 'ذكر' && rec.gender === 'female') return false;
-        if (userGender === 'أنثى' && rec.gender === 'male') return false;
-        
-        // 3. Pregnancy check
-        if (rec.pregnancy === 'True') {
-          // Pregnancy-specific recommendations
-          if (userGender === 'ذكر') return false; // Men can't be pregnant
-          if (userGender === 'أنثى' && formData.isPregnant !== 'نعم') return false; // Only show to pregnant women
-        }
-        
-        // 4. Additional Arabic text-based checks for gender and pregnancy
-        const isWomenSpecificArabic = popLower.includes('نساء') || popLower.includes('سيدات');
-        const isMenSpecificArabic = popLower.includes('رجال');
-        const isPregnancyRelatedArabic = popLower.includes('حامل') || popLower.includes('حوامل');
-        const isNonPregnancySpecific = popLower.includes('غير الحوامل');
-        
-        // Gender-specific checks using Arabic text as a backup
-        if (userGender === 'ذكر' && isWomenSpecificArabic) return false;
-        if (userGender === 'أنثى' && isMenSpecificArabic) return false;
-        
-        // Pregnancy-specific checks for women with more precise conditions
-        if (userGender === 'أنثى') {
-          if (isPregnant === 'نعم') {
-            // For pregnant women, exclude non-pregnancy recommendations
-            if (isNonPregnancySpecific) return false;
-          } else if (isPregnant === 'لا') {
-            // For non-pregnant women, exclude pregnancy-specific recommendations
-            if (isPregnancyRelatedArabic && !isNonPregnancySpecific) return false;
-          }
-        }
-
-        // 3. BMI-based recommendations with more specific matching
-        if (rec.bmiRange && bmi) {
-          const bmiRangeLower = rec.bmiRange.toLowerCase();
-          let bmiMatches = false;
-
-          if (bmi < 18.5) {
-            bmiMatches = bmiRangeLower.includes('نقص في الوزن');
-          } else if (bmi >= 18.5 && bmi < 25) {
-            bmiMatches = bmiRangeLower.includes('وزن طبيعي');
-          } else if (bmi >= 25 && bmi < 30) {
-            bmiMatches = bmiRangeLower.includes('زيادة في الوزن');
-          } else {
-            bmiMatches = bmiRangeLower.includes('سمنة');
-          }
-          
-          if (!bmiMatches) return false;
-        }
-
-        // 4. Medical History and Risk Factors with priority scoring
-        if (rec.conditions) {
-          // Count how many conditions match
-          const matchingConditions = rec.conditions.filter(condition => 
-            formData.medicalHistory.includes(condition) ||
-            formData.cardiovascularRiskFactors.includes(condition) ||
-            formData.familyHistory.includes(condition)
-          );
-          
-          // If there are required conditions but none match, exclude the recommendation
-          if (matchingConditions.length === 0) return false;
-          
-          // Add a priority score based on number of matching conditions
-          rec.priorityScore = matchingConditions.length;
-        }
-
-        // 5. Smoking Status
-        const isSmokingRelated = popLower.includes('مدخن') || popLower.includes('تدخين');
-        if (isSmokingRelated) {
-          const isSmoker = formData.smokingStatus === 'نعم';
-          const isFormerSmoker = formData.smokingStatus === 'سابقاً';
-          
-          if (!isSmoker && !isFormerSmoker) return false;
-          if (popLower.includes('مدخن حالي') && !isSmoker) return false;
-          if (popLower.includes('مدخن سابق') && !isFormerSmoker) return false;
-        }
-
-        // 6. Physical Activity Level
-        const isActivityRelated = popLower.includes('نشاط بدني') || popLower.includes('تمارين');
-        if (isActivityRelated) {
-          const activityLevel = formData.physicalActivity.toLowerCase();
-          const matchesActivity = (
-            (activityLevel.includes('قليل') && popLower.includes('قليل النشاط')) ||
-            (activityLevel.includes('متوسط') && popLower.includes('متوسط النشاط')) ||
-            (activityLevel.includes('عالي') && popLower.includes('عالي النشاط'))
-          );
-          if (!matchesActivity) return false;
-        }
-
-        return true;
-      });
-
-      // If user is pregnant, add all pregnancy-specific recommendations
-      if (formData.isPregnant === 'نعم') {
-        const pregnancyRecommendations = recommendations.filter((rec: any) => {
-          return rec.pregnancy === 'True' || 
-                 (rec.population || '').toLowerCase().includes('حامل') || 
-                 (rec.population || '').toLowerCase().includes('حوامل');
-        });
-        pregnancyRecommendations.forEach(rec => {
-          if (!filteredRecommendations.some(r => r.id === rec.id)) {
-            filteredRecommendations.push(rec);
-          }
-        });
-      }
-
-      // Sort recommendations by priority
-      const sortedRecommendations = filteredRecommendations.sort((a, b) => {
-        // Sort by priority score (if exists)
-        if (a.priorityScore && b.priorityScore) {
-          return b.priorityScore - a.priorityScore;
-        }
-        // Prioritize condition-specific recommendations
-        if (a.conditions && !b.conditions) return -1;
-        if (!a.conditions && b.conditions) return 1;
-        return 0;
-      });
-
-      // Store submission in Supabase (with fallback handling)
-      try {
-        // Attempt to store the screening data in Supabase
-        // Use a timeout to prevent long waits if the server is unreachable
-        const storeDataPromise = new Promise(async (resolve) => {
-          try {
-            const { error: submitError, data } = await supabase
-              .from('screening_submissions')
-              .insert([
-                {
-                  // Basic Info
-                  birth_date: formData.birthDate,
-                  birth_date_type: formData.birthDateType,
-                  gender: formData.gender,
-                  
-                  // Physical Measurements
-                  weight: formData.weight ? parseFloat(formData.weight) : null,
-                  height: formData.height ? parseFloat(formData.height) : null,
-                  bmi: bmi,
-                  
-                  // Pregnancy Info
-                  is_pregnant: formData.isPregnant === 'نعم',
-                  last_period_date: formData.lastPeriodDate,
-                  last_period_date_type: formData.lastPeriodDateType,
-                  
-                  // Smoking History
-                  smoking_status: formData.smokingStatus,
-                  
-                  // Health Conditions
-                  cardiovascular_risk_factors: formData.cardiovascularRiskFactors,
-                  mental_health: formData.mentalHealth,
-                  physical_activity: formData.physicalActivity,
-                  medical_history: formData.medicalHistory,
-                  family_history: formData.familyHistory,
-                  current_medications: formData.currentMedications,
-                  
-                  // Dental Health
-                  dental_health: formData.dentalHealth,
-                  
-                  // Recommendations
-                  recommendations: sortedRecommendations.map((rec: Recommendation) => ({
-                    id: rec.id,
-                    population: rec.population,
-                    recommendation: rec.recommendation,
-                    grade: rec.grade,
-                    url: rec.url,
-                    priority_score: rec.priorityScore || 0
-                  }))
-                }
-              ]);
-
-            if (submitError) {
-              console.error('Error storing data:', submitError);
-              // Continue to show recommendations even if storage fails
-              console.warn('Continuing with recommendations display despite storage error');
-            } else {
-              console.log('Successfully stored screening data');
-            }
-            resolve(true);
-          } catch (storageError: any) {
-            console.error('Failed to store data:', storageError);
-            // Log specific error details for debugging
-            if (storageError.message) {
-              console.error('Error message:', storageError.message);
-            }
-            if (storageError.code) {
-              console.error('Error code:', storageError.code);
-            }
-            // Continue to show recommendations even if storage fails completely
-            console.warn('Continuing with recommendations display despite storage failure');
-            resolve(false);
-          }
-        });
-        
-        // Set a timeout for the storage operation
-        const timeoutPromise = new Promise(resolve => {
-          setTimeout(() => {
-            console.warn('Storage operation timed out, continuing with recommendations display');
-            resolve(false);
-          }, 3000); // 3 second timeout
-        });
-        
-        // Race between the storage operation and the timeout
-        await Promise.race([storeDataPromise, timeoutPromise]);
-      } catch (error) {
-        console.error('Unexpected error during data storage:', error);
-        // Continue with recommendations display regardless of errors
-        console.warn('Continuing with recommendations display despite unexpected error');
-      }
-
-      setUserRecommendations(sortedRecommendations);
+      setResults(matched);
       setShowRecommendations(true);
-      setShowNoRecommendations(sortedRecommendations.length === 0);
+      void storeSubmission(profile, matched);
     } catch (error) {
-      console.error('Error:', error);
-      
-      try {
-        // Try to get recommendations from local file as a fallback
-        const importedRecommendations = await import('../recommendations.json');
-        const recommendations = importedRecommendations.default || [];
-        
-        // Do basic filtering based on user data
-        const filteredRecommendations = recommendations.filter((rec: any) => {
-          // Basic gender filter based on population text
-          const popLower = rec.population?.toLowerCase() || '';
-          const isFemaleSpecific = popLower.includes('نساء') || popLower.includes('سيدات');
-          const isMaleSpecific = popLower.includes('رجال');
-          
-          if (formData.gender === 'ذكر' && isFemaleSpecific) return false;
-          if (formData.gender === 'أنثى' && isMaleSpecific) return false;
-          return true;
-        });
-        
-        if (filteredRecommendations.length > 0) {
-          console.warn('Error occurred but we have fallback recommendations to show, continuing...');
-          setUserRecommendations(filteredRecommendations);
-          setShowRecommendations(true);
-          setShowNoRecommendations(false);
-        } else {
-          // Only show error message if we couldn't get recommendations
-          alert('حدث خطأ أثناء معالجة البيانات. يرجى المحاولة مرة أخرى.');
-        }
-      } catch (fallbackError) {
-        console.error('Fallback error:', fallbackError);
-        alert('حدث خطأ أثناء معالجة البيانات. يرجى المحاولة مرة أخرى.');
-      }
+      console.error('Could not produce recommendations:', error);
+      // Showing an unfiltered or partly-filtered list would be worse than
+      // showing nothing, so fail closed and ask the user to retry.
+      setResults([]);
+      setShowRecommendations(false);
+      setLoadError('تعذّر تحميل التوصيات. يرجى التحقق من الاتصال والمحاولة مرة أخرى.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const calculateBMI = (weight: number, height: number): number => {
-    if (!weight || !height) return 0;
-    const heightInMeters = height / 100;
-    return weight / (heightInMeters * heightInMeters);
-  };
+  const eligible = results.filter(r => r.eligibility === 'eligible');
+  const conditional = results.filter(r => r.eligibility === 'conditional');
 
-  // Determine which questions to show based on age
-  const showAdultQuestions = age && age.years >= 18;
-  const showChildQuestions = age && age.years >= 2 && age.years < 18;
-  const showInfantQuestions = age && age.years < 2;
+  const inputClass = 'w-full p-2 rounded-lg bg-white/10 text-white border border-white/10 focus:outline-none focus:ring-2 focus:ring-teal-400';
+
+  const renderCard = (rec: MatchedRecommendation) => (
+    <article
+      key={rec.id}
+      className={`bg-white/10 p-6 md:p-8 rounded-xl border transition-colors ${
+        rec.eligibility === 'conditional'
+          ? 'border-amber-400/30 hover:border-amber-400/50'
+          : 'border-teal-500/30 hover:border-teal-500/50'
+      }`}
+    >
+      <div className="flex flex-col gap-5">
+        {/* Title: the service itself, not the third-person population string */}
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h3 className="text-xl font-bold text-white">{rec.service ?? rec.population}</h3>
+          <span className={`shrink-0 px-3 py-1.5 text-xs rounded-full border ${GRADE_STYLE[rec.grade] ?? 'bg-white/10 text-white border-white/20'}`}>
+            درجة {rec.grade} — {GRADE_LABEL[rec.grade] ?? 'غير محددة'}
+          </span>
+        </div>
+
+        {/* The person's own numbers that triggered this */}
+        {rec.measurements.length > 0 && (
+          <div className="flex flex-wrap gap-3">
+            {rec.measurements.map(m => (
+              <div key={m.label} className={`rounded-lg border px-4 py-2 ${TONE_STYLE[m.tone]}`}>
+                <div className="text-xs opacity-80">{m.label}</div>
+                <div className="text-lg font-bold">{m.value}</div>
+                {m.hint && <div className="text-xs opacity-70 mt-0.5">{m.hint}</div>}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Why it reached this particular person */}
+        {rec.eligibility === 'eligible' && rec.reasons.length > 0 && (
+          <div className="bg-white/5 rounded-lg p-4">
+            <h4 className="text-teal-300 text-sm font-bold mb-2">لماذا تظهر لك هذه التوصية؟</h4>
+            <ul className="space-y-1.5">
+              {rec.reasons.map((r, i) => (
+                <li key={i} className="text-gray-100 text-sm flex gap-2">
+                  <i className="fas fa-check text-teal-400 mt-1 shrink-0 text-xs"></i>
+                  <span>{r}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {rec.eligibility === 'conditional' && rec.missingFacts.length > 0 && (
+          <div className="bg-amber-400/10 border border-amber-400/20 rounded-lg p-4">
+            <h4 className="text-amber-200 text-sm font-bold mb-1">
+              <i className="fas fa-circle-question me-2"></i>
+              نحتاج معلومات إضافية
+            </h4>
+            <p className="text-amber-100/90 text-sm">
+              أدخل {rec.missingFacts.map(f => MISSING_FACT_LABEL[f] ?? f).join('، ')} لمعرفة
+              ما إذا كانت هذه التوصية تنطبق عليك.
+            </p>
+          </div>
+        )}
+
+        {rec.action && (
+          <p className="text-white font-medium flex gap-2">
+            <i className="fas fa-stethoscope text-teal-400 mt-1 shrink-0 text-sm"></i>
+            <span>{rec.action}</span>
+          </p>
+        )}
+
+        {/* The official wording, kept verbatim but out of the way */}
+        <details className="group">
+          <summary className="cursor-pointer text-teal-400 hover:text-teal-300 text-sm select-none">
+            <i className="fas fa-chevron-left me-2 transition-transform group-open:-rotate-90"></i>
+            النص الرسمي للتوصية
+          </summary>
+          <div className="mt-3 pt-3 border-t border-white/10">
+            <p className="text-gray-400 text-xs mb-2">الفئة المستهدفة: {rec.population}</p>
+            <ReactMarkdown className="markdown-content text-gray-200 text-sm">
+              {rec.recommendation}
+            </ReactMarkdown>
+          </div>
+        </details>
+
+        <a
+          href={rec.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-teal-400 hover:text-teal-300 transition-colors text-sm flex items-center gap-2 self-start bg-white/5 px-4 py-2 rounded-lg"
+        >
+          <i className="fas fa-external-link-alt"></i>
+          المصدر (USPSTF)
+        </a>
+      </div>
+    </article>
+  );
+
+  const renderCheckboxGroup = (
+    title: string,
+    options: { key: string; label: string }[],
+  ) => (
+    <div className="mb-4">
+      <label className="block text-white mb-2">{title}</label>
+      <div className="space-y-2">
+        {options.map(opt => (
+          <label
+            key={opt.key}
+            className="flex items-center gap-3 bg-white/5 hover:bg-white/10 rounded-lg px-3 py-2 cursor-pointer transition-colors"
+          >
+            <input
+              type="checkbox"
+              checked={formData.riskFactors.includes(opt.key)}
+              onChange={() => toggleRiskFactor(opt.key)}
+              className="w-4 h-4 accent-teal-400 shrink-0"
+            />
+            <span className="text-white text-sm">{opt.label}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-700 via-purple-800 to-teal-900 text-right relative">
-      {/* Loading Overlay */}
+    <div className="min-h-screen bg-gradient-to-br from-purple-700 via-purple-800 to-teal-900 relative">
       {isLoading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
           <div className="flex flex-col items-center">
@@ -500,150 +373,129 @@ const Screening = () => {
           </div>
         </div>
       )}
+
       <div className="flex justify-between items-center p-4">
         <div className="flex gap-4">
           <button
+            type="button"
             onClick={() => window.location.href = '/contact'}
             className="bg-white text-purple-700 font-bold py-2 px-4 rounded-lg shadow-md hover:bg-gray-100 transition-colors duration-200 flex items-center"
           >
-            <i className="fas fa-envelope mr-2"></i>
+            <i className="fas fa-envelope me-2"></i>
             تواصل معنا
           </button>
           <button
+            type="button"
             onClick={() => window.location.href = '/'}
             className="bg-white text-purple-700 font-bold py-2 px-4 rounded-lg shadow-md hover:bg-gray-100 transition-colors duration-200 flex items-center"
           >
-            <i className="fas fa-home mr-2"></i>
+            <i className="fas fa-home me-2"></i>
             الصفحة الرئيسية
           </button>
         </div>
       </div>
+
       <div className="container mx-auto px-4 md:px-8 lg:px-32 xl:px-64 py-8">
         <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-8">
-          {/* Basic Info - Always show */}
+          {/* Basic info */}
           <div className="space-y-4">
             <h2 className="text-2xl text-white font-bold mb-4">المعلومات الأساسية</h2>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="block text-white mb-2">تاريخ الميلاد</label>
-                <DatePicker
-                  value={formData.birthDate}
-                  onChange={(date) => setFormData(prev => ({ ...prev, birthDate: date }))}
-                  calendarType={formData.birthDateType}
-                  onCalendarTypeChange={(type) => setFormData(prev => ({ ...prev, birthDateType: type }))}
-                  locale="ar"
-                  dateFormat="dd/MM/yyyy"
-                  className="w-full p-2 rounded-lg bg-white/10 text-white"
-                  placeholderText="اختر التاريخ"
-                />
-                {age && (
-                  <div className="mt-2 text-teal-300">
-                    العمر: {age.years} سنة و {age.months} شهر و {age.days} يوم
-                  </div>
-                )}
-              </div>
 
-              <div className="mb-4">
-                <label className="block text-white mb-2">الجنس</label>
-                <select
-                  name="gender"
-                  value={formData.gender}
-                  onChange={handleInputChange}
-                  className="w-full p-2 rounded-lg bg-white/10 text-white"
-                >
-                  <option value="">اختر</option>
-                  <option value="ذكر">ذكر</option>
-                  <option value="أنثى">أنثى</option>
-                </select>
-              </div>
+            <div>
+              <label className="block text-white mb-2">تاريخ الميلاد</label>
+              <DatePicker
+                value={formData.birthDate}
+                onChange={(date) => setFormData(prev => ({ ...prev, birthDate: date }))}
+                calendarType={formData.birthDateType}
+                onCalendarTypeChange={(type) => setFormData(prev => ({ ...prev, birthDateType: type }))}
+              />
+              {age && (
+                <div className="mt-2 text-teal-300">
+                  العمر: {age.years} سنة و {age.months} شهر و {age.days} يوم
+                </div>
+              )}
+            </div>
 
-              {/* Height and Weight - Show for everyone except newborns */}
-              {(age?.years ?? 0) >= 1/365 && (
-                <>
-                  <div>
-                    <label className="block text-white mb-2">الطول (سم)</label>
-                    <input
-                      type="number"
-                      name="height"
-                      value={formData.height}
-                      onChange={handleInputChange}
-                      className="w-full p-2 rounded-lg bg-white/10 text-white"
-                      placeholder="170"
-                      min="0"
-                    />
-                  </div>
+            <div className="mb-4">
+              <label className="block text-white mb-2">الجنس</label>
+              <select name="gender" value={formData.gender} onChange={handleInputChange} className={inputClass}>
+                <option value="">اختر</option>
+                <option value="ذكر">ذكر</option>
+                <option value="أنثى">أنثى</option>
+              </select>
+            </div>
 
-                  <div>
-                    <label className="block text-white mb-2">الوزن (كجم)</label>
-                    <input
-                      type="number"
-                      name="weight"
-                      value={formData.weight}
-                      onChange={handleInputChange}
-                      className="w-full p-2 rounded-lg bg-white/10 text-white"
-                      placeholder="70"
-                      min="0"
-                    />
-                    {bmi && (
-                      <div className="mt-2">
-                        <span className="text-teal-300">مؤشر كتلة الجسم: {bmi.toFixed(1)}</span>
-                        <span className={`mr-2 ${getBMIClassification(bmi).color}`}>
-                          ({getBMIClassification(bmi).text})
-                        </span>
-                      </div>
-                    )}
+            <div>
+              <label className="block text-white mb-2">الطول (سم)</label>
+              <input type="number" name="height" value={formData.height} onChange={handleInputChange}
+                className={inputClass} placeholder="170" min="0" />
+            </div>
+
+            <div>
+              <label className="block text-white mb-2">الوزن (كجم)</label>
+              <input type="number" name="weight" value={formData.weight} onChange={handleInputChange}
+                className={inputClass} placeholder="70" min="0" />
+              {bmi === null && (formData.height || formData.weight) && (
+                <p className="mt-2 text-gray-300 text-sm">
+                  أدخل الطول والوزن معًا لحساب مؤشر كتلة الجسم — بعض التوصيات تعتمد عليه.
+                </p>
+              )}
+              {bmi !== null && (
+                <div className={`mt-3 rounded-lg border px-4 py-3 ${TONE_STYLE[bmiTone(bmi)]}`}>
+                  <div className="flex items-baseline justify-between gap-3 flex-wrap">
+                    <span className="text-sm opacity-80">مؤشر كتلة الجسم</span>
+                    <span className="text-2xl font-bold">{bmi.toFixed(1)}</span>
                   </div>
-                </>
+                  <div className="text-sm font-medium mt-1">{classifyBMI(bmi).text}</div>
+                  {childCut !== null && (
+                    <div className="text-xs opacity-75 mt-1">
+                      الشريحة المئوية 95 لعمر {age?.years} سنة: {childCut}
+                      {bmi >= childCut ? ' — نتيجتك عند أو فوق هذا الحد' : ' — نتيجتك دون هذا الحد'}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           </div>
 
-          {/* Adult Questions */}
-          {showAdultQuestions && (
+          {/* Adult questions */}
+          {showRiskSection && (
             <div className="space-y-4">
               <h2 className="text-2xl text-white font-bold mb-4">بيانات إضافية</h2>
 
-              {/* Smoking Status */}
               <div className="mb-4">
                 <label className="block text-white mb-2">هل تدخن؟</label>
-                <select
-                  name="smokingStatus"
-                  value={formData.smokingStatus}
-                  onChange={handleInputChange}
-                  className="w-full p-2 rounded-lg bg-white/10 text-white"
-                >
+                <select name="smokingStatus" value={formData.smokingStatus} onChange={handleInputChange} className={inputClass}>
                   <option value="">اختر</option>
-                  <option value="نعم">نعم</option>
-                  <option value="لا">لا</option>
+                  <option value="نعم">نعم، مدخن حاليًا</option>
+                  <option value="سابقاً">سابقاً، وقد أقلعت</option>
+                  <option value="لا">لا، لم أدخن مطلقًا</option>
                 </select>
               </div>
 
-              {/* Pack Years - Only show if current or former smoker */}
-              {(formData.smokingStatus === 'نعم') && (
+              {(formData.smokingStatus === 'نعم' || formData.smokingStatus === 'سابقاً') && (
                 <div>
-                  <label className="block text-white mb-2">عدد سنوات التدخين × عدد العلب يومياً</label>
-                  <input
-                    type="number"
-                    name="packYears"
-                    value={formData.packYears}
-                    onChange={handleInputChange}
-                    className="w-full p-2 rounded-lg bg-white/10 text-white"
-                    placeholder="أدخل عدد سنوات التدخين"
-                  />
+                  <label className="block text-white mb-2">
+                    عدد سنوات التدخين × عدد العلب يوميًا (علبة/سنة)
+                  </label>
+                  <input type="number" name="packYears" value={formData.packYears} onChange={handleInputChange}
+                    className={inputClass} placeholder="مثال: 20" min="0" />
                 </div>
               )}
 
-              {/* Pregnancy Question - Only show for adult females */}
-              {formData.gender === 'أنثى' && (
+              {formData.smokingStatus === 'سابقاً' && (
+                <div>
+                  <label className="block text-white mb-2">كم سنة مضت منذ الإقلاع؟</label>
+                  <input type="number" name="yearsSinceQuit" value={formData.yearsSinceQuit} onChange={handleInputChange}
+                    className={inputClass} placeholder="مثال: 8" min="0" />
+                </div>
+              )}
+
+
+              {showPregnancyQuestion && (
                 <div className="mb-4">
                   <label className="block text-white mb-2">هل أنتِ حامل؟</label>
-                  <select
-                    name="isPregnant"
-                    value={formData.isPregnant}
-                    onChange={handleInputChange}
-                    className="w-full p-2 rounded-lg bg-white/10 text-white"
-                  >
+                  <select name="isPregnant" value={formData.isPregnant} onChange={handleInputChange} className={inputClass}>
                     <option value="">اختر</option>
                     <option value="نعم">نعم</option>
                     <option value="لا">لا</option>
@@ -653,79 +505,76 @@ const Screening = () => {
             </div>
           )}
 
-          {/* Child-specific Questions */}
-          {showChildQuestions && (
+          {/* Risk factors */}
+          {showRiskSection && (
             <div className="space-y-4">
-              {/* Add child-specific questions here */}
+              <h2 className="text-2xl text-white font-bold mb-1">عوامل الخطر</h2>
+              <p className="text-gray-300 text-sm mb-4">
+                اختر ما ينطبق عليك. هذه الإجابات تحدد أي التوصيات تنطبق عليك فعليًا.
+              </p>
+              {renderCheckboxGroup('أمراض القلب والأوعية الدموية', CVD_RISK_OPTIONS)}
+              {renderCheckboxGroup('عوامل خطر أخرى', OTHER_RISK_OPTIONS)}
+              {isFemale && renderCheckboxGroup('صحة المرأة', FEMALE_RISK_OPTIONS)}
+              {showPregnancyRisks && renderCheckboxGroup('أثناء الحمل', PREGNANCY_RISK_OPTIONS)}
             </div>
           )}
 
-          {/* Infant-specific Questions */}
-          {showInfantQuestions && (
-            <div className="space-y-4">
-              <h2 className="text-2xl text-white font-bold mb-4">معلومات الرضيع</h2>
-              {/* Add infant-specific questions here */}
-            </div>
-          )}
-
-          {/* Submit Button */}
-          <div className="flex justify-center mt-8">
+          {/* Submit */}
+          <div className="flex flex-col items-center mt-8 gap-3">
             <button
-              disabled={isLoading || !formData.birthDate}
+              disabled={isLoading || !formData.birthDate || !formData.gender}
               className={`bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors duration-200 ${
-                (isLoading || !formData.birthDate) ? 'opacity-50 cursor-not-allowed' : ''
+                (isLoading || !formData.birthDate || !formData.gender) ? 'opacity-50 cursor-not-allowed' : ''
               }`}
             >
               {isLoading ? 'جاري التحميل...' : 'فحص'}
             </button>
+            {!formData.gender && formData.birthDate && (
+              <p className="text-amber-200 text-sm">يرجى اختيار الجنس للحصول على توصيات دقيقة</p>
+            )}
+            {loadError && <p className="text-red-300 text-sm">{loadError}</p>}
           </div>
 
-          {/* Recommendations Section */}
+          {/* Results */}
           {showRecommendations && (
             <div className="mt-8 mx-auto max-w-4xl px-4">
-              <h2
-  ref={recommendationsRef}
-  className="text-3xl text-white font-bold mb-8 text-center"
->
-  التوصيات المناسبة لك
-</h2>
-              {userRecommendations.length > 0 ? (
-                <div className="space-y-8" dir="rtl">
-                  {userRecommendations.map((rec) => (
-                    <div
-                      key={rec.id}
-                      className="bg-white/10 p-8 rounded-lg border border-teal-500/30 hover:border-teal-500/50 transition-colors"
-                    >
-                      <div className="flex flex-col space-y-6">
-                        <div className="flex flex-col items-center space-y-4">
-                          <h3 className="text-xl font-semibold text-white text-center">{rec.population}</h3>
-                          <div className="flex items-center gap-2">
-                            <span className="px-4 py-2 text-sm bg-teal-500/20 text-teal-300 rounded-full text-center">
-                              درجة التوصية: {rec.grade}
-                            </span>
-                          </div>
-                        </div>
-                        <ReactMarkdown className="markdown-content">{rec.recommendation}</ReactMarkdown>
-                        <div className="flex justify-center">
-                          <a
-                            href={rec.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-teal-400 hover:text-teal-300 transition-colors text-sm flex items-center gap-2 group bg-white/5 px-4 py-2 rounded-lg"
-                          >
-                            <i className="fas fa-external-link-alt ml-2"></i>
-                            المزيد من التفاصيل
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
+              <h2 ref={recommendationsRef} className="text-3xl text-white font-bold mb-2 text-center">
+                التوصيات المناسبة لك
+              </h2>
+              <p className="text-gray-300 text-sm text-center mb-8">
+                مبنية على توصيات فرقة العمل الأمريكية للخدمات الوقائية (USPSTF). هذه المعلومات
+                للتوعية فقط ولا تغني عن استشارة الطبيب.
+              </p>
+
+              {results.length === 0 ? (
                 <div className="text-center text-white bg-white/10 p-8 rounded-lg">
                   <i className="fas fa-info-circle text-4xl mb-4 text-teal-300"></i>
-                  <p className="text-xl">لم نجد توصيات مناسبة لمعلوماتك الحالية</p>
+                  <p className="text-xl">لم نجد توصيات تنطبق على معلوماتك الحالية</p>
                   <p className="text-gray-300 mt-2">يرجى التأكد من إدخال جميع المعلومات المطلوبة بشكل صحيح</p>
+                </div>
+              ) : (
+                <div className="space-y-10">
+                  {eligible.length > 0 && (
+                    <section className="space-y-6">
+                      <h3 className="text-xl text-teal-300 font-bold">
+                        تنطبق عليك ({eligible.length})
+                      </h3>
+                      {eligible.map(renderCard)}
+                    </section>
+                  )}
+
+                  {conditional.length > 0 && (
+                    <section className="space-y-6">
+                      <h3 className="text-xl text-amber-300 font-bold">
+                        قد تنطبق عليك ({conditional.length})
+                      </h3>
+                      <p className="text-gray-300 text-sm">
+                        هذه التوصيات تعتمد على معلومات لم تُدخلها بعد. أكمل قسم عوامل الخطر لمعرفة
+                        ما إذا كانت تنطبق عليك.
+                      </p>
+                      {conditional.map(renderCard)}
+                    </section>
+                  )}
                 </div>
               )}
             </div>

@@ -90,13 +90,13 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-700 via-purple-800 to-teal-900 text-right">
+    <div className="min-h-screen bg-gradient-to-br from-purple-700 via-purple-800 to-teal-900">
       <div className="flex justify-between items-center p-4">
         <button
           onClick={() => window.location.href = '/'}
           className="bg-white text-purple-700 font-bold py-2 px-4 rounded-lg shadow-md hover:bg-gray-100 transition-colors duration-200 flex items-center"
         >
-          <i className="fas fa-home mr-2"></i>
+          <i className="fas fa-home me-2"></i>
           الصفحة الرئيسية
         </button>
       </div>

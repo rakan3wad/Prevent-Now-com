@@ -1,29 +1,10 @@
-[html, body] {
-  direction: rtl;
-}
+/* Direction is set once on <html dir="rtl"> in index.html, so text, form
+   controls and list markers already flow right-to-left. The rules that used
+   to live here forced `text-align: right !important` on every control and
+   heading, which fought the centred date dropdowns and the centred headings;
+   RTL start-alignment does the same job without the override. */
 
-/* Form elements */
-input[type="text"],
-input[type="number"],
-input[type="date"],
-select,
-textarea {
-  text-align: right !important;
-}
-
-/* Labels and text */
-label,
-p,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  text-align: right;
-}
-
-/* Lists */
+/* Lists inside recommendation text */
 ul,
 ol {
   padding-right: 1.5rem;

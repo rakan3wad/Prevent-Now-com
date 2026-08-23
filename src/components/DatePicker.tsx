@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import moment from 'moment-hijri';
-import { CalendarIcon } from '@heroicons/react/24/outline';
 
 interface DatePickerProps {
   label?: string;
@@ -90,48 +89,76 @@ const DatePicker: React.FC<DatePickerProps> = ({
     ];
   };
 
+  /**
+   * Days actually available in the selected month, so the user cannot pick
+   * 31 February and silently end up with a different date than they chose.
+   */
+  const daysInSelectedMonth = (): number => {
+    const year = parseInt(dateParts.year, 10);
+    const month = parseInt(dateParts.month, 10);
+    if (!year || !month) return calendarType === 'هجري' ? 30 : 31;
+    if (calendarType === 'هجري') {
+      try {
+        return moment.iDaysInMonth(year, month - 1);
+      } catch {
+        return 30;
+      }
+    }
+    return new Date(year, month, 0).getDate();
+  };
+
   const getDayOptions = () => {
+    const max = daysInSelectedMonth();
     const days = [];
-    for (let day = 1; day <= 31; day++) {
+    for (let day = 1; day <= max; day++) {
       const dayStr = day.toString().padStart(2, '0');
       days.push({ value: dayStr, label: dayStr });
     }
     return days;
   };
 
+  /**
+   * Build the date from the three parts alone. The previous version mutated
+   * `moment()` — today — so the resulting date inherited today's time and
+   * could roll over when today's day-of-month did not exist in the target
+   * month.
+   */
+  const buildDate = (parts: DateParts): Date | null => {
+    const year = parseInt(parts.year, 10);
+    const month = parseInt(parts.month, 10);
+    const day = parseInt(parts.day, 10);
+    if (!year || !month || !day) return null;
+
+    const m = calendarType === 'هجري'
+      ? moment(`${year}/${month}/${day}`, 'iYYYY/iM/iD')
+      : moment(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`, 'YYYY-MM-DD');
+
+    if (!m.isValid()) return null;
+    m.startOf('day');
+    return m.toDate();
+  };
+
   const handleDatePartChange = (value: string, part: keyof DateParts) => {
     const newParts = { ...dateParts, [part]: value };
-    setDateParts(newParts);
 
-    // Only create date if all parts are filled
-    if (newParts.year && newParts.month && newParts.day) {
-      try {
-        let newDate;
-        if (calendarType === 'هجري') {
-          const m = moment();
-          m.iYear(parseInt(newParts.year));
-          m.iMonth(parseInt(newParts.month) - 1);
-          m.iDate(parseInt(newParts.day));
-          newDate = m.toDate();
-        } else {
-          const m = moment();
-          m.year(parseInt(newParts.year));
-          m.month(parseInt(newParts.month) - 1);
-          m.date(parseInt(newParts.day));
-          newDate = m.toDate();
-        }
-        onChange(newDate);
-      } catch (error) {
-        console.error('Invalid date:', error);
-        onChange(null);
+    // Changing year or month can shorten the month; drop a now-invalid day.
+    if (part !== 'day' && newParts.day) {
+      const year = parseInt(newParts.year, 10);
+      const month = parseInt(newParts.month, 10);
+      if (year && month) {
+        const max = calendarType === 'هجري'
+          ? (() => { try { return moment.iDaysInMonth(year, month - 1); } catch { return 30; } })()
+          : new Date(year, month, 0).getDate();
+        if (parseInt(newParts.day, 10) > max) newParts.day = '';
       }
-    } else {
-      onChange(null);
     }
+
+    setDateParts(newParts);
+    onChange(buildDate(newParts));
   };
 
   return (
-    <div className="date-picker-wrapper space-y-2" dir="rtl">
+    <div className="date-picker-wrapper space-y-2">
       {label && (
         <label className="form-label block text-teal-300">{label}</label>
       )}

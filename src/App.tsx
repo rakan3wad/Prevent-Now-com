@@ -23,7 +23,7 @@ function Home() {
 
   return (
     <>
-      <header dir="rtl" className="py-4 px-8 bg-white/10 backdrop-blur-sm fixed top-0 w-full z-50">
+      <header className="py-4 px-8 bg-white/10 backdrop-blur-sm fixed top-0 w-full z-50">
         <div className="container mx-auto px-4 flex justify-between items-center">
           <div onClick={() => navigate('/')} className="flex items-center gap-2 text-2xl font-bold text-white cursor-pointer">
             <Shield className="w-6 h-6 text-teal-300" />
@@ -35,9 +35,9 @@ function Home() {
           </nav>
         </div>
       </header>
-      <main className="min-h-screen pt-24 px-8 bg-gradient-to-br from-purple-700 via-purple-800 to-teal-900 text-right">
+      <main className="min-h-screen pt-24 px-8 bg-gradient-to-br from-purple-700 via-purple-800 to-teal-900">
         <div className="container mx-auto px-4 py-16">
-          <div className="flex flex-col items-end space-y-8 animate-slideDown">
+          <div className="flex flex-col items-start space-y-8 animate-slideDown">
             <h1 className="text-6xl font-bold text-white mb-4 leading-tight">
               الوقاية
               <span className="block text-2xl text-teal-300 mt-2">خير من العلاج</span>
@@ -83,7 +83,7 @@ function Home() {
               onClick={() => navigate('/contact')}
               className="bg-white/10 hover:bg-white/20 text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 backdrop-blur-sm flex items-center mx-auto"
             >
-              <i className="fas fa-envelope mr-2"></i>
+              <i className="fas fa-envelope me-2"></i>
               تواصل معنا
             </button>
           </div>
