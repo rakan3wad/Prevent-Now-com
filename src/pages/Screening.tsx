@@ -4,6 +4,7 @@ import '@fortawesome/fontawesome-free/css/all.css';
 import ReactMarkdown from 'react-markdown';
 import DatePicker from '../components/DatePicker';
 import { supabase } from '../lib/supabase';
+import { track } from '../utils/analytics';
 import {
   matchRecommendations,
   calculateAge,
@@ -215,6 +216,8 @@ const Screening = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.birthDate) return;
+
+    track('screening_click');
 
     setIsLoading(true);
     setLoadError(null);
