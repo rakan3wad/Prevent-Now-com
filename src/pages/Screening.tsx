@@ -115,6 +115,14 @@ const TONE_STYLE: Record<string, string> = {
   bad: 'bg-red-500/15 border-red-400/30 text-red-200',
 };
 
+/**
+ * Booking happens in Sehhaty, the MOH patient app, so every card links there.
+ * This is the App Store listing, which is where an iOS user needs to land;
+ * Android users reaching it will have to search the Play Store themselves.
+ */
+const SEHHATY_APP_URL =
+  'https://apps.apple.com/sa/app/%D8%B5%D8%AD%D8%AA%D9%8A-sehhaty/id1459266578';
+
 const GRADE_STYLE: Record<string, string> = {
   A: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40',
   B: 'bg-teal-500/20 text-teal-200 border-teal-400/40',
@@ -369,6 +377,18 @@ const Screening = () => {
             <span>{rec.action}</span>
           </p>
         )}
+
+        {/* The card's call to action: book this screening in Sehhaty. */}
+        <a
+          href={SEHHATY_APP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track('book_appointment', { recommendation_id: rec.id })}
+          className="self-start bg-teal-500 hover:bg-teal-600 text-white font-bold px-5 py-2.5 rounded-lg transition-colors duration-200 flex items-center gap-2"
+        >
+          <i className="fas fa-calendar-check"></i>
+          حجز موعد
+        </a>
 
         {/* The official wording, kept verbatim but out of the way */}
         <details className="group">
