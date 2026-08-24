@@ -349,7 +349,7 @@ export const GRADE_LABEL: Record<string, string> = {
 
 /** Where a recommendation comes from, for the card's source line. */
 export const SOURCE_LABEL: Record<string, string> = {
-  MOH: 'دليل منسّق الرعاية — تجمع الشرقية الصحي، وزارة الصحة',
+  MOH: 'وزارة الصحة',
   USPSTF: 'فرقة العمل الأمريكية للخدمات الوقائية (USPSTF)',
 };
 
