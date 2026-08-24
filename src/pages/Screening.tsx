@@ -311,7 +311,7 @@ const Screening = () => {
           <span className={`shrink-0 px-3 py-1.5 text-xs rounded-full border ${GRADE_STYLE[rec.grade] ?? 'bg-white/10 text-white border-white/20'}`}>
             {rec.source === 'MOH'
               ? GRADE_LABEL.MOH
-              : `درجة ${rec.grade} — ${GRADE_LABEL[rec.grade] ?? 'غير محددة'}`}
+              : `درجة ${rec.grade}: ${GRADE_LABEL[rec.grade] ?? 'غير محددة'}`}
           </span>
         </div>
 
@@ -504,7 +504,7 @@ const Screening = () => {
                 className={inputClass} placeholder="70" min="0" />
               {bmi === null && (formData.height || formData.weight) && (
                 <p className="mt-2 text-gray-300 text-sm">
-                  أدخل الطول والوزن معًا لحساب مؤشر كتلة الجسم — بعض التوصيات تعتمد عليه.
+                  أدخل الطول والوزن معًا لحساب مؤشر كتلة الجسم، فبعض التوصيات تعتمد عليه.
                 </p>
               )}
               {bmi !== null && (
@@ -517,7 +517,7 @@ const Screening = () => {
                   {childCut !== null && (
                     <div className="text-xs opacity-75 mt-1">
                       الشريحة المئوية 95 لعمر {age?.years} سنة: {childCut}
-                      {bmi >= childCut ? ' — نتيجتك عند أو فوق هذا الحد' : ' — نتيجتك دون هذا الحد'}
+                      {bmi >= childCut ? '، نتيجتك عند أو فوق هذا الحد' : '، نتيجتك دون هذا الحد'}
                     </div>
                   )}
                 </div>
@@ -616,7 +616,7 @@ const Screening = () => {
                 التوصيات المناسبة لك
               </h2>
               <p className="text-gray-300 text-sm text-center mb-8">
-                مبنية على مسار وزارة الصحة — تجمع الشرقية الصحي، وعلى توصيات فرقة العمل
+                مبنية على مسار وزارة الصحة (تجمع الشرقية الصحي)، وعلى توصيات فرقة العمل
                 الأمريكية للخدمات الوقائية (USPSTF). عند اختلافهما يُعتمد مسار وزارة الصحة.
                 هذه المعلومات للتوعية فقط ولا تغني عن استشارة الطبيب.
               </p>

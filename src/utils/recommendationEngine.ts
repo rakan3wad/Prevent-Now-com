@@ -3,7 +3,7 @@
  *
  * Kept pure and free of React/DOM so it can be exercised directly by tests.
  * Every eligibility rule lives in the `criteria` block of each record in
- * public/recommendations.json — nothing here parses Arabic prose to guess
+ * public/recommendations.json; nothing here parses Arabic prose to guess
  * who a recommendation is for.
  */
 
@@ -44,7 +44,7 @@ export interface Recommendation {
   /**
    * Soft "commented out" switch. JSON has no comment syntax, so a record that
    * should stay in the file but never reach a user carries `"disabled": true`.
-   * Deleting that one line puts the record back in circulation — nothing else
+   * Deleting that one line puts the record back in circulation; nothing else
    * about the record has to change. Currently set on every grade-B record.
    */
   disabled?: boolean;
@@ -339,9 +339,9 @@ const GRADE_RANK: Record<string, number> = { A: 0, B: 1, C: 2, D: 3, I: 4 };
 const SOURCE_RANK: Record<string, number> = { MOH: 0, USPSTF: 1 };
 
 export const GRADE_LABEL: Record<string, string> = {
-  A: 'يوصى به بشدة — فائدة مؤكدة',
-  B: 'يوصى به — فائدة متوسطة إلى كبيرة',
-  C: 'قرار فردي — ناقش الأمر مع طبيبك',
+  A: 'يوصى به بشدة: فائدة مؤكدة',
+  B: 'يوصى به: فائدة متوسطة إلى كبيرة',
+  C: 'قرار فردي: ناقش الأمر مع طبيبك',
   D: 'لا يوصى به',
   I: 'الأدلة غير كافية',
   MOH: 'مسار وزارة الصحة',
@@ -458,7 +458,7 @@ const CVD_COMPONENT_LABELS = CVD_COMPONENTS.concat('smoker_current');
 /**
  * Builds the "why does this apply to me?" lines, agreeing with the person's
  * gender and quoting their own numbers back to them. The recommendation text
- * itself is left untouched — it is the official USPSTF wording.
+ * itself is left untouched; it is the official USPSTF wording.
  */
 export function explainMatch(
   rec: Recommendation,
@@ -577,7 +577,7 @@ export function explainMatch(
     const cut = age < 20 ? childBmi95(age, profile.gender) : null;
     measurements.push({
       label: 'مؤشر كتلة الجسم',
-      value: `${bmi} — ${cls.text}`,
+      value: `${bmi} (${cls.text})`,
       tone: bmi >= 30 ? 'bad' : bmi >= 25 ? 'warn' : 'ok',
       hint: cut ? `الشريحة المئوية 95 لعمرك: ${cut}` : undefined,
     });

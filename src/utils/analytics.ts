@@ -15,7 +15,7 @@ declare global {
  * there: blocked by an ad blocker, still downloading, or offline. Analytics
  * must never interfere with the screening flow, so every failure is swallowed.
  *
- * Never pass health answers or anything identifying — event names and coarse
+ * Never pass health answers or anything identifying; event names and coarse
  * counts only.
  */
 export function track(event: string, data?: UmamiPayload): void {

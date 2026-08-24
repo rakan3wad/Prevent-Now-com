@@ -402,7 +402,7 @@ test('tobacco-initiation prevention is not offered to a smoker', () => {
 test('every recommendation carries criteria, and none is unreachable', () => {
   assert.equal(RECS.filter((r) => !r.criteria).length, 0, 'every record needs criteria');
 
-  // Sweep both extremes: every risk factor ticked, and none — otherwise the
+  // Sweep both extremes: every risk factor ticked, and none; otherwise the
   // "no known risk factor" recommendations are unreachable by construction.
   const allRisks = [...Object.keys(RISK_LABEL), 'increased_risk_sti_hiv'];
   const personas: HealthProfile[] = [];
@@ -549,7 +549,7 @@ test('MOH widens diabetes screening: 35+ regardless of BMI', () => {
   assert.ok(!ids(profile({
     birthDate: born(2000), gender: 'ذكر', heightCm: 175, weightKg: 68,
     riskFactors: ['family_history_diabetes'],
-  })).includes(1010), 'the risk factor alone is not enough below 35 — BMI must be raised too');
+  })).includes(1010), 'the risk factor alone is not enough below 35; BMI must be raised too');
 
   const w28 = profile({ birthDate: born(1998), gender: 'أنثى', isPregnant: 'لا', heightCm: 160, weightKg: 72 });
   assert.ok(ids(profile({ ...w28, riskFactors: ['pcos'] })).includes(1010),
@@ -566,7 +566,7 @@ test('MOH narrows mammography to the local 40-69 band', () => {
 
 test('MOH osteoporosis screening reaches men, and women a decade earlier', () => {
   const man68 = ids(profile({ birthDate: born(1958), gender: 'ذكر' }));
-  assert.ok(man68.includes(1017), 'men 65+ are screened — USPSTF never screened men at all');
+  assert.ok(man68.includes(1017), 'men 65+ are screened; USPSTF never screened men at all');
 
   const woman62 = ids(profile({ birthDate: born(1964), gender: 'أنثى', isPregnant: 'لا' }));
   assert.ok(woman62.includes(1016), 'women 60+ are screened, not 65+');
@@ -575,7 +575,7 @@ test('MOH osteoporosis screening reaches men, and women a decade earlier', () =>
   const w55 = { birthDate: born(1971), gender: 'أنثى' as const, isPregnant: 'لا' as const };
   assert.ok(!ids(profile(w55)).includes(1018), '50-59 needs a risk factor');
   assert.ok(ids(profile({ ...w55, riskFactors: ['parental_hip_fracture'] })).includes(1018),
-    'any single risk factor is enough — the list is an OR, not an AND');
+    'any single risk factor is enough; the list is an OR, not an AND');
   assert.ok(ids(profile({ ...w55, heightCm: 165, weightKg: 52 })).includes(1018),
     'BMI under 20 is itself one of the risk factors');
 });
@@ -602,7 +602,7 @@ test('vaccinations require a chronic condition, and the right one', () => {
   assert.ok(ids(profile({ ...healthy45, riskFactors: ['diabetes'] })).includes(1025),
     'and for a diabetic under 60');
   assert.ok(!ids(profile({ birthDate: born(1960), gender: 'ذكر', riskFactors: ['diabetes'] })).includes(1025),
-    'but not for a diabetic of 66 — that is an individual decision');
+    'but not for a diabetic of 66; that is an individual decision');
 
   const healthy70 = ids(profile({ birthDate: born(1956), gender: 'ذكر' }));
   assert.ok(healthy70.includes(1022), 'PCV at 65+ needs no condition');

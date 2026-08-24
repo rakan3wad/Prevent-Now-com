@@ -119,7 +119,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
 
   /**
    * Build the date from the three parts alone. The previous version mutated
-   * `moment()` — today — so the resulting date inherited today's time and
+   * `moment()` (today), so the resulting date inherited today's time and
    * could roll over when today's day-of-month did not exist in the target
    * month.
    */
