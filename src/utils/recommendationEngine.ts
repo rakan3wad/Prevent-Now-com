@@ -41,6 +41,25 @@ export interface Recommendation {
   gender?: string;
   pregnancy?: string;
   criteria?: Criteria;
+  /**
+   * Soft "commented out" switch. JSON has no comment syntax, so a record that
+   * should stay in the file but never reach a user carries `"disabled": true`.
+   * Deleting that one line puts the record back in circulation — nothing else
+   * about the record has to change. Currently set on every grade-B record.
+   */
+  disabled?: boolean;
+  /** Which authority wrote this rule. Absent means USPSTF. */
+  source?: 'MOH' | 'USPSTF';
+  /** How often to repeat the service, in the user's own words. MOH only. */
+  frequency?: string;
+  /** USPSTF ids this MOH record replaces. Those records carry `superseded_by`. */
+  supersedes?: number[];
+  /**
+   * Set on a USPSTF record that an MOH record has replaced. Kept separate from
+   * `disabled` on purpose: re-enabling grade B must not resurrect a record the
+   * local pathway has overridden, or the user would see two conflicting cards.
+   */
+  superseded_by?: number;
 }
 
 /** A number of the user's own that this recommendation turns on. */
@@ -154,6 +173,47 @@ export function classifyBMI(bmi: number): { text: string; color: string } {
 /** Risk factors that together constitute "a cardiovascular risk factor". */
 const CVD_COMPONENTS = ['hypertension', 'diabetes', 'dyslipidemia', 'family_history_cvd'];
 
+/* --- MOH composite facts -------------------------------------------------
+ * Several MOH rules fire on ANY ONE of a list of risk factors. `requires` is
+ * an AND list, so each OR-list is collapsed here into a single derived fact,
+ * the same way `cvd_risk_factor` already works.
+ */
+
+/** Chronic conditions that qualify a person for a comorbidity vaccine. */
+const CHRONIC_DISEASES = [
+  'diabetes', 'chronic_heart_disease', 'chronic_lung_disease',
+  'chronic_kidney_disease', 'chronic_liver_disease', 'has_osteoporosis',
+];
+/** The same list minus osteoporosis, which ACIP does not list for PCV. */
+const PCV_CONDITIONS = CHRONIC_DISEASES.filter((k) => k !== 'has_osteoporosis');
+/** Comorbidities that lower the bariatric-referral BMI threshold to 35. */
+const BARIATRIC_COMORBIDITIES = ['diabetes', 'hypertension', 'sleep_apnea'];
+/** Ticked risk factors for osteoporosis; smoking and BMI<20 are derived. */
+const OSTEOPOROSIS_RISKS = [
+  'prior_fragility_fracture', 'parental_hip_fracture', 'long_term_steroids',
+  'sickle_cell', 'early_menopause', 'diabetes',
+];
+/** Risks that pull lipid screening below 35 (men) / 45 (women). */
+const LIPID_EARLY_RISKS = ['diabetes', 'family_history_cvd'];
+/** Risks that pull diabetes screening below 35 when BMI is also raised. */
+const DIABETES_EARLY_RISKS = [
+  'family_history_diabetes', 'hypertension', 'dyslipidemia',
+  'prior_gestational_diabetes', 'pcos',
+];
+
+/**
+ * Facts the engine cannot know until the user has seen the risk-factor
+ * section. Listing them as `unknown` is what turns a recommendation into
+ * "may apply to you" rather than dropping it silently.
+ */
+const RISK_GATED_FACTS = [
+  'increased_risk_hiv', 'increased_risk_sti',
+  'family_history_breast_ovarian', 'increased_risk_breast_cancer',
+  'chronic_disease_any', 'pcv_indication', 'hepb_vaccine_indication',
+  'immunocompromised', 'osteoporosis_risk_factor', 'diabetes_early_risk',
+  'dyslipidemia_early_risk', 'crc_high_risk', 'high_risk_breast',
+];
+
 export interface DerivedFacts {
   age: number;
   bmi: number | null;
@@ -176,9 +236,15 @@ export function deriveFacts(profile: HealthProfile, today: Date = new Date()): D
     unknown.add('bmi_overweight_or_obese');
     unknown.add('bmi_obese');
     unknown.add('bmi_high_child');
+    unknown.add('bmi_under_20');
+    unknown.add('bariatric_candidate');
   } else {
     if (bmi >= 25) facts.add('bmi_overweight_or_obese');
     if (bmi >= 30) facts.add('bmi_obese');
+    if (bmi < 20) facts.add('bmi_under_20');
+    // MOH: BMI >=40, or >=35 with a comorbidity, warrants a surgical opinion.
+    const comorbid = BARIATRIC_COMORBIDITIES.some((k) => facts.has(k));
+    if (bmi >= 40 || (bmi >= 35 && comorbid)) facts.add('bariatric_candidate');
     if (age < 20) {
       const high = isChildBmiHigh(bmi, age, profile.gender);
       if (high === null) unknown.add('bmi_high_child');
@@ -225,14 +291,42 @@ export function deriveFacts(profile: HealthProfile, today: Date = new Date()): D
 
   // --- risk-factor checkboxes the user never saw -------------------------
   if (!profile.riskFactorsAnswered) {
-    ['increased_risk_hiv', 'increased_risk_sti', 'increased_risk_tb',
-     'family_history_breast_ovarian', 'increased_risk_breast_cancer',
-     'high_risk_preeclampsia'].forEach((k) => unknown.add(k));
+    RISK_GATED_FACTS.forEach((k) => unknown.add(k));
   }
 
   // A personal/family history of breast or ovarian cancer is itself what
   // "increased risk of breast cancer" means for the chemoprevention rec.
   if (facts.has('family_history_breast_ovarian')) facts.add('increased_risk_breast_cancer');
+
+  // One checkbox now covers both HIV and other STI exposure, so it satisfies
+  // the separate keys the USPSTF records were written against.
+  if (facts.has('increased_risk_sti_hiv')) {
+    facts.add('increased_risk_hiv');
+    facts.add('increased_risk_sti');
+  }
+
+  // --- MOH composites ----------------------------------------------------
+  if (OSTEOPOROSIS_RISKS.some((k) => facts.has(k))
+      || facts.has('smoker_ever') || facts.has('bmi_under_20')) {
+    facts.add('osteoporosis_risk_factor');
+  }
+  if (LIPID_EARLY_RISKS.some((k) => facts.has(k)) || facts.has('smoker_current')) {
+    facts.add('dyslipidemia_early_risk');
+  }
+  if (DIABETES_EARLY_RISKS.some((k) => facts.has(k))) facts.add('diabetes_early_risk');
+  if (CHRONIC_DISEASES.some((k) => facts.has(k))) facts.add('chronic_disease_any');
+  if (PCV_CONDITIONS.some((k) => facts.has(k))) facts.add('pcv_indication');
+  if ((facts.has('diabetes') && age < 60)
+      || facts.has('chronic_kidney_disease') || facts.has('chronic_liver_disease')) {
+    facts.add('hepb_vaccine_indication');
+  }
+  if (facts.has('family_history_breast_ovarian') || facts.has('prior_chest_radiation')) {
+    facts.add('high_risk_breast');
+  }
+  if (facts.has('family_history_crc') || facts.has('ibd')) facts.add('crc_high_risk');
+
+  // A derived fact that is now settled must not also be reported as unknown.
+  facts.forEach((k) => unknown.delete(k));
 
   return { age, bmi, facts, unknown };
 }
@@ -241,12 +335,22 @@ export function deriveFacts(profile: HealthProfile, today: Date = new Date()): D
 
 const GRADE_RANK: Record<string, number> = { A: 0, B: 1, C: 2, D: 3, I: 4 };
 
+/** The local pathway outranks USPSTF, so its cards are read first. */
+const SOURCE_RANK: Record<string, number> = { MOH: 0, USPSTF: 1 };
+
 export const GRADE_LABEL: Record<string, string> = {
   A: 'يوصى به بشدة — فائدة مؤكدة',
   B: 'يوصى به — فائدة متوسطة إلى كبيرة',
   C: 'قرار فردي — ناقش الأمر مع طبيبك',
   D: 'لا يوصى به',
   I: 'الأدلة غير كافية',
+  MOH: 'مسار وزارة الصحة',
+};
+
+/** Where a recommendation comes from, for the card's source line. */
+export const SOURCE_LABEL: Record<string, string> = {
+  MOH: 'دليل منسّق الرعاية — تجمع الشرقية الصحي، وزارة الصحة',
+  USPSTF: 'فرقة العمل الأمريكية للخدمات الوقائية (USPSTF)',
 };
 
 function matchesAge(c: Criteria, age: number): boolean {
@@ -310,12 +414,43 @@ export const RISK_LABEL: Record<string, string> = {
   diabetes: 'السكري أو مقدمات السكري',
   dyslipidemia: 'ارتفاع الكوليسترول',
   family_history_cvd: 'تاريخ عائلي لأمراض القلب المبكرة',
+  increased_risk_sti_hiv: 'عوامل خطر فيروس نقص المناعة أو الأمراض المنقولة جنسيًا',
   increased_risk_hiv: 'عوامل خطر فيروس نقص المناعة',
   increased_risk_sti: 'عوامل خطر الأمراض المنقولة جنسيًا',
-  increased_risk_tb: 'عوامل خطر السل',
   family_history_breast_ovarian: 'تاريخ عائلي أو شخصي لسرطان الثدي أو المبيض',
   increased_risk_breast_cancer: 'خطر متزايد للإصابة بسرطان الثدي',
-  high_risk_preeclampsia: 'خطر مرتفع لمقدمات الارتعاج',
+  // --- MOH additions ---
+  chronic_heart_disease: 'مرض قلب مزمن',
+  chronic_lung_disease: 'مرض رئة مزمن',
+  chronic_kidney_disease: 'مرض كلى مزمن أو غسيل كلوي',
+  chronic_liver_disease: 'مرض كبد مزمن',
+  immunocompromised: 'نقص أو كبت المناعة',
+  has_osteoporosis: 'تشخيص سابق بهشاشة العظام',
+  prior_fragility_fracture: 'كسر سابق غير ناتج عن حادث قوي',
+  parental_hip_fracture: 'كسر في ورك أحد الوالدين',
+  long_term_steroids: 'استخدام الكورتيزون لأكثر من 3 أشهر',
+  sickle_cell: 'فقر الدم المنجلي',
+  early_menopause: 'انقطاع الطمث بين 40 و50 سنة',
+  sleep_apnea: 'انقطاع النفس النومي',
+  family_history_diabetes: 'تاريخ عائلي للإصابة بالسكري',
+  family_history_crc: 'تاريخ عائلي لسرطان القولون أو الأورام الغدية',
+  ibd: 'مرض التهاب الأمعاء المزمن',
+  pcos: 'متلازمة تكيّس المبايض',
+  prior_gestational_diabetes: 'سكري حمل سابق',
+  prior_chest_radiation: 'علاج إشعاعي سابق للصدر',
+};
+
+/** Arabic for the composite facts, used when one gates a recommendation. */
+const COMPOSITE_LABEL: Record<string, string> = {
+  chronic_disease_any: 'مرض مزمن',
+  pcv_indication: 'مرض مزمن يستوجب تطعيم المكورات الرئوية',
+  hepb_vaccine_indication: 'حالة تستوجب تطعيم التهاب الكبد B',
+  osteoporosis_risk_factor: 'عامل خطر لهشاشة العظام',
+  dyslipidemia_early_risk: 'عامل خطر يستدعي فحص الدهون مبكرًا',
+  diabetes_early_risk: 'عامل خطر يستدعي فحص السكري مبكرًا',
+  crc_high_risk: 'عامل خطر لسرطان القولون',
+  high_risk_breast: 'عامل خطر مرتفع لسرطان الثدي',
+  bariatric_candidate: 'مؤشر كتلة جسم يستوجب تقييمًا جراحيًا',
 };
 
 const CVD_COMPONENT_LABELS = CVD_COMPONENTS.concat('smoker_current');
@@ -389,8 +524,39 @@ export function explainMatch(
       case 'smoker_ever':
         reasons.push(g('سبق لك التدخين', 'سبق لكِ التدخين'));
         break;
+      case 'bariatric_candidate':
+        reasons.push(
+          bmi !== null && bmi >= 40
+            ? `مؤشر كتلة جسمك ${bmi} يقع ضمن نطاق السمنة المفرطة (40 فأكثر)`
+            : `مؤشر كتلة جسمك ${bmi} (35 فأكثر) مع مرض مصاحب`,
+        );
+        break;
+      // Composite facts: name the ticked factors behind them, the way the
+      // cardiovascular one does, so the reason is specific rather than generic.
+      case 'chronic_disease_any':
+      case 'pcv_indication':
+      case 'hepb_vaccine_indication':
+      case 'osteoporosis_risk_factor':
+      case 'dyslipidemia_early_risk':
+      case 'diabetes_early_risk':
+      case 'crc_high_risk':
+      case 'high_risk_breast': {
+        const behind = Object.keys(RISK_LABEL)
+          .filter((k) => facts.has(k) && k !== key)
+          .map((k) => RISK_LABEL[k]);
+        if (facts.has('smoker_ever') && key === 'osteoporosis_risk_factor') behind.push('التدخين');
+        if (facts.has('bmi_under_20') && key === 'osteoporosis_risk_factor') {
+          behind.push(`مؤشر كتلة جسم منخفض (${bmi})`);
+        }
+        reasons.push(
+          behind.length > 0
+            ? `${g('لديك', 'لديكِ')} ${COMPOSITE_LABEL[key]}: ${behind.join('، ')}`
+            : `${g('لديك', 'لديكِ')} ${COMPOSITE_LABEL[key]}`,
+        );
+        break;
+      }
       default:
-        reasons.push(`${g('لديك', 'لديكِ')} ${RISK_LABEL[key] ?? key}`);
+        reasons.push(`${g('لديك', 'لديكِ')} ${COMPOSITE_LABEL[key] ?? RISK_LABEL[key] ?? key}`);
     }
   }
 
@@ -442,6 +608,8 @@ export function matchRecommendations(
   const matched: MatchedRecommendation[] = [];
 
   for (const rec of recommendations) {
+    if (rec.disabled) continue; // "commented out" in recommendations.json
+    if (rec.superseded_by) continue; // an MOH record covers this ground instead
     const c = rec.criteria;
     if (!c) continue; // a record without criteria is not safe to show
 
@@ -481,6 +649,10 @@ export function matchRecommendations(
   return deduped.sort((a, b) => {
     // definite matches before "may apply"
     if (a.eligibility !== b.eligibility) return a.eligibility === 'eligible' ? -1 : 1;
+    // then the local MOH pathway ahead of USPSTF
+    const sa = SOURCE_RANK[a.source ?? 'USPSTF'] ?? 9;
+    const sb = SOURCE_RANK[b.source ?? 'USPSTF'] ?? 9;
+    if (sa !== sb) return sa - sb;
     const ga = GRADE_RANK[a.grade] ?? 9;
     const gb = GRADE_RANK[b.grade] ?? 9;
     if (ga !== gb) return ga - gb;

@@ -6,6 +6,7 @@
     "population": "الأطفال والمراهقون ممن هم في سن 6 سنوات أو أكبر",
     "recommendation": "**التوصية الطبية:** بأن يقوم الأطباء بتقديم أو إحالة الأطفال والمراهقين الذين تبلغ أعمارهم 6 سنوات أو أكثر، ولديهم مؤشر كتلة جسم (BMI) مرتفع (عند أو فوق الشريحة المئوية 95 للعمر والجنس)، إلى تدخلات سلوكية شاملة ومكثفة.\r\n\r\nراجع قسم اعتبارات الممارسة لمزيدٍ من المعلومات حول التدخلات السلوكية.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/obesity-in-children-and-adolescents-screening",
     "age_years": [
       "6",
@@ -45,6 +46,7 @@
     "population": "البالغون المقيمون في المجتمع ممن هم في سن 65 عامًا أو أكثر",
     "recommendation": "**التوصية الطبية:** باتباع تدخلات تمارين رياضية للوقاية من السقوط لدى البالغين المقيمين في المجتمع ممن تبلغ أعمارهم 65 عامًا أو أكثر ويواجهون زيادة في خطر السقوط.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/falls-prevention-community-dwelling-older-adults-interventions",
     "age_years": [
       "65",
@@ -175,7 +177,8 @@
       "note": "تصوير الثدي الشعاعي"
     },
     "service": "تصوير الثدي الشعاعي (ماموغرام)",
-    "action": "يُنصح بإجراء تصوير شعاعي للثدي كل سنتين"
+    "action": "يُنصح بإجراء تصوير شعاعي للثدي كل سنتين",
+    "superseded_by": 1011
   },
   {
     "id": 6,
@@ -377,6 +380,7 @@
     "population": "البالغون الذين تبلغ أعمارهم 64 عامًا أو أقل، بما في ذلك الحوامل ومن هن في فترة ما بعد الولادة",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن اضطرابات القلق لدى البالغين، بما في ذلك الحوامل ومن هن في فترة ما بعد الولادة.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/anxiety-adults-screening",
     "age_years": [
       "18",
@@ -449,6 +453,7 @@
     "population": "البالغون، بمن فيهم الحوامل ومن هن في فترة ما بعد الولادة، والبالغون الأكبر سنًا (65 عامًا أو أكثر)",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الاكتئاب لدى البالغين، بما في ذلك الحوامل ومن هن في فترة ما بعد الولادة، وكذلك لدى كبار السن.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-depression-suicide-risk-adults",
     "age_years": [
       "18",
@@ -577,6 +582,7 @@
     "population": "البالغون الذين لا يعانون من أعراض ولكنهم معرضون لخطر متزايد للإصابة بالسل الكامن (LTBI)",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن السل الكامن (LTBI) في الفئات السكانية المعرضة لخطر متزايد.\r\n\r\nراجع قسم \"تقييم المخاطر\" لمزيد من المعلومات حول البالغين المعرضين لخطر متزايد.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/latent-tuberculosis-infection-screening",
     "age_years": [
       "18",
@@ -706,6 +712,7 @@
     "population": "الأطفال والمراهقون الذين تتراوح أعمارهم بين 8 و18 عامًا",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن القلق لدى الأطفال والمراهقين الذين تتراوح أعمارهم بين 8 و18 عامًا.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-anxiety-children-adolescents",
     "age_years": [
       "8",
@@ -742,6 +749,7 @@
     "population": "المراهقون الذين تتراوح أعمارهم بين 12 و18 عامًا",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الاضطراب الاكتئابي الشديد (MDD) لدى المراهقين الذين تتراوح أعمارهم بين 12 و18 عامًا.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-depression-suicide-risk-children-adolescents",
     "age_years": [
       "12",
@@ -909,6 +917,7 @@
     "population": "البالغون الذين تتراوح أعمارهم بين 40 و75 عامًا ويملكون عامل خطر واحد أو أكثر للإصابة بأمراض القلب والأوعية الدموية، مع تقدير لخطر الإصابة بأمراض القلب والأوعية الدموية بنسبة 10% أو أكثر خلال 10 سنوات",
     "recommendation": "**التوصية الطبية:** بأن يصف الأطباء دواء الستاتين للوقاية الأولية من أمراض القلب والأوعية الدموية لدى البالغين الذين تتراوح أعمارهم بين 40 و75 عامًا ولديهم عامل خطر واحد أو أكثر (مثل خلل الدهون في الدم أو السكري أو ارتفاع ضغط الدم أو التدخين) وتقدير لخطر حدوث حدث قلبي وعائي بنسبة 10% أو أكثر خلال 10 سنوات.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/statin-use-in-adults-preventive-medication",
     "age_years": [
       "40",
@@ -1100,6 +1109,7 @@
     "population": "البالغون الذين لديهم عوامل خطر الإصابة بأمراض القلب والأوعية الدموية",
     "recommendation": "**التوصية الطبية:** بتقديم أو إحالة البالغين الذين لديهم عوامل خطر للإصابة بأمراض القلب والأوعية الدموية إلى تدخلات التوعية السلوكية لتعزيز النظام الغذائي الصحي والنشاط البدني.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/healthy-diet-and-physical-activity-counseling-adults-with-high-risk-of-cvd",
     "age_years": [
       "18",
@@ -1275,6 +1285,7 @@
     "population": "الأطفال الذين تقل أعمارهم عن 5 سنوات",
     "recommendation": "**التوصية الطبية:** بأن يصف أطباء الرعاية الأولية مكملات الفلورايد الفموية اعتبارًا من عمر 6 أشهر للأطفال الذين يفتقر مصدر مياههم إلى كمية كافية من الفلورايد.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/prevention-of-dental-caries-in-children-younger-than-age-5-years-screening-and-interventions1",
     "age_years": [
       "0",
@@ -1304,6 +1315,7 @@
     "population": "الحوامل المعرضات لخطر مرتفع للإصابة بمقدمات الارتعاج (preeclampsia)",
     "recommendation": "**التوصية الطبية:** باستخدام الأسبرين بجرعة منخفضة (81 ملغم/اليوم) كدواء وقائي بعد الأسبوع الثاني عشر من الحمل لدى الحوامل المعرضات لخطر مرتفع للإصابة بمقدمات الارتعاج.\r\n\r\nراجع قسم اعتبارات الممارسة لمزيدٍ من المعلومات حول عوامل الخطر المرتفعة وجرعة الأسبرين.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/low-dose-aspirin-use-for-the-prevention-of-morbidity-and-mortality-from-preeclampsia-preventive-medication",
     "age_years": [
       "15",
@@ -1365,6 +1377,7 @@
     "population": "النساء النشطات جنسيًا، بما في ذلك الحوامل",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الكلاميديا لدى جميع النساء النشطات جنسيًا اللواتي يبلغن من العمر 24 عامًا أو أقل، وكذلك لدى النساء اللواتي يبلغن 25 عامًا أو أكثر ويواجهن زيادة في خطر الإصابة بالعدوى.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/chlamydia-and-gonorrhea-screening",
     "age_years": [
       "15",
@@ -1479,7 +1492,8 @@
       "note": "السكري: يتطلب زيادة وزن/سمنة"
     },
     "service": "فحص السكري ومقدمات السكري",
-    "action": "يُنصح بإجراء فحص للسكر في الدم"
+    "action": "يُنصح بإجراء فحص للسكر في الدم",
+    "superseded_by": 1009
   },
   {
     "id": 24,
@@ -1488,6 +1502,7 @@
     "population": "الحوامل اللواتي لا تظهر عليهن أعراض عند الأسبوع 24 من الحمل أو بعده",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن سكري الحمل لدى الحوامل اللواتي لا تظهر عليهن أعراض عند الأسبوع 24 من الحمل أو بعده.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/gestational-diabetes-screening",
     "age_years": [
       "15",
@@ -1547,6 +1562,7 @@
     "population": "الحوامل",
     "recommendation": "**التوصية الطبية:** بأن يقدم الأطباء للحوامل تدخلات استشارية سلوكية فعالة تهدف إلى تعزيز زيادة وزن صحية ومنع زيادة الوزن المفرطة خلال الحمل.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/healthy-weight-and-weight-gain-during-pregnancy-behavioral-counseling-interventions",
     "age_years": [
       "15",
@@ -1647,7 +1663,8 @@
       "note": "سرطان القولون 50-75"
     },
     "service": "فحص سرطان القولون والمستقيم",
-    "action": "يُنصح بإجراء فحص للكشف عن سرطان القولون والمستقيم"
+    "action": "يُنصح بإجراء فحص للكشف عن سرطان القولون والمستقيم",
+    "superseded_by": 1013
   },
   {
     "id": 29,
@@ -1776,7 +1793,8 @@
       "note": "لمن لا يعانون من ارتفاع ضغط معروف"
     },
     "service": "فحص ارتفاع ضغط الدم",
-    "action": "يُنصح بقياس ضغط الدم في العيادة والتأكيد خارجها"
+    "action": "يُنصح بقياس ضغط الدم في العيادة والتأكيد خارجها",
+    "superseded_by": 1001
   },
   {
     "id": 30,
@@ -1785,6 +1803,7 @@
     "population": "البالغون الذين تتراوح أعمارهم بين 50 و80 عامًا، ولديهم تاريخ تدخين يبلغ 20 علبة/سنة وما زالوا يدخنون حاليًا أو أقلعوا خلال السنوات الـ15 الماضية",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات سنوية للكشف عن سرطان الرئة باستخدام التصوير المقطعي المحوسب بجرعة منخفضة (LDCT) لدى البالغين الذين تتراوح أعمارهم بين 50 و80 عامًا ولديهم تاريخ تدخين يبلغ 20 علبة/سنة، وما زالوا يدخنون حاليًا أو أقلعوا خلال الـ15 سنة الماضية. يجب إيقاف الفحص بمجرد مرور 15 عامًا على التوقف عن التدخين أو إذا ظهرت مشكلة صحية تحد بشكل كبير من متوسط العمر المتوقع أو من القدرة أو الرغبة في إجراء جراحة شافية للرئة.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/lung-cancer-screening",
     "age_years": [
       "50",
@@ -1970,6 +1989,7 @@
     "population": "المراهقون والبالغون المعرضون لخطر متزايد للإصابة بالعدوى",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الإصابة بفيروس التهاب الكبد (HBV) لدى المراهقين والبالغين المعرضين لخطر متزايد للإصابة.\r\n\r\nراجع قسم اعتبارات الممارسة للاطلاع على وصف المراهقين والبالغين المعرضين لخطر متزايد للإصابة.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hepatitis-b-virus-infection-screening",
     "age_years": [
       "13",
@@ -2105,6 +2125,7 @@
     "population": "المراهقون والبالغون النشطون جنسيًا والمعرضون لخطر متزايد",
     "recommendation": "**التوصية الطبية:** بتقديم الاستشارات السلوكية لجميع المراهقين النشطين جنسيًا وللبالغين المعرضين لخطر متزايد للإصابة بالعدوى المنقولة جنسيًا.\r\n\r\nراجع قسم اعتبارات الممارسة لمزيد من المعلومات حول الفئات السكانية المعرضة لخطر متزايد للإصابة بالعدوى المنقولة جنسيًا.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/sexually-transmitted-infections-behavioral-counseling",
     "age_years": [
       "13",
@@ -2239,6 +2260,7 @@
     "population": "البالغون ممن هم في سن 18 عامًا أو أكبر",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات عن طريق طرح أسئلة حول تعاطي المخدرات غير الصحي لدى البالغين ممن هم في سن 18 عامًا أو أكبر. يجب تنفيذ الفحص عندما يكون بالإمكان توفير خدمات للتشخيص الدقيق والعلاج الفعال والرعاية المناسبة أو الإحالة إليها.\r\n(يشير الفحص هنا إلى طرح الأسئلة حول تعاطي المخدرات غير الصحي، وليس إلى اختبار العينات البيولوجية.)",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/drug-use-illicit-screening",
     "age_years": [
       "18",
@@ -2366,6 +2388,7 @@
     "population": "الأطفال والمراهقون في سن المدرسة الذين لم يبدأوا باستخدام التبغ بعد",
     "recommendation": "**التوصية الطبية:** بأن يقدم أطباء الرعاية الأولية تدخلات، بما في ذلك التثقيف أو الاستشارة الموجزة، لمنع بدء استخدام التبغ لدى الأطفال والمراهقين في سن المدرسة.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/tobacco-and-nicotine-use-prevention-in-children-and-adolescents-primary-care-interventions",
     "age_years": [
       "5",
@@ -2407,6 +2430,7 @@
     "population": "البالغون الذين تتراوح أعمارهم بين 18 و79 عامًا",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن فيروس التهاب الكبد C (HCV) لدى البالغين الذين تتراوح أعمارهم بين 18 و79 عامًا.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hepatitis-c-screening",
     "age_years": [
       "18",
@@ -2493,6 +2517,7 @@
     "population": "الرجال الذين تتراوح أعمارهم بين 65 و75 عامًا وقد سبق لهم التدخين",
     "recommendation": "**التوصية الطبية:** بإجراء فحص لمرة واحدة للكشف عن أم الدم الأبهرية البطنية (AAA) باستخدام الموجات فوق الصوتية لدى الرجال الذين تتراوح أعمارهم بين 65 و75 عامًا والذين سبق لهم التدخين.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/abdominal-aortic-aneurysm-screening",
     "age_years": [
       "65",
@@ -2530,6 +2555,7 @@
     "population": "الحوامل",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن البيلة الجرثومية عديمة الأعراض باستخدام مزرعة البول لدى الحوامل.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/asymptomatic-bacteriuria-in-adults-screening",
     "age_years": [
       "15",
@@ -2589,6 +2615,7 @@
     "population": "النساء اللواتي يبلغن 35 عامًا أو أكثر والمعرضات لخطر متزايد للإصابة بسرطان الثدي",
     "recommendation": "**التوصية الطبية:** بأن يعرض الأطباء وصف الأدوية المُخفضة للمخاطر، مثل التاموكسيفين أو الرالوكسيفين أو مثبطات الأروماتاز، للنساء اللواتي يواجهن خطرًا متزايدًا للإصابة بسرطان الثدي ويتمتعن بخطر منخفض للآثار الجانبية للأدوية.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-medications-for-risk-reduction",
     "age_years": [
       "35",
@@ -2701,6 +2728,7 @@
     "population": "النساء اللواتي لديهن تاريخ شخصي أو عائلي للإصابة بسرطان الثدي أو المبيض أو قناة فالوب أو البريتوان، أو اللواتي لديهن أصل جيني مرتبط بطفرات جين BRCA1/2",
     "recommendation": "**التوصية الطبية:** بأن يقوم أطباء الرعاية الأولية بتقييم النساء اللواتي لديهن تاريخ شخصي أو عائلي للإصابة بسرطان الثدي أو المبيض أو قناة فالوب أو البريتوان، أو اللواتي لديهن أصل جيني مرتبط بطفرات جين BRCA1/2، باستخدام أداة تقييم مختصرة ومناسبة للمخاطر العائلية. يجب أن تتلقى النساء اللواتي كانت نتيجة تقييم المخاطر لديهن إيجابية استشارةً وراثية، وإذا استدعى الأمر بعد الاستشارة، فحصًا وراثيًا.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/brca-related-cancer-risk-assessment-genetic-counseling-and-genetic-testing",
     "age_years": [
       "18",
@@ -2949,6 +2977,7 @@
     "population": "الحوامل ومن في فترة ما بعد الولادة",
     "recommendation": "**التوصية الطبية:** بأن يقدم الأطباء أو يحيلوا الحوامل ومن هن في فترة ما بعد الولادة المعرضات لخطر متزايد للاكتئاب المحيط بالولادة إلى تدخلات استشارية.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/perinatal-depression-preventive-interventions",
     "age_years": [
       "15",
@@ -3033,6 +3062,7 @@
     "population": "البالغون ممن هم في سن 18 عامًا أو أكبر، بما في ذلك النساء الحوامل",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن الاستخدام غير الصحي للكحول في مرافق الرعاية الأولية لدى البالغين ممن هم في سن 18 عامًا أو أكبر، بما في ذلك النساء الحوامل، وتقديم تدخلات سلوكية موجزة للأشخاص الذين ينخرطون في شرب محفوف بالمخاطر أو الضار لتقليل تعاطي الكحول غير الصحي.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/unhealthy-alcohol-use-in-adolescents-and-adults-screening-and-behavioral-counseling-interventions",
     "age_years": [
       "18",
@@ -3160,6 +3190,7 @@
     "population": "النساء في سن الإنجاب",
     "recommendation": "**التوصية الطبية:** بأن يجري الأطباء فحوصات للكشف عن العنف من الشريك الحميم (IPV) لدى النساء في سن الإنجاب، وأن يقدموا أو يحيلوهن إلى خدمات دعم مستمرة في حال كانت نتيجة الفحص إيجابية.\n\n\n\nاطلع على قسم الاعتبارات السريرية لمزيد من المعلومات حول خدمات الدعم المستمرة والفعّالة لمواجهة العنف من الشريك الحميم، وللحصول على معلومات حول العنف لدى الرجال.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/intimate-partner-violence-and-abuse-of-elderly-and-vulnerable-adults-screening",
     "age_years": [
       "15",
@@ -3339,7 +3370,8 @@
       "note": "سمنة البالغين: BMI ≥ 30 — لا ينطبق أثناء الحمل"
     },
     "service": "تدخلات سلوكية لإنقاص الوزن",
-    "action": "يُنصح بالإحالة إلى تدخلات سلوكية مكثفة لإدارة الوزن"
+    "action": "يُنصح بالإحالة إلى تدخلات سلوكية مكثفة لإدارة الوزن",
+    "superseded_by": 1003
   },
   {
     "id": 52,
@@ -3548,7 +3580,8 @@
       "note": "هشاشة العظام 65+"
     },
     "service": "فحص هشاشة العظام",
-    "action": "يُنصح بإجراء قياس كثافة العظام"
+    "action": "يُنصح بإجراء قياس كثافة العظام",
+    "superseded_by": 1016
   },
   {
     "id": 56,
@@ -3596,6 +3629,7 @@
     "population": "الشباب والمراهقون والأطفال وأولياء أمور الأطفال الصغار",
     "recommendation": "**التوصية الطبية:** بإرشاد الشباب والمراهقين والأطفال وأولياء أمور الأطفال الصغار حول تقليل التعرض للأشعة فوق البنفسجية (UV) للأشخاص الذين تتراوح أعمارهم بين 6 أشهر و24 عامًا ويملكون بشرة فاتحة، وذلك لتقليل خطر الإصابة بسرطان الجلد.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/skin-cancer-counseling",
     "age_years": [
       "0",
@@ -3645,6 +3679,7 @@
     "population": "الأطفال الذين تتراوح أعمارهم بين 3 و5 سنوات",
     "recommendation": "**التوصية الطبية:** بإجراء فحص بصري مرة واحدة على الأقل لدى جميع الأطفال الذين تتراوح أعمارهم بين 3 و5 سنوات للكشف عن الغمش (كسل العين) أو عوامل الخطر المرتبطة به.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/vision-in-children-ages-6-months-to-5-years-screening",
     "age_years": [
       "3",
@@ -3672,6 +3707,7 @@
     "population": "النساء الحوامل والأمهات الجدد وأطفالهن",
     "recommendation": "**التوصية الطبية:** بتقديم تدخلات أثناء الحمل وبعد الولادة لدعم الرضاعة الطبيعية.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breastfeeding-primary-care-interventions",
     "age_years": [
       "0",
@@ -3805,6 +3841,7 @@
     "population": "النساء الحوامل اللواتي لا تظهر عليهن أعراض",
     "recommendation": "**التوصية الطبية:** بإجراء فحوصات للكشف عن اضطرابات ارتفاع ضغط الدم لدى الحوامل من خلال قياس ضغط الدم طوال فترة الحمل.",
     "grade": "B",
+    "disabled": true,
     "url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/hypertensive-disorders-pregnancy-screening",
     "age_years": [
       "15",
@@ -3856,5 +3893,561 @@
     },
     "service": "متابعة ضغط الدم أثناء الحمل",
     "action": "يُنصح بقياس ضغط الدم في كل زيارة طوال فترة الحمل"
+  },
+  {
+    "id": 1001,
+    "source": "MOH",
+    "population": "كل بالغ عمره 18 سنة فأكثر",
+    "recommendation": "**التوصية:** يجب أن يخضع كل شخص بالغ عمره 18 سنة فأكثر لقياس ضغط الدم بغض النظر عن وجود أعراض.\r\n\r\nيُعد ارتفاع ضغط الدم من أهم عوامل الخطر القابلة للتعديل للسكتة الدماغية واحتشاء عضلة القلب والفشل الكلوي، وغالباً لا يسبب أعراضاً واضحة، لذلك يُعرف بـ«القاتل الصامت».\r\n\r\nيجب تأكيد التشخيص بقياس خارج العيادة (منزلي أو مراقبة متنقلة) قبل بدء العلاج الدوائي.",
+    "grade": "MOH",
+    "service": "فحص ارتفاع ضغط الدم",
+    "action": "قِس ضغط دمك بشكل دوري، وأكِّد أي قراءة مرتفعة بقياس منزلي أو مراقبة متنقلة قبل بدء أي علاج دوائي.",
+    "frequency": "سنوياً لمن هم 40 سنة فأكثر · وكل 3–5 سنوات لمن هم 18–39 سنة دون عوامل خطر، وسنوياً عند وجود عوامل خطر (زيادة وزن أو سمنة، ضغط طبيعي مرتفع سابق، تاريخ عائلي)",
+    "supersedes": [
+      29
+    ],
+    "criteria": {
+      "age_min": 18,
+      "age_max": null,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "hypertension_screening"
+    }
+  },
+  {
+    "id": 1002,
+    "source": "MOH",
+    "population": "كل بالغ عمره 18 سنة فأكثر",
+    "recommendation": "**التوصية:** يجب فحص جميع البالغين 18 سنة فأكثر لمؤشر كتلة الجسم بشكل دوري في كل زيارة.\r\n\r\nتصنَّف النتيجة إلى: وزن زائد (25–29.9)، سمنة درجة أولى (30–34.9)، درجة ثانية (35–39.9)، ودرجة ثالثة/مفرطة (40 فأكثر).",
+    "grade": "MOH",
+    "service": "قياس مؤشر كتلة الجسم",
+    "action": "اطلب قياس طولك ووزنك وحساب مؤشر كتلة الجسم في كل زيارة، مع قياس محيط الخصر كمؤشر تكميلي للسمنة المركزية.",
+    "frequency": "في كل زيارة صحية",
+    "criteria": {
+      "age_min": 18,
+      "age_max": null,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "obesity_screening"
+    }
+  },
+  {
+    "id": 1003,
+    "source": "MOH",
+    "population": "البالغون ممن مؤشر كتلة الجسم لديهم 30 كجم/م² فأكثر",
+    "recommendation": "**التوصية:** يُنصح بإحالة كل من لديه مؤشر كتلة الجسم 30 كجم/م² فأكثر إلى برنامج تدخل سلوكي مكثف متعدد المكونات.\r\n\r\nيشمل البرنامج 12–26 جلسة خلال السنة الواحدة، وإحالة لأخصائي تغذية.",
+    "grade": "MOH",
+    "service": "برنامج تدخل سلوكي مكثف لإنقاص الوزن",
+    "action": "يُنصح بإحالتك إلى برنامج تدخل سلوكي مكثف متعدد المكونات، وإلى أخصائي تغذية.",
+    "frequency": "12–26 جلسة خلال السنة",
+    "supersedes": [
+      51
+    ],
+    "criteria": {
+      "age_min": 18,
+      "age_max": null,
+      "gender": "both",
+      "pregnancy": "excluded",
+      "requires": [
+        "bmi_obese"
+      ],
+      "excludes": [],
+      "topic": "obesity_intervention"
+    }
+  },
+  {
+    "id": 1004,
+    "source": "MOH",
+    "population": "البالغون ممن مؤشر كتلة الجسم لديهم 40 فأكثر، أو 35 فأكثر مع مرض مصاحب",
+    "recommendation": "**التوصية:** عند مؤشر كتلة جسم 40 كجم/م² فأكثر، أو 35 كجم/م² فأكثر مع مرض مصاحب (سكري، ارتفاع ضغط، انقطاع نفس نومي)، يُنظر في إحالة لتقييم جراحة السمنة وفق معايير AACE/ASMBS/TOS.",
+    "grade": "MOH",
+    "service": "تقييم جراحة السمنة",
+    "action": "يُنصح بتقييم طبيب الأسرة ودراسة الحاجة لإحالتك إلى عيادة السمنة أو جراحة السمنة.",
+    "criteria": {
+      "age_min": 18,
+      "age_max": null,
+      "gender": "both",
+      "pregnancy": "excluded",
+      "requires": [
+        "bariatric_candidate"
+      ],
+      "excludes": [],
+      "topic": "bariatric_evaluation"
+    }
+  },
+  {
+    "id": 1005,
+    "source": "MOH",
+    "population": "الرجال من عمر 35 سنة فأكثر",
+    "recommendation": "**التوصية:** ضمن مسار تجمع الشرقية الصحي، يبدأ فحص الدهون الشامل (كوليسترول كلي، LDL، HDL، دهون ثلاثية) للرجال من عمر 35 سنة وللنساء من عمر 45 سنة.\r\n\r\nيُحسب خطر الإصابة بأمراض القلب والشرايين خلال 10 سنوات (ASCVD Risk Score) لتحديد الحاجة لبدء علاج الستاتين.",
+    "grade": "MOH",
+    "service": "فحص الدهون الشامل",
+    "action": "اطلب فحص الدهون الشامل (كوليسترول كلي، LDL، HDL، دهون ثلاثية) صائماً 9–12 ساعة.",
+    "frequency": "كل 4–6 سنوات لمتوسطي الخطر · سنوياً لمن يتناول الستاتين أو لديه عوامل خطر متعددة",
+    "criteria": {
+      "age_min": 35,
+      "age_max": null,
+      "gender": "male",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "lipid_screening_male"
+    }
+  },
+  {
+    "id": 1006,
+    "source": "MOH",
+    "population": "النساء من عمر 45 سنة فأكثر",
+    "recommendation": "**التوصية:** ضمن مسار تجمع الشرقية الصحي، يبدأ فحص الدهون الشامل (كوليسترول كلي، LDL، HDL، دهون ثلاثية) للرجال من عمر 35 سنة وللنساء من عمر 45 سنة.\r\n\r\nيُحسب خطر الإصابة بأمراض القلب والشرايين خلال 10 سنوات (ASCVD Risk Score) لتحديد الحاجة لبدء علاج الستاتين.",
+    "grade": "MOH",
+    "service": "فحص الدهون الشامل",
+    "action": "اطلب فحص الدهون الشامل (كوليسترول كلي، LDL، HDL، دهون ثلاثية) صائماً 9–12 ساعة.",
+    "frequency": "كل 4–6 سنوات لمتوسطي الخطر · سنوياً لمن يتناول الستاتين أو لديه عوامل خطر متعددة",
+    "criteria": {
+      "age_min": 45,
+      "age_max": null,
+      "gender": "female",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "lipid_screening_female"
+    }
+  },
+  {
+    "id": 1007,
+    "source": "MOH",
+    "population": "الرجال دون 35 سنة ممن لديهم عامل خطر",
+    "recommendation": "**التوصية:** يبدأ فحص الدهون في عمر أبكر من 35 سنة للرجال عند وجود عوامل خطر (سكري، تدخين، تاريخ عائلي لأمراض قلب مبكرة).",
+    "grade": "MOH",
+    "service": "فحص الدهون الشامل المبكر",
+    "action": "اطلب فحص الدهون الشامل (كوليسترول كلي، LDL، HDL، دهون ثلاثية) صائماً 9–12 ساعة.",
+    "frequency": "كل 4–6 سنوات لمتوسطي الخطر · سنوياً لمن يتناول الستاتين أو لديه عوامل خطر متعددة",
+    "criteria": {
+      "age_min": 18,
+      "age_max": 34,
+      "gender": "male",
+      "pregnancy": "any",
+      "requires": [
+        "dyslipidemia_early_risk"
+      ],
+      "excludes": [],
+      "topic": "lipid_screening_male"
+    }
+  },
+  {
+    "id": 1008,
+    "source": "MOH",
+    "population": "النساء دون 45 سنة ممن لديهن عامل خطر",
+    "recommendation": "**التوصية:** يبدأ فحص الدهون في عمر أبكر من 45 سنة للنساء عند وجود عوامل خطر (سكري، تدخين، تاريخ عائلي لأمراض قلب مبكرة).",
+    "grade": "MOH",
+    "service": "فحص الدهون الشامل المبكر",
+    "action": "اطلب فحص الدهون الشامل (كوليسترول كلي، LDL، HDL، دهون ثلاثية) صائماً 9–12 ساعة.",
+    "frequency": "كل 4–6 سنوات لمتوسطي الخطر · سنوياً لمن يتناول الستاتين أو لديه عوامل خطر متعددة",
+    "criteria": {
+      "age_min": 18,
+      "age_max": 44,
+      "gender": "female",
+      "pregnancy": "any",
+      "requires": [
+        "dyslipidemia_early_risk"
+      ],
+      "excludes": [],
+      "topic": "lipid_screening_female"
+    }
+  },
+  {
+    "id": 1009,
+    "source": "MOH",
+    "population": "كل شخص من عمر 35 سنة فأكثر",
+    "recommendation": "**التوصية:** يبدأ فحص السكري من عمر 35 سنة لعامة السكان بغض النظر عن عوامل الخطر، وفق معايير جمعية السكري الأمريكية (ADA – النسخة 2026).\r\n\r\nتُعاد نتيجة الفحص الطبيعية كل 3 سنوات، بينما تُتابع مقدمات السكري سنوياً على الأقل.",
+    "grade": "MOH",
+    "service": "فحص السكري ومقدمات السكري",
+    "action": "اطلب فحص السكر التراكمي (HbA1c) أو سكر الدم الصائم.",
+    "frequency": "كل 3 سنوات عند النتيجة الطبيعية · سنوياً على الأقل عند مقدمات السكري",
+    "supersedes": [
+      23
+    ],
+    "criteria": {
+      "age_min": 35,
+      "age_max": null,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "diabetes_screening"
+    }
+  },
+  {
+    "id": 1010,
+    "source": "MOH",
+    "population": "من هم دون 35 سنة ولديهم زيادة وزن أو سمنة مع عامل خطر إضافي",
+    "recommendation": "**التوصية:** يُنصح بالفحص في أي عمر أقل من 35 سنة عند وجود زيادة وزن أو سمنة مع عامل خطر إضافي واحد على الأقل (تاريخ عائلي للسكري، ارتفاع ضغط، اضطراب دهون، سكري حملي سابق، تكيس مبايض).",
+    "grade": "MOH",
+    "service": "فحص السكري المبكر",
+    "action": "اطلب فحص السكر التراكمي (HbA1c) أو سكر الدم الصائم رغم أن عمرك دون 35 سنة.",
+    "frequency": "كل 3 سنوات عند النتيجة الطبيعية",
+    "criteria": {
+      "age_min": 18,
+      "age_max": 34,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [
+        "bmi_overweight_or_obese",
+        "diabetes_early_risk"
+      ],
+      "excludes": [],
+      "topic": "diabetes_screening"
+    }
+  },
+  {
+    "id": 1011,
+    "source": "MOH",
+    "population": "النساء من 40 إلى 69 سنة",
+    "recommendation": "**التوصية:** ضمن مسار تجمع الشرقية الصحي، النساء من 40 إلى 69 سنة هن الفئة المستهدفة للفحص الدوري المحلي بالتصوير الشعاعي للثدي.\r\n\r\nيُضاف إلى ذلك الفحص السريري للثدي عند كل زيارة متابعة، وتعلّم الفحص الذاتي والانتباه لأي تغيرات جديدة بين الفحوصات الدورية.",
+    "grade": "MOH",
+    "service": "التصوير الشعاعي للثدي (ماموغرام)",
+    "action": "احجزي موعد التصوير الشعاعي للثدي، وتأكدي قبل الفحص من أنكِ غير حامل أو مرضعة، وارتدي ملابس خالية من القطع المعدنية.",
+    "frequency": "كل سنتين",
+    "supersedes": [
+      4
+    ],
+    "criteria": {
+      "age_min": 40,
+      "age_max": 69,
+      "gender": "female",
+      "pregnancy": "excluded",
+      "requires": [],
+      "excludes": [],
+      "topic": "breast_cancer_screening"
+    }
+  },
+  {
+    "id": 1012,
+    "source": "MOH",
+    "population": "النساء ذوات الخطورة العالية دون عمر 40 سنة",
+    "recommendation": "**التوصية:** النساء ذوات الخطورة العالية (طفرة BRCA، تاريخ عائلي قوي، علاج إشعاعي سابق للصدر) يحتجن بدء الفحص في عمر أبكر وبتكرار أعلى بالتنسيق مع طبيب الأورام.",
+    "grade": "MOH",
+    "service": "التصوير الشعاعي المبكر للثدي",
+    "action": "راجعي طبيبك لبدء الفحص في عمر أبكر وبتكرار أعلى بالتنسيق مع طبيب الأورام، مع إحالة للاستشارة الوراثية.",
+    "criteria": {
+      "age_min": 30,
+      "age_max": 39,
+      "gender": "female",
+      "pregnancy": "excluded",
+      "requires": [
+        "high_risk_breast"
+      ],
+      "excludes": [],
+      "topic": "breast_cancer_early"
+    }
+  },
+  {
+    "id": 1013,
+    "source": "MOH",
+    "population": "الرجال والنساء من 50 إلى 75 سنة من متوسطي الخطر",
+    "recommendation": "**التوصية:** يوصى ببدء الفحص لكل رجل وامرأة من متوسطي الخطر في عمر 50 سنة.\r\n\r\nفحص الدم الخفي بالبراز (FIT) هو الفحص المعتمد ضمن المسار المحلي ويُجرى سنوياً للفئة المستهدفة (50–75 سنة)، أو تنظير القولون الكامل كل 10 سنوات كبديل معتمد.",
+    "grade": "MOH",
+    "service": "فحص الدم الخفي بالبراز (FIT)",
+    "action": "اطلب فحص الدم الخفي بالبراز (FIT)، وهو الفحص المعتمد ضمن المسار المحلي، أو تنظير القولون الكامل كبديل معتمد.",
+    "frequency": "فحص FIT سنوياً · أو تنظير القولون كل 10 سنوات",
+    "supersedes": [
+      26
+    ],
+    "criteria": {
+      "age_min": 50,
+      "age_max": 75,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "crc_screening"
+    }
+  },
+  {
+    "id": 1014,
+    "source": "MOH",
+    "population": "الرجال والنساء من 76 إلى 85 سنة",
+    "recommendation": "**التوصية:** من عمر 76 إلى 85 سنة يكون القرار فردياً بالتشاور مع الطبيب، ولا يوصى بالفحص بعد عمر 85 سنة.",
+    "grade": "MOH",
+    "service": "فحص سرطان القولون — قرار فردي",
+    "action": "ناقش مع طبيبك ما إذا كان الاستمرار في الفحص مناسباً لك في هذا العمر.",
+    "criteria": {
+      "age_min": 76,
+      "age_max": 85,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "crc_screening_individual"
+    }
+  },
+  {
+    "id": 1015,
+    "source": "MOH",
+    "population": "من لديهم تاريخ عائلي لسرطان القولون أو أمراض التهاب الأمعاء المزمنة",
+    "recommendation": "**التوصية:** من لديهم تاريخ عائلي لسرطان القولون أو أورام غدية أو أمراض التهاب الأمعاء المزمنة يحتاجون بدء الفحص في عمر أبكر وبتنظير قولون مباشر بالتنسيق مع أخصائي الجهاز الهضمي.",
+    "grade": "MOH",
+    "service": "فحص سرطان القولون المبكر",
+    "action": "راجع أخصائي الجهاز الهضمي لبدء الفحص في عمر أبكر وبتنظير قولون مباشر.",
+    "criteria": {
+      "age_min": 40,
+      "age_max": 49,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [
+        "crc_high_risk"
+      ],
+      "excludes": [],
+      "topic": "crc_screening_early"
+    }
+  },
+  {
+    "id": 1016,
+    "source": "MOH",
+    "population": "النساء من عمر 60 سنة فأكثر",
+    "recommendation": "**التوصية:** تخضع للفحص كل امرأة عمرها 60 سنة فأكثر بفحص DEXA لكثافة العظم.\r\n\r\nيصل انتشار هشاشة العظام وقلّة الكثافة العظمية إلى نحو 37.8% و28.2% بين من هم فوق سن الخمسين في المملكة، ويُعد نقص فيتامين د من أهم عوامل الخطر القابلة للتعديل.",
+    "grade": "MOH",
+    "service": "فحص هشاشة العظام (DEXA)",
+    "action": "اطلب فحص كثافة العظم بالأشعة المزدوجة (DEXA)، مع فحص فيتامين د (25-OH) لاستبعاد الأسباب الثانوية.",
+    "frequency": "لا يُعاد الفحص إلا عند تغيّر في ملف عوامل الخطر · كل سنتين لمن يتلقى علاج الأليندرونات",
+    "supersedes": [
+      54
+    ],
+    "criteria": {
+      "age_min": 60,
+      "age_max": null,
+      "gender": "female",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "osteoporosis_female"
+    }
+  },
+  {
+    "id": 1017,
+    "source": "MOH",
+    "population": "الرجال من عمر 65 سنة فأكثر",
+    "recommendation": "**التوصية:** يخضع للفحص كل رجل عمره 65 سنة فأكثر بفحص DEXA لكثافة العظم.",
+    "grade": "MOH",
+    "service": "فحص هشاشة العظام (DEXA)",
+    "action": "اطلب فحص كثافة العظم بالأشعة المزدوجة (DEXA)، مع فحص فيتامين د (25-OH) لاستبعاد الأسباب الثانوية.",
+    "frequency": "لا يُعاد الفحص إلا عند تغيّر في ملف عوامل الخطر · كل سنتين لمن يتلقى علاج الأليندرونات",
+    "criteria": {
+      "age_min": 65,
+      "age_max": null,
+      "gender": "male",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "osteoporosis_male"
+    }
+  },
+  {
+    "id": 1018,
+    "source": "MOH",
+    "population": "النساء من 50 إلى 59 سنة ممن لديهن عامل خطر",
+    "recommendation": "**التوصية:** تُفحص النساء بين 50–59 سنة عند وجود أي من عوامل الخطر التالية: كسر سابق غير رضحي، تاريخ عائلي لكسر الوالدين، انقطاع الطمث بين 40–50 سنة، التدخين، استخدام الستيرويدات لأكثر من 3 أشهر بجرعة 5 ملغ أو أكثر، فقر الدم المنجلي، السكري، أو انخفاض مؤشر كتلة الجسم (أقل من 20 كجم/م²).",
+    "grade": "MOH",
+    "service": "فحص هشاشة العظام المبكر (DEXA)",
+    "action": "اطلب فحص كثافة العظم بالأشعة المزدوجة (DEXA)، مع فحص فيتامين د (25-OH) لاستبعاد الأسباب الثانوية.",
+    "frequency": "لا يُعاد الفحص إلا عند تغيّر في ملف عوامل الخطر · كل سنتين لمن يتلقى علاج الأليندرونات",
+    "criteria": {
+      "age_min": 50,
+      "age_max": 59,
+      "gender": "female",
+      "pregnancy": "any",
+      "requires": [
+        "osteoporosis_risk_factor"
+      ],
+      "excludes": [],
+      "topic": "osteoporosis_female"
+    }
+  },
+  {
+    "id": 1019,
+    "source": "MOH",
+    "population": "الرجال من 50 إلى 64 سنة ممن لديهم عامل خطر",
+    "recommendation": "**التوصية:** يُفحص الرجال بين 50–64 سنة عند وجود نفس عوامل خطر هشاشة العظام (باستثناء انقطاع الطمث): كسر سابق غير رضحي، تاريخ عائلي لكسر الوالدين، التدخين، استخدام الستيرويدات لأكثر من 3 أشهر بجرعة 5 ملغ أو أكثر، فقر الدم المنجلي، السكري، أو انخفاض مؤشر كتلة الجسم (أقل من 20 كجم/م²).",
+    "grade": "MOH",
+    "service": "فحص هشاشة العظام المبكر (DEXA)",
+    "action": "اطلب فحص كثافة العظم بالأشعة المزدوجة (DEXA)، مع فحص فيتامين د (25-OH) لاستبعاد الأسباب الثانوية.",
+    "frequency": "لا يُعاد الفحص إلا عند تغيّر في ملف عوامل الخطر · كل سنتين لمن يتلقى علاج الأليندرونات",
+    "criteria": {
+      "age_min": 50,
+      "age_max": 64,
+      "gender": "male",
+      "pregnancy": "any",
+      "requires": [
+        "osteoporosis_risk_factor"
+      ],
+      "excludes": [],
+      "topic": "osteoporosis_male"
+    }
+  },
+  {
+    "id": 1020,
+    "source": "MOH",
+    "population": "جميع مرضى الأمراض المزمنة (سكري، قلب، رئة، كلى، هشاشة عظام)",
+    "recommendation": "**التوصية:** يوصى بجرعة واحدة سنوياً من لقاح الإنفلونزا الموسمية لجميع مرضى الأمراض المزمنة، نظراً لارتفاع خطر العدوى الشديدة والمضاعفات لديهم مقارنة بعموم السكان.\r\n\r\nملاحظة: تخضع توصيات التطعيم لتحديثات دورية من ACIP ووزارة الصحة السعودية؛ يُنصح بالتحقق من آخر إصدار للجدول الوطني للتحصين.",
+    "grade": "MOH",
+    "service": "تطعيم الإنفلونزا الموسمية",
+    "action": "احجز جرعة تطعيم الإنفلونزا الموسمية.",
+    "frequency": "جرعة واحدة سنوياً",
+    "criteria": {
+      "age_min": 18,
+      "age_max": null,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [
+        "chronic_disease_any"
+      ],
+      "excludes": [],
+      "topic": "vaccine_influenza"
+    }
+  },
+  {
+    "id": 1021,
+    "source": "MOH",
+    "population": "البالغون 19–64 سنة المصابون بالسكري أو أمراض القلب/الرئة/الكبد/الكلى المزمنة",
+    "recommendation": "**التوصية:** يوصى بتطعيم المكورات الرئوية للبالغين 19–64 سنة المصابين بالسكري أو أمراض القلب أو الرئة أو الكبد أو الكلى المزمنة.\r\n\r\nملاحظة: تخضع توصيات التطعيم لتحديثات دورية من ACIP ووزارة الصحة السعودية؛ يُنصح بالتحقق من آخر إصدار للجدول الوطني للتحصين.",
+    "grade": "MOH",
+    "service": "تطعيم المكورات الرئوية (PCV)",
+    "action": "راجع طبيبك لأخذ جرعة PCV20، أو PCV13 متبوعاً بـ PPSV23 بعد سنة على الأقل.",
+    "frequency": "جرعة واحدة من PCV20، أو PCV13 متبوعاً بـ PPSV23 بعد سنة واحدة على الأقل",
+    "criteria": {
+      "age_min": 19,
+      "age_max": 64,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [
+        "pcv_indication"
+      ],
+      "excludes": [],
+      "topic": "vaccine_pcv"
+    }
+  },
+  {
+    "id": 1022,
+    "source": "MOH",
+    "population": "جميع من هم 65 سنة فأكثر",
+    "recommendation": "**التوصية:** يوصى بتطعيم المكورات الرئوية لجميع من هم 65 سنة فأكثر بغض النظر عن وجود أمراض مزمنة.\r\n\r\nملاحظة: تخضع توصيات التطعيم لتحديثات دورية من ACIP ووزارة الصحة السعودية؛ يُنصح بالتحقق من آخر إصدار للجدول الوطني للتحصين.",
+    "grade": "MOH",
+    "service": "تطعيم المكورات الرئوية (PCV)",
+    "action": "راجع طبيبك لأخذ جرعة PCV20، أو PCV13 متبوعاً بـ PPSV23 بعد سنة على الأقل.",
+    "frequency": "جرعة واحدة من PCV20، أو PCV13 متبوعاً بـ PPSV23 بعد سنة واحدة على الأقل",
+    "criteria": {
+      "age_min": 65,
+      "age_max": null,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "vaccine_pcv"
+    }
+  },
+  {
+    "id": 1023,
+    "source": "MOH",
+    "population": "البالغون 50 سنة فأكثر",
+    "recommendation": "**التوصية:** يوصى بتطعيم الحزام الناري (RZV – Shingrix) لجميع البالغين 50 سنة فأكثر.\r\n\r\nملاحظة: تخضع توصيات التطعيم لتحديثات دورية من ACIP ووزارة الصحة السعودية؛ يُنصح بالتحقق من آخر إصدار للجدول الوطني للتحصين.",
+    "grade": "MOH",
+    "service": "تطعيم الحزام الناري (Shingrix)",
+    "action": "راجع طبيبك لأخذ جرعتي لقاح الحزام الناري بفاصل 2–6 أشهر.",
+    "frequency": "جرعتان بفاصل 2–6 أشهر",
+    "criteria": {
+      "age_min": 50,
+      "age_max": null,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "vaccine_rzv"
+    }
+  },
+  {
+    "id": 1024,
+    "source": "MOH",
+    "population": "البالغون 19 سنة فأكثر ولديهم كبت مناعي",
+    "recommendation": "**التوصية:** يوصى بتطعيم الحزام الناري (RZV – Shingrix) لكل من هم 19 سنة فأكثر ولديهم كبت مناعي.\r\n\r\nملاحظة: تخضع توصيات التطعيم لتحديثات دورية من ACIP ووزارة الصحة السعودية؛ يُنصح بالتحقق من آخر إصدار للجدول الوطني للتحصين.",
+    "grade": "MOH",
+    "service": "تطعيم الحزام الناري (Shingrix)",
+    "action": "راجع طبيبك لأخذ جرعتي لقاح الحزام الناري بفاصل 2–6 أشهر.",
+    "frequency": "جرعتان بفاصل 2–6 أشهر",
+    "criteria": {
+      "age_min": 19,
+      "age_max": 49,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [
+        "immunocompromised"
+      ],
+      "excludes": [],
+      "topic": "vaccine_rzv"
+    }
+  },
+  {
+    "id": 1025,
+    "source": "MOH",
+    "population": "مرضى السكري دون 60 سنة، ومرضى الكلى المزمنة/الغسيل الكلوي، وأمراض الكبد المزمنة",
+    "recommendation": "**التوصية:** يوصى بتطعيم التهاب الكبد الوبائي B لمرضى السكري أقل من 60 سنة (وتُدرس الحالة الفردية لمن هم 60 فأكثر)، ولمرضى الكلى المزمنة والغسيل الكلوي، ولمرضى أمراض الكبد المزمنة.\r\n\r\nملاحظة: تخضع توصيات التطعيم لتحديثات دورية من ACIP ووزارة الصحة السعودية؛ يُنصح بالتحقق من آخر إصدار للجدول الوطني للتحصين.",
+    "grade": "MOH",
+    "service": "تطعيم التهاب الكبد الوبائي B",
+    "action": "راجع طبيبك لأخذ 2–3 جرعات حسب نوع اللقاح المستخدم.",
+    "frequency": "2–3 جرعات حسب نوع اللقاح المستخدم",
+    "criteria": {
+      "age_min": 19,
+      "age_max": null,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [
+        "hepb_vaccine_indication"
+      ],
+      "excludes": [],
+      "topic": "vaccine_hepb"
+    }
+  },
+  {
+    "id": 1026,
+    "source": "MOH",
+    "population": "البالغون 60 سنة فأكثر، وخاصة مرضى القلب والرئة المزمنة",
+    "recommendation": "**التوصية:** يوصى بجرعة واحدة من لقاح الفيروس المخلوي التنفسي (RSV) للبالغين 60 سنة فأكثر، وخاصة مرضى القلب والرئة المزمنة.\r\n\r\nملاحظة: تخضع توصيات التطعيم لتحديثات دورية من ACIP ووزارة الصحة السعودية؛ يُنصح بالتحقق من آخر إصدار للجدول الوطني للتحصين.",
+    "grade": "MOH",
+    "service": "تطعيم الفيروس المخلوي التنفسي (RSV)",
+    "action": "راجع طبيبك لأخذ جرعة لقاح الفيروس المخلوي التنفسي.",
+    "frequency": "جرعة واحدة",
+    "criteria": {
+      "age_min": 60,
+      "age_max": null,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [],
+      "excludes": [],
+      "topic": "vaccine_rsv"
+    }
+  },
+  {
+    "id": 1027,
+    "source": "MOH",
+    "population": "جميع مرضى الأمراض المزمنة",
+    "recommendation": "**التوصية:** يوصى بتطعيم كوفيد-19 لجميع مرضى الأمراض المزمنة حسب التوصية الموسمية المحدثة من الجهات الصحية المختصة.\r\n\r\nملاحظة: تخضع توصيات التطعيم لتحديثات دورية من ACIP ووزارة الصحة السعودية؛ يُنصح بالتحقق من آخر إصدار للجدول الوطني للتحصين.",
+    "grade": "MOH",
+    "service": "تطعيم كوفيد-19",
+    "action": "راجع طبيبك لأخذ الجرعة الموسمية المحدثة.",
+    "frequency": "حسب التوصية الموسمية المحدثة",
+    "criteria": {
+      "age_min": 18,
+      "age_max": null,
+      "gender": "both",
+      "pregnancy": "any",
+      "requires": [
+        "chronic_disease_any"
+      ],
+      "excludes": [],
+      "topic": "vaccine_covid"
+    }
   }
 ]

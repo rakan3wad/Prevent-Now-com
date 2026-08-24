@@ -12,6 +12,7 @@ import {
   classifyBMI,
   childBmi95,
   GRADE_LABEL,
+  SOURCE_LABEL,
   type HealthProfile,
   type MatchedRecommendation,
   type Recommendation,
@@ -41,17 +42,45 @@ const CVD_RISK_OPTIONS = [
 ];
 
 const OTHER_RISK_OPTIONS = [
-  { key: 'increased_risk_hiv', label: 'عوامل خطر للإصابة بفيروس نقص المناعة (HIV)' },
-  { key: 'increased_risk_sti', label: 'عوامل خطر للإصابة بالأمراض المنقولة جنسيًا' },
-  { key: 'increased_risk_tb', label: 'مخالطة مريض سل، أو الولادة/الإقامة في منطقة عالية الانتشار' },
+  { key: 'increased_risk_sti_hiv', label: 'عوامل خطر للإصابة بفيروس نقص المناعة (HIV) أو الأمراض المنقولة جنسيًا' },
+  { key: 'family_history_diabetes', label: 'تاريخ عائلي للإصابة بالسكري' },
+  { key: 'family_history_crc', label: 'تاريخ عائلي لسرطان القولون أو الأورام الغدية' },
+  { key: 'ibd', label: 'مرض التهاب الأمعاء المزمن (كرون أو التهاب القولون التقرحي)' },
+];
+
+/** MOH: chronic conditions that drive the vaccination recommendations. */
+const CHRONIC_DISEASE_OPTIONS = [
+  { key: 'chronic_heart_disease', label: 'مرض قلب مزمن' },
+  { key: 'chronic_lung_disease', label: 'مرض رئة مزمن (كالربو أو الانسداد الرئوي)' },
+  { key: 'chronic_kidney_disease', label: 'مرض كلى مزمن أو غسيل كلوي' },
+  { key: 'chronic_liver_disease', label: 'مرض كبد مزمن' },
+  { key: 'immunocompromised', label: 'نقص أو كبت المناعة' },
+  { key: 'has_osteoporosis', label: 'تشخيص سابق بهشاشة العظام' },
+];
+
+/** MOH: the osteoporosis risk list, asked only from age 50. */
+const OSTEOPOROSIS_RISK_OPTIONS = [
+  { key: 'prior_fragility_fracture', label: 'كسر سابق غير ناتج عن حادث قوي' },
+  { key: 'parental_hip_fracture', label: 'كسر في ورك أحد الوالدين' },
+  { key: 'long_term_steroids', label: 'استخدام الكورتيزون أكثر من 3 أشهر بجرعة 5 ملغ فأكثر' },
+  { key: 'sickle_cell', label: 'فقر الدم المنجلي' },
+];
+
+/** Asked only when BMI already puts the person in the obese range. */
+const OBESITY_RISK_OPTIONS = [
+  { key: 'sleep_apnea', label: 'انقطاع النفس النومي (شخير مع نعاس نهاري مفرط)' },
 ];
 
 const FEMALE_RISK_OPTIONS = [
   { key: 'family_history_breast_ovarian', label: 'تاريخ شخصي أو عائلي لسرطان الثدي أو المبيض' },
+  { key: 'prior_chest_radiation', label: 'علاج إشعاعي سابق للصدر' },
+  { key: 'pcos', label: 'متلازمة تكيّس المبايض' },
+  { key: 'prior_gestational_diabetes', label: 'سكري حمل سابق' },
 ];
 
-const PREGNANCY_RISK_OPTIONS = [
-  { key: 'high_risk_preeclampsia', label: 'خطر مرتفع للإصابة بمقدمات الارتعاج' },
+/** Osteoporosis risk that only applies to women, asked alongside the rest. */
+const FEMALE_OSTEOPOROSIS_OPTIONS = [
+  { key: 'early_menopause', label: 'انقطاع الطمث بين 40 و50 سنة' },
 ];
 
 /** Human-readable reason a recommendation is only "possibly" relevant. */
@@ -64,10 +93,19 @@ const MISSING_FACT_LABEL: Record<string, string> = {
   smoker_20py_recent: 'عدد علب/سنة التدخين',
   increased_risk_hiv: 'عوامل خطر فيروس نقص المناعة',
   increased_risk_sti: 'عوامل خطر الأمراض المنقولة جنسيًا',
-  increased_risk_tb: 'عوامل خطر السل',
   family_history_breast_ovarian: 'التاريخ العائلي لسرطان الثدي/المبيض',
   increased_risk_breast_cancer: 'خطر الإصابة بسرطان الثدي',
-  high_risk_preeclampsia: 'خطر مقدمات الارتعاج',
+  // --- MOH composites ---
+  chronic_disease_any: 'الأمراض المزمنة',
+  pcv_indication: 'الأمراض المزمنة',
+  hepb_vaccine_indication: 'الأمراض المزمنة',
+  immunocompromised: 'حالة المناعة',
+  osteoporosis_risk_factor: 'عوامل خطر هشاشة العظام',
+  diabetes_early_risk: 'عوامل خطر السكري',
+  dyslipidemia_early_risk: 'عوامل خطر أمراض القلب',
+  crc_high_risk: 'التاريخ العائلي لسرطان القولون',
+  high_risk_breast: 'التاريخ العائلي لسرطان الثدي/المبيض',
+  bariatric_candidate: 'الطول والوزن',
 };
 
 /** Colour for a measurement the user should read at a glance. */
@@ -81,6 +119,8 @@ const GRADE_STYLE: Record<string, string> = {
   A: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40',
   B: 'bg-teal-500/20 text-teal-200 border-teal-400/40',
   C: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
+  // The local pathway gets its own colour so it is distinguishable at a glance.
+  MOH: 'bg-violet-500/25 text-violet-100 border-violet-300/50',
 };
 
 const Screening = () => {
@@ -137,11 +177,18 @@ const Screening = () => {
   const isAdult = (age?.years ?? 0) >= 18;
   const isFemale = formData.gender === 'أنثى';
   const showPregnancyQuestion = isAdult && isFemale;
-  const showPregnancyRisks = showPregnancyQuestion && formData.isPregnant === 'نعم';
   /* Several USPSTF recommendations start at 13 (HIV, syphilis, hepatitis B,
      STI counselling). Asking their risk questions only from 18 would leave a
      14-year-old with cards asking for information the form never offers. */
   const showRiskSection = (age?.years ?? 0) >= 13 && !!formData.gender;
+
+  /* MOH sections, each asked only of the people a rule can actually reach:
+     vaccinations start at 18, the osteoporosis risk list at 50, and sleep
+     apnoea only matters once BMI is in the obese range that can trigger a
+     bariatric referral. */
+  const showChronicDiseases = isAdult;
+  const showOsteoporosisRisks = (age?.years ?? 0) >= 50;
+  const showObesityRisks = isAdult && bmi !== null && bmi >= 30;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -262,9 +309,18 @@ const Screening = () => {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h3 className="text-xl font-bold text-white">{rec.service ?? rec.population}</h3>
           <span className={`shrink-0 px-3 py-1.5 text-xs rounded-full border ${GRADE_STYLE[rec.grade] ?? 'bg-white/10 text-white border-white/20'}`}>
-            درجة {rec.grade} — {GRADE_LABEL[rec.grade] ?? 'غير محددة'}
+            {rec.source === 'MOH'
+              ? GRADE_LABEL.MOH
+              : `درجة ${rec.grade} — ${GRADE_LABEL[rec.grade] ?? 'غير محددة'}`}
           </span>
         </div>
+
+        {rec.frequency && (
+          <p className="text-teal-100/90 text-sm flex gap-2">
+            <i className="fas fa-rotate text-teal-400 mt-1 shrink-0 text-xs"></i>
+            <span><span className="font-bold">التكرار:</span> {rec.frequency}</span>
+          </p>
+        )}
 
         {/* The person's own numbers that triggered this */}
         {rec.measurements.length > 0 && (
@@ -328,15 +384,23 @@ const Screening = () => {
           </div>
         </details>
 
-        <a
-          href={rec.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-teal-400 hover:text-teal-300 transition-colors text-sm flex items-center gap-2 self-start bg-white/5 px-4 py-2 rounded-lg"
-        >
-          <i className="fas fa-external-link-alt"></i>
-          المصدر (USPSTF)
-        </a>
+        {rec.url ? (
+          <a
+            href={rec.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-teal-400 hover:text-teal-300 transition-colors text-sm flex items-center gap-2 self-start bg-white/5 px-4 py-2 rounded-lg"
+          >
+            <i className="fas fa-external-link-alt"></i>
+            المصدر (USPSTF)
+          </a>
+        ) : (
+          /* MOH records cite an internal guide, so there is no link to give. */
+          <p className="text-gray-300 text-sm flex items-center gap-2 self-start bg-white/5 px-4 py-2 rounded-lg">
+            <i className="fas fa-book-medical text-teal-400"></i>
+            المصدر: {SOURCE_LABEL[rec.source ?? 'USPSTF']}
+          </p>
+        )}
       </div>
     </article>
   );
@@ -516,9 +580,16 @@ const Screening = () => {
                 اختر ما ينطبق عليك. هذه الإجابات تحدد أي التوصيات تنطبق عليك فعليًا.
               </p>
               {renderCheckboxGroup('أمراض القلب والأوعية الدموية', CVD_RISK_OPTIONS)}
+              {showChronicDiseases && renderCheckboxGroup('الأمراض المزمنة', CHRONIC_DISEASE_OPTIONS)}
               {renderCheckboxGroup('عوامل خطر أخرى', OTHER_RISK_OPTIONS)}
+              {showObesityRisks && renderCheckboxGroup('مرتبط بالوزن', OBESITY_RISK_OPTIONS)}
+              {showOsteoporosisRisks && renderCheckboxGroup(
+                'عوامل خطر هشاشة العظام',
+                isFemale
+                  ? [...OSTEOPOROSIS_RISK_OPTIONS, ...FEMALE_OSTEOPOROSIS_OPTIONS]
+                  : OSTEOPOROSIS_RISK_OPTIONS,
+              )}
               {isFemale && renderCheckboxGroup('صحة المرأة', FEMALE_RISK_OPTIONS)}
-              {showPregnancyRisks && renderCheckboxGroup('أثناء الحمل', PREGNANCY_RISK_OPTIONS)}
             </div>
           )}
 
@@ -545,8 +616,9 @@ const Screening = () => {
                 التوصيات المناسبة لك
               </h2>
               <p className="text-gray-300 text-sm text-center mb-8">
-                مبنية على توصيات فرقة العمل الأمريكية للخدمات الوقائية (USPSTF). هذه المعلومات
-                للتوعية فقط ولا تغني عن استشارة الطبيب.
+                مبنية على مسار وزارة الصحة — تجمع الشرقية الصحي، وعلى توصيات فرقة العمل
+                الأمريكية للخدمات الوقائية (USPSTF). عند اختلافهما يُعتمد مسار وزارة الصحة.
+                هذه المعلومات للتوعية فقط ولا تغني عن استشارة الطبيب.
               </p>
 
               {results.length === 0 ? (
