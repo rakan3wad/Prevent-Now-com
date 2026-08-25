@@ -488,21 +488,20 @@ test('records marked "disabled" never reach a user', () => {
   assert.deepEqual([...leaked], [], `disabled records shown: ${[...leaked].join(', ')}`);
 });
 
-test('grade B is the set currently switched off, and it is fully reversible', () => {
+test('only grade A survives from USPSTF, and it is fully reversible', () => {
   const off = CATALOGUE.filter((r) => r.disabled);
   const on = CATALOGUE.filter((r) => !r.disabled);
 
   assert.deepEqual(
-    [...new Set(off.map((r) => r.grade))].sort(), ['B'],
-    'only grade B should be disabled',
+    [...new Set(off.map((r) => r.grade))].sort(), ['B', 'C'],
+    'only grades B and C should be disabled',
   );
-  // A grade-B record is switched off either by the grade-B flag or because an
-  // MOH record replaced it. The two markers are deliberately distinct so that
-  // re-enabling grade B does not resurrect a superseded record.
-  assert.deepEqual(
-    on.filter((r) => r.grade === 'B' && !r.superseded_by).map((r) => r.id), [],
-    'every grade-B record should be disabled or superseded',
-  );
+  // Anything weaker than an A is switched off, either by its own flag or
+  // because an MOH record replaced it. The two markers are deliberately
+  // distinct so re-enabling a grade does not resurrect a superseded record.
+  const weak = on.filter((r) => r.source !== 'MOH' && r.grade !== 'A' && !r.superseded_by);
+  assert.deepEqual(weak.map((r) => r.id), [],
+    'no USPSTF record below grade A may stay live');
   // Nothing but the flag was removed: deleting it restores the whole catalogue.
   assert.equal(off.length + on.length, CATALOGUE.length);
   assert.ok(off.every((r) => r.criteria && r.recommendation), 'disabled records stay intact');
@@ -628,4 +627,19 @@ test('MOH records carry a frequency, and no dead source link', () => {
     'only the referral/individual-decision records omit a frequency');
   assert.deepEqual(MOH.filter((r) => r.url).map((r) => r.id), [],
     'the guide is internal, so no MOH record may claim a public URL');
+});
+
+test('the live USPSTF set is exactly grade A', () => {
+  const liveUspstf = CATALOGUE
+    .filter((r) => r.source !== 'MOH' && !r.disabled && !r.superseded_by);
+  assert.deepEqual([...new Set(liveUspstf.map((r) => r.grade))], ['A'],
+    'grades B, C, D and I are all withheld');
+  assert.equal(liveUspstf.length, 10);
+
+  // The rule is enforced on the data, so a D or I added later is caught here
+  // rather than silently reaching a user.
+  const forbidden = CATALOGUE.filter(
+    (r) => r.source !== 'MOH' && ['D', 'I'].includes(r.grade) && !r.disabled,
+  );
+  assert.deepEqual(forbidden.map((r) => r.id), [], 'a D or I record must be disabled');
 });
