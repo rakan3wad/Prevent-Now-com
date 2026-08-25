@@ -441,6 +441,39 @@ export const RISK_LABEL: Record<string, string> = {
 };
 
 /** Arabic for the composite facts, used when one gates a recommendation. */
+/**
+ * What a person must still tell us before a "may apply to you" card can be
+ * settled, phrased as the form question rather than the internal fact key.
+ * Every key any record lists in `requires` needs an entry here, or the raw
+ * key leaks into the card text; a test enforces that.
+ */
+export const MISSING_FACT_LABEL: Record<string, string> = {
+  cvd_risk_factor: 'عوامل خطر أمراض القلب والأوعية الدموية',
+  hypertension: 'حالة ضغط الدم',
+  bmi_overweight_or_obese: 'الطول والوزن',
+  bmi_obese: 'الطول والوزن',
+  bmi_under_20: 'الطول والوزن',
+  bmi_high_child: 'الطول والوزن',
+  bariatric_candidate: 'الطول والوزن',
+  smoker_ever: 'تاريخ التدخين',
+  smoker_20py_recent: 'عدد علب/سنة التدخين',
+  increased_risk_hiv: 'عوامل خطر فيروس نقص المناعة',
+  increased_risk_sti: 'عوامل خطر الأمراض المنقولة جنسيًا',
+  increased_risk_tb: 'عوامل خطر السل',
+  high_risk_preeclampsia: 'خطر مقدمات الارتعاج',
+  family_history_breast_ovarian: 'التاريخ العائلي لسرطان الثدي/المبيض',
+  increased_risk_breast_cancer: 'خطر الإصابة بسرطان الثدي',
+  chronic_disease_any: 'الأمراض المزمنة',
+  pcv_indication: 'الأمراض المزمنة',
+  hepb_vaccine_indication: 'الأمراض المزمنة',
+  immunocompromised: 'حالة المناعة',
+  osteoporosis_risk_factor: 'عوامل خطر هشاشة العظام',
+  diabetes_early_risk: 'عوامل خطر السكري',
+  dyslipidemia_early_risk: 'عوامل خطر أمراض القلب',
+  crc_high_risk: 'التاريخ العائلي لسرطان القولون',
+  high_risk_breast: 'التاريخ العائلي لسرطان الثدي/المبيض',
+};
+
 const COMPOSITE_LABEL: Record<string, string> = {
   chronic_disease_any: 'مرض مزمن',
   pcv_indication: 'مرض مزمن يستوجب تطعيم المكورات الرئوية',

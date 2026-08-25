@@ -17,6 +17,7 @@ import {
   calculateBMI,
   isChildBmiHigh,
   RISK_LABEL,
+  MISSING_FACT_LABEL,
   type HealthProfile,
   type Recommendation,
 } from './recommendationEngine.ts';
@@ -642,4 +643,31 @@ test('the live USPSTF set is exactly grade A', () => {
     (r) => r.source !== 'MOH' && ['D', 'I'].includes(r.grade) && !r.disabled,
   );
   assert.deepEqual(forbidden.map((r) => r.id), [], 'a D or I record must be disabled');
+});
+
+test('no internal fact key can leak into a card as raw text', () => {
+  // "نحتاج معلومات إضافية" prints MISSING_FACT_LABEL[key] and falls back to
+  // the key itself, so an unlabelled key reaches the user as e.g. "bmi_obese".
+  const gating = new Set(CATALOGUE.flatMap((r) => r.criteria!.requires));
+  const unlabelled = [...gating].filter((k) => !MISSING_FACT_LABEL[k]);
+  assert.deepEqual(unlabelled, [], `these keys would print raw: ${unlabelled.join(', ')}`);
+});
+
+test('an unanswered gating fact is described in Arabic, not as a key', () => {
+  // Height and weight left out, so every BMI-gated card is "may apply".
+  const noBmi = matchRecommendations(RECS, profile({
+    birthDate: born(1981), gender: 'ذكر', heightCm: null, weightKg: null,
+  }), TODAY).filter((r) => r.eligibility === 'conditional');
+
+  assert.ok(noBmi.length > 0, 'this persona should have conditional cards');
+  for (const rec of noBmi) {
+    for (const key of rec.missingFacts) {
+      const shown = MISSING_FACT_LABEL[key];
+      assert.ok(shown, `id=${rec.id} would show the raw key "${key}"`);
+      assert.ok(!/[a-z]_[a-z]/.test(shown), `id=${rec.id} shows a key-like string: ${shown}`);
+    }
+  }
+  const weightLoss = noBmi.find((r) => r.id === 1003);
+  assert.ok(weightLoss, 'the MOH weight-loss card should be conditional without a BMI');
+  assert.deepEqual(weightLoss!.missingFacts.map((k) => MISSING_FACT_LABEL[k]), ['الطول والوزن']);
 });

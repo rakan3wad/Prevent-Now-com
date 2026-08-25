@@ -13,6 +13,7 @@ import {
   childBmi95,
   GRADE_LABEL,
   SOURCE_LABEL,
+  MISSING_FACT_LABEL,
   type HealthProfile,
   type MatchedRecommendation,
   type Recommendation,
@@ -82,31 +83,6 @@ const FEMALE_RISK_OPTIONS = [
 const FEMALE_OSTEOPOROSIS_OPTIONS = [
   { key: 'early_menopause', label: 'انقطاع الطمث بين 40 و50 سنة' },
 ];
-
-/** Human-readable reason a recommendation is only "possibly" relevant. */
-const MISSING_FACT_LABEL: Record<string, string> = {
-  cvd_risk_factor: 'عوامل خطر أمراض القلب والأوعية الدموية',
-  hypertension: 'حالة ضغط الدم',
-  bmi_overweight_or_obese: 'الطول والوزن',
-  bmi_high_child: 'الطول والوزن',
-  smoker_ever: 'تاريخ التدخين',
-  smoker_20py_recent: 'عدد علب/سنة التدخين',
-  increased_risk_hiv: 'عوامل خطر فيروس نقص المناعة',
-  increased_risk_sti: 'عوامل خطر الأمراض المنقولة جنسيًا',
-  family_history_breast_ovarian: 'التاريخ العائلي لسرطان الثدي/المبيض',
-  increased_risk_breast_cancer: 'خطر الإصابة بسرطان الثدي',
-  // --- MOH composites ---
-  chronic_disease_any: 'الأمراض المزمنة',
-  pcv_indication: 'الأمراض المزمنة',
-  hepb_vaccine_indication: 'الأمراض المزمنة',
-  immunocompromised: 'حالة المناعة',
-  osteoporosis_risk_factor: 'عوامل خطر هشاشة العظام',
-  diabetes_early_risk: 'عوامل خطر السكري',
-  dyslipidemia_early_risk: 'عوامل خطر أمراض القلب',
-  crc_high_risk: 'التاريخ العائلي لسرطان القولون',
-  high_risk_breast: 'التاريخ العائلي لسرطان الثدي/المبيض',
-  bariatric_candidate: 'الطول والوزن',
-};
 
 /** Colour for a measurement the user should read at a glance. */
 const TONE_STYLE: Record<string, string> = {
