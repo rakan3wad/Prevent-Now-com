@@ -13,7 +13,6 @@ import {
   childBmi95,
   GRADE_LABEL,
   SOURCE_LABEL,
-  MISSING_FACT_LABEL,
   type HealthProfile,
   type MatchedRecommendation,
   type Recommendation,
@@ -274,19 +273,17 @@ const Screening = () => {
     }
   };
 
+  /* Only definite matches are shown. The engine still reports "conditional"
+     for a recommendation gated on a fact the user never supplied, but a maybe
+     is not worth putting in front of someone, so those are filtered out. */
   const eligible = results.filter(r => r.eligibility === 'eligible');
-  const conditional = results.filter(r => r.eligibility === 'conditional');
 
   const inputClass = 'w-full p-2 rounded-lg bg-white/10 text-white border border-white/10 focus:outline-none focus:ring-2 focus:ring-teal-400';
 
   const renderCard = (rec: MatchedRecommendation) => (
     <article
       key={rec.id}
-      className={`bg-white/10 p-6 md:p-8 rounded-xl border transition-colors ${
-        rec.eligibility === 'conditional'
-          ? 'border-amber-400/30 hover:border-amber-400/50'
-          : 'border-teal-500/30 hover:border-teal-500/50'
-      }`}
+      className="bg-white/10 p-6 md:p-8 rounded-xl border border-teal-500/30 hover:border-teal-500/50 transition-colors"
     >
       <div className="flex flex-col gap-5">
         {/* Title: the service itself, not the third-person population string */}
@@ -320,7 +317,7 @@ const Screening = () => {
         )}
 
         {/* Why it reached this particular person */}
-        {rec.eligibility === 'eligible' && rec.reasons.length > 0 && (
+        {rec.reasons.length > 0 && (
           <div className="bg-white/5 rounded-lg p-4">
             <h4 className="text-teal-300 text-sm font-bold mb-2">لماذا تظهر لك هذه التوصية؟</h4>
             <ul className="space-y-1.5">
@@ -331,19 +328,6 @@ const Screening = () => {
                 </li>
               ))}
             </ul>
-          </div>
-        )}
-
-        {rec.eligibility === 'conditional' && rec.missingFacts.length > 0 && (
-          <div className="bg-amber-400/10 border border-amber-400/20 rounded-lg p-4">
-            <h4 className="text-amber-200 text-sm font-bold mb-1">
-              <i className="fas fa-circle-question me-2"></i>
-              نحتاج معلومات إضافية
-            </h4>
-            <p className="text-amber-100/90 text-sm">
-              أدخل {rec.missingFacts.map(f => MISSING_FACT_LABEL[f] ?? f).join('، ')} لمعرفة
-              ما إذا كانت هذه التوصية تنطبق عليك.
-            </p>
           </div>
         )}
 
@@ -617,36 +601,19 @@ const Screening = () => {
                 هذه المعلومات للتوعية فقط ولا تغني عن استشارة الطبيب.
               </p>
 
-              {results.length === 0 ? (
+              {eligible.length === 0 ? (
                 <div className="text-center text-white bg-white/10 p-8 rounded-lg">
                   <i className="fas fa-info-circle text-4xl mb-4 text-teal-300"></i>
                   <p className="text-xl">لم نجد توصيات تنطبق على معلوماتك الحالية</p>
                   <p className="text-gray-300 mt-2">يرجى التأكد من إدخال جميع المعلومات المطلوبة بشكل صحيح</p>
                 </div>
               ) : (
-                <div className="space-y-10">
-                  {eligible.length > 0 && (
-                    <section className="space-y-6">
-                      <h3 className="text-xl text-teal-300 font-bold">
-                        تنطبق عليك ({eligible.length})
-                      </h3>
-                      {eligible.map(renderCard)}
-                    </section>
-                  )}
-
-                  {conditional.length > 0 && (
-                    <section className="space-y-6">
-                      <h3 className="text-xl text-amber-300 font-bold">
-                        قد تنطبق عليك ({conditional.length})
-                      </h3>
-                      <p className="text-gray-300 text-sm">
-                        هذه التوصيات تعتمد على معلومات لم تُدخلها بعد. أكمل قسم عوامل الخطر لمعرفة
-                        ما إذا كانت تنطبق عليك.
-                      </p>
-                      {conditional.map(renderCard)}
-                    </section>
-                  )}
-                </div>
+                <section className="space-y-6">
+                  <h3 className="text-xl text-teal-300 font-bold">
+                    تنطبق عليك ({eligible.length})
+                  </h3>
+                  {eligible.map(renderCard)}
+                </section>
               )}
             </div>
           )}
