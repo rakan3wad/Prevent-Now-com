@@ -73,7 +73,8 @@ test('colorectal screening (50-75) respects the exact birthday', () => {
 test('upper age bounds are inclusive and "120" means no upper bound', () => {
   assert.ok(ids(profile({ birthDate: born(1951), gender: 'ذكر' })).includes(1013), '75 is in 50-75');
   assert.ok(!ids(profile({ birthDate: born(1950), gender: 'ذكر' })).includes(1013), '76 is not');
-  assert.ok(ids(profile({ birthDate: born(1926), gender: 'ذكر' })).includes(31), '100-year-old, adults 18+');
+  assert.ok(ids(profile({ birthDate: born(1926), gender: 'ذكر', smokingStatus: 'نعم', packYears: 5 })).includes(31),
+    '100-year-old, adults 18+');
 });
 
 /* ------------------------------------------------------------ pregnancy */
@@ -343,7 +344,7 @@ test('every eligible card can explain itself', () => {
 
 test('an 18-year-old gets the adult version, not both', () => {
   const out = matchRecommendations(
-    RECS, profile({ birthDate: born(2008), gender: 'ذكر' }), TODAY,
+    RECS, profile({ birthDate: born(2008), gender: 'ذكر', smokingStatus: 'نعم', packYears: 1 }), TODAY,
   );
   const seen = out.map(r => r.id);
   assert.ok(seen.includes(8) && !seen.includes(11), 'anxiety: adult only');
@@ -413,7 +414,7 @@ test('every recommendation carries criteria, and none is unreachable', () => {
         for (const risks of [allRisks, []]) {
           personas.push(profile({
             birthDate: born(2026 - age), gender, isPregnant: preg,
-            smokingStatus: risks.length ? 'سابقاً' : 'لا', packYears: 30, yearsSinceQuit: 5,
+            smokingStatus: risks.length ? 'نعم' : 'لا', packYears: 30, yearsSinceQuit: 5,
             heightCm: 160, weightKg: risks.length ? 105 : 54,
             riskFactors: risks,
           }));
@@ -613,7 +614,12 @@ test('vaccinations require a chronic condition, and the right one', () => {
 
 test('MOH cards are sorted ahead of USPSTF ones', () => {
   const out = matchRecommendations(
-    CATALOGUE, profile({ birthDate: born(1958), gender: 'ذكر', riskFactors: ['diabetes'] }), TODAY,
+    CATALOGUE,
+    profile({
+      birthDate: born(1958), gender: 'ذكر',
+      smokingStatus: 'نعم', packYears: 30, riskFactors: ['diabetes'],
+    }),
+    TODAY,
   ).filter((r) => r.eligibility === 'eligible');
   const lastMoh = out.map((r) => r.source).lastIndexOf('MOH');
   const firstUspstf = out.findIndex((r) => r.source !== 'MOH');

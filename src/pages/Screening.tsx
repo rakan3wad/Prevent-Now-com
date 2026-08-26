@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import "./Screening.css";
 import '@fortawesome/fontawesome-free/css/all.css';
 import ReactMarkdown from 'react-markdown';
@@ -10,6 +10,8 @@ import {
   calculateAge,
   calculateBMI,
   classifyBMI,
+  classifyBmiMoh,
+  MOH_BMI_BANDS,
   childBmi95,
   GRADE_LABEL,
   SOURCE_LABEL,
@@ -122,6 +124,9 @@ const Screening = () => {
   });
 
   const [results, setResults] = useState<MatchedRecommendation[]>([]);
+  /* Kept so that entering a height and weight from inside a result card can
+     re-run the match without re-fetching or re-recording the submission. */
+  const [catalogue, setCatalogue] = useState<Recommendation[] | null>(null);
   const [showRecommendations, setShowRecommendations] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -187,7 +192,7 @@ const Screening = () => {
     }));
   };
 
-  const buildProfile = (): HealthProfile => ({
+  const buildProfile = useCallback((): HealthProfile => ({
     birthDate: formData.birthDate,
     gender: formData.gender,
     heightCm: formData.height ? Number(formData.height) : null,
@@ -200,7 +205,16 @@ const Screening = () => {
     // Below 13 the risk section is not rendered at all, so those answers are
     // genuinely unknown rather than "no".
     riskFactorsAnswered: showRiskSection,
-  });
+  }), [formData, showPregnancyQuestion, showRiskSection]);
+
+  /* Height and weight can also be entered from inside the BMI result card, so
+     the list is re-matched when they change. Deliberately does not re-record
+     the submission or fire analytics again: this is the same screening, not a
+     new one. */
+  useEffect(() => {
+    if (!showRecommendations || !catalogue) return;
+    setResults(matchRecommendations(catalogue, buildProfile()));
+  }, [showRecommendations, catalogue, buildProfile]);
 
   const loadRecommendations = async (): Promise<Recommendation[]> => {
     const response = await fetch('/recommendations.json');
@@ -255,6 +269,7 @@ const Screening = () => {
 
     try {
       const recommendations = await loadRecommendations();
+      setCatalogue(recommendations);
       const profile = buildProfile();
       const matched = matchRecommendations(recommendations, profile);
 
@@ -280,6 +295,66 @@ const Screening = () => {
 
   const inputClass = 'w-full p-2 rounded-lg bg-white/10 text-white border border-white/10 focus:outline-none focus:ring-2 focus:ring-teal-400';
 
+
+  /** The BMI card's panel: the reader's own number, or the inputs to get it. */
+  const renderBmiPanel = () => {
+    const band = bmi !== null ? classifyBmiMoh(bmi) : null;
+    return (
+      <div className="bg-white/5 rounded-lg p-4 space-y-4">
+        {bmi !== null && band ? (
+          <div className={`rounded-lg border px-4 py-3 ${TONE_STYLE[band.tone]}`}>
+            <div className="flex items-baseline justify-between gap-3 flex-wrap">
+              <span className="text-sm opacity-80">مؤشر كتلة جسمك</span>
+              <span className="text-3xl font-bold">{bmi.toFixed(1)}</span>
+            </div>
+            <div className="text-base font-bold mt-1">{band.label}</div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-amber-100 text-sm">
+              أدخل طولك ووزنك لحساب مؤشر كتلة جسمك ومعرفة تصنيفك.
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-white text-sm mb-1">الطول (سم)</label>
+                <input
+                  type="number" name="height" value={formData.height}
+                  onChange={handleInputChange} className={inputClass}
+                  placeholder="170" min="0"
+                />
+              </div>
+              <div>
+                <label className="block text-white text-sm mb-1">الوزن (كجم)</label>
+                <input
+                  type="number" name="weight" value={formData.weight}
+                  onChange={handleInputChange} className={inputClass}
+                  placeholder="70" min="0"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        <ul className="space-y-1">
+          {MOH_BMI_BANDS.map(b => {
+            const current = bmi !== null && bmi >= b.min && (b.max === null || bmi < b.max);
+            return (
+              <li
+                key={b.label}
+                className={`flex justify-between gap-3 text-sm rounded px-3 py-1.5 ${
+                  current ? 'bg-white/15 text-white font-bold' : 'text-gray-300'
+                }`}
+              >
+                <span>{b.label}</span>
+                <span className="opacity-80">{b.range}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  };
+
   const renderCard = (rec: MatchedRecommendation) => (
     <article
       key={rec.id}
@@ -302,6 +377,8 @@ const Screening = () => {
             <span><span className="font-bold">التكرار:</span> {rec.frequency}</span>
           </p>
         )}
+
+        {rec.widget === 'bmi' && renderBmiPanel()}
 
         {/* The person's own numbers that triggered this */}
         {rec.measurements.length > 0 && (

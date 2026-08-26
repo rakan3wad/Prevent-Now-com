@@ -60,6 +60,12 @@ export interface Recommendation {
    * local pathway has overridden, or the user would see two conflicting cards.
    */
   superseded_by?: number;
+  /**
+   * An interactive panel this card should render. 'bmi' shows the reader their
+   * own BMI against the MOH bands, or the height and weight inputs if we do
+   * not have them yet.
+   */
+  widget?: 'bmi';
 }
 
 /** A number of the user's own that this recommendation turns on. */
@@ -166,6 +172,28 @@ export function classifyBMI(bmi: number): { text: string; color: string } {
   if (bmi < 25) return { text: 'وزن طبيعي', color: 'text-green-400' };
   if (bmi < 30) return { text: 'زيادة في الوزن', color: 'text-yellow-400' };
   return { text: 'سمنة', color: 'text-red-400' };
+}
+
+/**
+ * MOH obesity banding. Unlike `classifyBMI` this splits obesity into the three
+ * classes the guide names, because the class is what decides whether a person
+ * is offered a behavioural programme or a surgical opinion.
+ */
+export const MOH_BMI_BANDS: { label: string; range: string; min: number; max: number | null }[] = [
+  { label: 'نقص في الوزن', range: 'أقل من 18.5', min: 0, max: 18.5 },
+  { label: 'وزن طبيعي', range: '18.5 إلى 24.9', min: 18.5, max: 25 },
+  { label: 'وزن زائد', range: '25 إلى 29.9', min: 25, max: 30 },
+  { label: 'سمنة درجة أولى', range: '30 إلى 34.9', min: 30, max: 35 },
+  { label: 'سمنة درجة ثانية', range: '35 إلى 39.9', min: 35, max: 40 },
+  { label: 'سمنة درجة ثالثة (مفرطة)', range: '40 فأكثر', min: 40, max: null },
+];
+
+/** The MOH band a BMI falls in, with a tone for the card to colour it. */
+export function classifyBmiMoh(bmi: number): { label: string; range: string; tone: 'ok' | 'warn' | 'bad' } {
+  const band = MOH_BMI_BANDS.find((b) => bmi >= b.min && (b.max === null || bmi < b.max))
+    ?? MOH_BMI_BANDS[MOH_BMI_BANDS.length - 1];
+  const tone = band.min >= 30 ? 'bad' : band.label === 'وزن طبيعي' ? 'ok' : 'warn';
+  return { label: band.label, range: band.range, tone };
 }
 
 /* ----------------------------------------------------------------- facts */
@@ -456,6 +484,7 @@ export const MISSING_FACT_LABEL: Record<string, string> = {
   bmi_high_child: 'الطول والوزن',
   bariatric_candidate: 'الطول والوزن',
   smoker_ever: 'تاريخ التدخين',
+  smoker_current: 'تاريخ التدخين',
   smoker_20py_recent: 'عدد علب/سنة التدخين',
   increased_risk_hiv: 'عوامل خطر فيروس نقص المناعة',
   increased_risk_sti: 'عوامل خطر الأمراض المنقولة جنسيًا',

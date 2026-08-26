@@ -1976,13 +1976,15 @@
       "age_max": null,
       "gender": "both",
       "pregnancy": "any",
-      "requires": [],
+      "requires": [
+        "smoker_current"
+      ],
       "excludes": [],
-      "note": "فحص تعاطي التبغ",
+      "note": "فحص تعاطي التبغ: تُعرض لمن يدخّن حاليًا فقط",
       "topic": "tobacco"
     },
     "service": "فحص استخدام التبغ والمساعدة على الإقلاع",
-    "action": "يُنصح بمناقشة استخدام التبغ والحصول على دعم الإقلاع"
+    "action": "يُنصح بمناقشة إقلاعك عن التبغ والحصول على الدعم اللازم للإقلاع"
   },
   {
     "id": 33,
@@ -3936,7 +3938,8 @@
       "requires": [],
       "excludes": [],
       "topic": "obesity_screening"
-    }
+    },
+    "widget": "bmi"
   },
   {
     "id": 1003,
