@@ -195,6 +195,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
             value={dateParts.year}
             onChange={(e) => handleDatePartChange(e.target.value, 'year')}
             className="date-select w-full bg-white/5 border border-teal-400/30 rounded-lg px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400 text-center appearance-none"
+            autoComplete="off"
           >
             <option value="">السنة</option>
             {getYearOptions().map((year) => (
@@ -211,6 +212,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
               value={dateParts.month}
               onChange={(e) => handleDatePartChange(e.target.value, 'month')}
               className="date-select flex-1 bg-white/5 border border-teal-400/30 rounded-lg px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400 text-center appearance-none"
+              autoComplete="off"
             >
               <option value="">الشهر</option>
               {getMonthOptions().map((month) => (
@@ -225,6 +227,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
               value={dateParts.day}
               onChange={(e) => handleDatePartChange(e.target.value, 'day')}
               className="date-select flex-1 bg-white/5 border border-teal-400/30 rounded-lg px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400 text-center appearance-none"
+              autoComplete="off"
             >
               <option value="">اليوم</option>
               {getDayOptions().map((day) => (
