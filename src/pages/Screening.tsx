@@ -36,15 +36,23 @@ interface FormData {
   riskFactors: string[];
 }
 
+/* These three are asked as existing diagnoses, not as "you may be at risk":
+   under a heading that reads عوامل الخطر the bare condition name invites both
+   readings, so each one says whose judgement it is. */
 const CVD_RISK_OPTIONS = [
-  { key: 'hypertension', label: 'ارتفاع ضغط الدم' },
-  { key: 'diabetes', label: 'السكري' },
-  { key: 'dyslipidemia', label: 'ارتفاع الكوليسترول' },
+  { key: 'hypertension', label: 'ارتفاع ضغط الدم (مشخّص من طبيب)' },
+  { key: 'diabetes', label: 'السكري (مشخّص من طبيب)' },
+  { key: 'dyslipidemia', label: 'ارتفاع الكوليسترول (مشخّص من طبيب)' },
   { key: 'family_history_cvd', label: 'تاريخ عائلي للإصابة بأمراض القلب المبكرة' },
 ];
 
+/* The HIV/STI exposure question used to sit at the top of this group. Every
+   recommendation that read it has since been removed or withheld, so ticking
+   it changed nothing at all, and it is not worth asking someone about their
+   sexual history for an answer nothing acts on. `increased_risk_sti_hiv` and
+   the facts it derives are still wired up in the engine: put the option back
+   and the question works again. */
 const OTHER_RISK_OPTIONS = [
-  { key: 'increased_risk_sti_hiv', label: 'عوامل خطر للإصابة بفيروس نقص المناعة (HIV) أو الأمراض المنقولة جنسيًا' },
   { key: 'family_history_diabetes', label: 'تاريخ عائلي للإصابة بالسكري' },
   { key: 'family_history_crc', label: 'تاريخ عائلي لسرطان القولون أو الأورام الغدية' },
   { key: 'ibd', label: 'مرض التهاب الأمعاء المزمن (كرون أو التهاب القولون التقرحي)' },
@@ -56,7 +64,7 @@ const CHRONIC_DISEASE_OPTIONS = [
   { key: 'chronic_lung_disease', label: 'مرض رئة مزمن (كالربو أو الانسداد الرئوي)' },
   { key: 'chronic_kidney_disease', label: 'مرض كلى مزمن أو غسيل كلوي' },
   { key: 'chronic_liver_disease', label: 'مرض كبد مزمن' },
-  { key: 'immunocompromised', label: 'نقص أو كبت المناعة' },
+  { key: 'immunocompromised', label: 'نقص أو كبت المناعة (مرض مناعي، أو أدوية مثبطة للمناعة مثل العلاج الكيميائي)' },
   { key: 'has_osteoporosis', label: 'تشخيص سابق بهشاشة العظام' },
 ];
 
@@ -74,8 +82,8 @@ const OBESITY_RISK_OPTIONS = [
 ];
 
 const FEMALE_RISK_OPTIONS = [
-  { key: 'family_history_breast_ovarian', label: 'تاريخ شخصي أو عائلي لسرطان الثدي أو المبيض' },
-  { key: 'prior_chest_radiation', label: 'علاج إشعاعي سابق للصدر' },
+  { key: 'family_history_breast_ovarian', label: 'إصابة سابقة بسرطان الثدي، أو تاريخ عائلي لسرطان الثدي أو المبيض عند أقارب الدرجة الأولى أو الثانية' },
+  { key: 'prior_chest_radiation', label: 'علاج إشعاعي على الصدر قبل عمر 30 سنة' },
   { key: 'pcos', label: 'متلازمة تكيّس المبايض' },
   { key: 'prior_gestational_diabetes', label: 'سكري حمل سابق' },
 ];
@@ -84,6 +92,16 @@ const FEMALE_RISK_OPTIONS = [
 const FEMALE_OSTEOPOROSIS_OPTIONS = [
   { key: 'early_menopause', label: 'انقطاع الطمث بين 40 و50 سنة' },
 ];
+
+/**
+ * MOH screens a woman under 65 once her periods have stopped. Asked from 40
+ * to 65 only: below that it is rare, and from 65 age alone already qualifies
+ * her, so the answer would change nothing.
+ */
+const MENOPAUSE_OPTION = {
+  key: 'menopause',
+  label: 'توقف الدورة الشهرية تماماً لمدة 12 شهراً متتالياً',
+};
 
 /** Colour for a measurement the user should read at a glance. */
 const TONE_STYLE: Record<string, string> = {
@@ -202,7 +220,13 @@ const Screening = () => {
      apnoea only matters once BMI is in the obese range that can trigger a
      bariatric referral. */
   const showChronicDiseases = isAdult;
-  const showOsteoporosisRisks = (age?.years ?? 0) >= 50;
+  /* Women are screened from 40 once a risk factor or menopause applies, so
+     they must be asked ten years before men are. Hiding the list would drop
+     their card silently rather than mark it conditional. */
+  const showOsteoporosisRisks = (age?.years ?? 0) >= 50
+    || (isFemale && (age?.years ?? 0) >= 40);
+  const showMenopauseQuestion = isFemale
+    && (age?.years ?? 0) >= 40 && (age?.years ?? 0) <= 65;
   const showObesityRisks = isAdult && bmi !== null && bmi >= 30;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -473,13 +497,15 @@ const Screening = () => {
             href={rec.url}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => track('open_source', { recommendation_id: rec.id })}
             className="text-teal-400 hover:text-teal-300 transition-colors text-sm flex items-center gap-2 self-start bg-white/5 px-4 py-2 rounded-lg"
           >
             <i className="fas fa-external-link-alt"></i>
-            المصدر (USPSTF)
+            المصدر: {SOURCE_LABEL[rec.source ?? 'USPSTF']}
           </a>
         ) : (
-          /* MOH records cite an internal guide, so there is no link to give. */
+          /* Some MOH records cite an internal guide with no public page, so
+             there is no link to give. */
           <p className="text-gray-300 text-sm flex items-center gap-2 self-start bg-white/5 px-4 py-2 rounded-lg">
             <i className="fas fa-book-medical text-teal-400"></i>
             المصدر: {SOURCE_LABEL[rec.source ?? 'USPSTF']}
@@ -673,7 +699,11 @@ const Screening = () => {
               {showOsteoporosisRisks && renderCheckboxGroup(
                 'عوامل خطر هشاشة العظام',
                 isFemale
-                  ? [...OSTEOPOROSIS_RISK_OPTIONS, ...FEMALE_OSTEOPOROSIS_OPTIONS]
+                  ? [
+                    ...OSTEOPOROSIS_RISK_OPTIONS,
+                    ...FEMALE_OSTEOPOROSIS_OPTIONS,
+                    ...(showMenopauseQuestion ? [MENOPAUSE_OPTION] : []),
+                  ]
                   : OSTEOPOROSIS_RISK_OPTIONS,
               )}
               {isFemale && renderCheckboxGroup('صحة المرأة', FEMALE_RISK_OPTIONS)}

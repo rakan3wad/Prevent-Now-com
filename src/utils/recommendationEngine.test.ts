@@ -63,15 +63,15 @@ test('age is computed in completed years, not calendar-year subtraction', () => 
   assert.equal(calculateAge(new Date(1976, 7, 23), TODAY).years, 49, 'birthday is tomorrow');
 });
 
-test('colorectal screening (50-75) respects the exact birthday', () => {
-  assert.ok(!ids(profile({ birthDate: new Date(1976, 11, 1), gender: 'ذكر' })).includes(1013),
-    '49-year-old must not be offered colorectal screening');
-  assert.ok(ids(profile({ birthDate: new Date(1976, 7, 22), gender: 'ذكر' })).includes(1013),
-    'on their 50th birthday they must be');
+test('colorectal screening (45-75) respects the exact birthday', () => {
+  assert.ok(!ids(profile({ birthDate: new Date(1981, 11, 1), gender: 'ذكر' })).includes(1013),
+    '44-year-old must not be offered colorectal screening');
+  assert.ok(ids(profile({ birthDate: new Date(1981, 7, 22), gender: 'ذكر' })).includes(1013),
+    'on their 45th birthday they must be');
 });
 
 test('upper age bounds are inclusive and "120" means no upper bound', () => {
-  assert.ok(ids(profile({ birthDate: born(1951), gender: 'ذكر' })).includes(1013), '75 is in 50-75');
+  assert.ok(ids(profile({ birthDate: born(1951), gender: 'ذكر' })).includes(1013), '75 is in 45-75');
   assert.ok(!ids(profile({ birthDate: born(1950), gender: 'ذكر' })).includes(1013), '76 is not');
   assert.ok(ids(profile({ birthDate: born(1926), gender: 'ذكر', smokingStatus: 'نعم', packYears: 5 })).includes(31),
     '100-year-old, adults 18+');
@@ -193,6 +193,94 @@ test('BRCA assessment requires a personal or family history', () => {
   }));
   assert.ok(!noHx.includes(43));
   assert.ok(hx.includes(43));
+});
+
+test('the breast pathway starts at 40, or at 30 with a listed risk factor', () => {
+  const woman = (year: number, riskFactors: string[] = []) =>
+    ids(profile({ birthDate: born(year), gender: 'أنثى', isPregnant: 'لا', riskFactors }));
+
+  // Under 40 the card is earned by a risk factor, not by age alone.
+  assert.ok(!woman(1991).includes(1012), 'a 35-year-old with no risk factor gets nothing');
+  assert.ok(!woman(1991).includes(1011), 'and is below the routine mammogram age');
+  for (const factor of ['family_history_breast_ovarian', 'prior_chest_radiation']) {
+    assert.ok(woman(1991, [factor]).includes(1012),
+      `${factor} alone starts screening at 30`);
+  }
+  assert.ok(!woman(1997, ['prior_chest_radiation']).includes(1012),
+    'but not before 30, even with a risk factor');
+
+  // From 40 the routine card applies to every woman, risk factor or not, and
+  // the early-start card steps aside so only one mammogram card is shown.
+  const forty = woman(1986);
+  assert.ok(forty.includes(1011), 'a 40-year-old is screened without any risk factor');
+  const fortyAtRisk = woman(1986, ['family_history_breast_ovarian']);
+  assert.ok(fortyAtRisk.includes(1011) && !fortyAtRisk.includes(1012),
+    'a risk factor at 40 does not produce a second, conflicting card');
+});
+
+test('a composite reason names only the factors that actually feed it', () => {
+  // Four unrelated boxes ticked at once. Each card must claim only its own.
+  const risks = ['family_history_cvd', 'sickle_cell', 'pcos', 'ibd'];
+  const why = (id: number, age: number) => matchRecommendations(
+    RECS,
+    profile({ birthDate: born(age), gender: 'ذكر', heightCm: 175, weightKg: 70, riskFactors: risks }),
+    TODAY,
+  ).find((r) => r.id === id)!.reasons.join(' | ');
+
+  const lipids = why(1007, 1996); // early lipid screening, men 18-34
+  assert.ok(lipids.includes(RISK_LABEL.family_history_cvd), 'the cardiac history counts');
+  for (const k of ['sickle_cell', 'pcos', 'ibd'] as const) {
+    assert.ok(!lipids.includes(RISK_LABEL[k]),
+      `${k} is not a lipid risk factor and must not be listed as one`);
+  }
+
+  const colon = why(1015, 1976); // high-risk colonoscopy, 40-75
+  assert.ok(colon.includes(RISK_LABEL.ibd), 'IBD counts for the colon');
+  assert.ok(!colon.includes(RISK_LABEL.family_history_cvd), 'the cardiac history does not');
+});
+
+test('every risk-factor checkbox changes at least one card', () => {
+  // A box that alters nothing is a question asked for no reason. The sweep
+  // has to be wide: sleep apnoea only matters in the BMI 35-39.9 window.
+  // RISK_LABEL also carries facts the engine derives rather than asks for, plus
+  // the HIV/STI question that was withdrawn. None of those is a box to tick.
+  const NOT_ASKED = [
+    'increased_risk_sti_hiv', 'increased_risk_hiv', 'increased_risk_sti',
+    'increased_risk_breast_cancer',
+  ];
+  const KEYS = Object.keys(RISK_LABEL).filter((k) => !NOT_ASKED.includes(k));
+  const personas: HealthProfile[] = [];
+  for (const age of [16, 20, 30, 40, 45, 50, 55, 62, 66, 70])
+    for (const gender of ['ذكر', 'أنثى'] as const)
+      for (const weightKg of [55, 70, 95, 110, 125])
+        for (const smokingStatus of ['لا', 'نعم'] as const)
+          personas.push(profile({
+            birthDate: born(2026 - age), gender, isPregnant: 'لا',
+            heightCm: 170, weightKg, smokingStatus, packYears: 30,
+          }));
+
+  const cards = (p: HealthProfile) => new Set(ids(p));
+  const inert = KEYS.filter((key) => personas.every((p) => {
+    const a = cards(p), b = cards(profile({ ...p, riskFactors: [key] }));
+    return a.size === b.size && [...b].every((id) => a.has(id));
+  }));
+  assert.deepEqual(inert, [], `these boxes change nothing: ${inert.join(', ')}`);
+});
+
+test('a composite reason lists ticked factors, not their derived synonyms', () => {
+  const [card] = matchRecommendations(
+    RECS,
+    profile({
+      birthDate: born(1991), gender: 'أنثى', isPregnant: 'لا',
+      riskFactors: ['family_history_breast_ovarian'],
+    }),
+    TODAY,
+  ).filter((r) => r.id === 1012);
+  const composite = card.reasons.find((r) => r.includes('عامل خطر مرتفع لسرطان الثدي'))!;
+  assert.ok(composite.includes(RISK_LABEL.family_history_breast_ovarian),
+    'the box she actually ticked is named');
+  assert.ok(!composite.includes(RISK_LABEL.increased_risk_breast_cancer),
+    'the fact derived from it is not restated as a second finding');
 });
 
 test('unanswered risk questions yield "conditional", never a silent drop', () => {
@@ -359,11 +447,12 @@ test('a 15-year-old still gets the paediatric version', () => {
 });
 
 test('pregnancy-specific screening supersedes the general one', () => {
+  // The syphilis pair that used to be tested here was removed from the
+  // catalogue; hepatitis B still exercises the same rule.
   const preg = ids(profile({
     birthDate: born(1996), gender: 'أنثى', isPregnant: 'نعم',
     riskFactors: ['increased_risk_sti'],
   }));
-  assert.ok(preg.includes(52) && !preg.includes(13), 'syphilis: the pregnancy version');
   assert.ok(preg.includes(44) && !preg.includes(33), 'hepatitis B: the pregnancy version');
 });
 
@@ -407,11 +496,16 @@ test('every recommendation carries criteria, and none is unreachable', () => {
   // Sweep both extremes: every risk factor ticked, and none; otherwise the
   // "no known risk factor" recommendations are unreachable by construction.
   const allRisks = [...Object.keys(RISK_LABEL), 'increased_risk_sti_hiv'];
+  // A third set sits between the extremes: every risk except the diagnoses
+  // that disqualify a record. Without it, a card gated on a risk factor but
+  // blocked by the matching disease (kidney screening, say) looks unreachable.
+  const disqualifying = new Set(RECS.flatMap((r) => r.criteria!.excludes ?? []));
+  const atRiskOnly = allRisks.filter((k) => !disqualifying.has(k));
   const personas: HealthProfile[] = [];
   for (const age of [0, 3, 10, 16, 22, 30, 45, 55, 62, 68, 78, 90]) {
     for (const gender of ['ذكر', 'أنثى'] as const) {
       for (const preg of gender === 'أنثى' ? (['نعم', 'لا'] as const) : ([''] as const)) {
-        for (const risks of [allRisks, []]) {
+        for (const risks of [allRisks, atRiskOnly, []]) {
           personas.push(profile({
             birthDate: born(2026 - age), gender, isPregnant: preg,
             smokingStatus: risks.length ? 'نعم' : 'لا', packYears: 30, yearsSinceQuit: 5,
@@ -490,20 +584,43 @@ test('records marked "disabled" never reach a user', () => {
   assert.deepEqual([...leaked], [], `disabled records shown: ${[...leaked].join(', ')}`);
 });
 
+/**
+ * USPSTF grade A is published wholesale; anything weaker reaches a user only by
+ * being named here. Each entry is a decision someone made about that specific
+ * record, so the list doubles as the record of what was approved and why.
+ */
+const APPROVED_BELOW_A = [
+  1,  // child obesity: behavioural intervention, gated on the child BMI curve
+  8,  // anxiety screening, adults to 64
+  23, // diabetes: the local pathway was withdrawn in its favour (see below)
+  59, // amblyopia vision screening, ages 3-5
+  60, // breastfeeding support in pregnancy
+];
+
+/**
+ * Diabetes is the one place the swap runs the other way: the local pathway was
+ * withdrawn in favour of USPSTF, so the MOH record is switched off and the
+ * grade-B USPSTF record it used to supersede is the live source. Both halves
+ * are asserted below so neither can drift on its own.
+ */
+const DIABETES_SWAP = { uspstfLive: 23, mohRetired: 1009 };
+
 test('only grade A survives from USPSTF, and it is fully reversible', () => {
   const off = CATALOGUE.filter((r) => r.disabled);
   const on = CATALOGUE.filter((r) => !r.disabled);
 
   assert.deepEqual(
-    [...new Set(off.map((r) => r.grade))].sort(), ['B', 'C'],
+    [...new Set(off.filter((r) => r.source !== 'MOH').map((r) => r.grade))].sort(), ['B', 'C'],
     'only grades B and C should be disabled',
   );
   // Anything weaker than an A is switched off, either by its own flag or
   // because an MOH record replaced it. The two markers are deliberately
   // distinct so re-enabling a grade does not resurrect a superseded record.
   const weak = on.filter((r) => r.source !== 'MOH' && r.grade !== 'A' && !r.superseded_by);
-  assert.deepEqual(weak.map((r) => r.id), [],
-    'no USPSTF record below grade A may stay live');
+  assert.deepEqual(weak.map((r) => r.id).sort((a, b) => a - b), APPROVED_BELOW_A,
+    'a sub-A record reaches users only by being approved by name');
+  assert.ok(APPROVED_BELOW_A.includes(DIABETES_SWAP.uspstfLive),
+    'the diabetes swap depends on its record staying approved');
   // Nothing but the flag was removed: deleting it restores the whole catalogue.
   assert.equal(off.length + on.length, CATALOGUE.length);
   assert.ok(off.every((r) => r.criteria && r.recommendation), 'disabled records stay intact');
@@ -514,9 +631,9 @@ test('only grade A survives from USPSTF, and it is fully reversible', () => {
 const MOH = CATALOGUE.filter((r) => r.source === 'MOH');
 
 test('every MOH record is switched on and cites the local pathway', () => {
-  assert.equal(MOH.length, 27, 'the guide contributes 27 screening records');
-  assert.deepEqual(MOH.filter((r) => r.disabled).map((r) => r.id), [],
-    'MOH records are not subject to the grade-B switch');
+  assert.equal(MOH.length, 32, 'the guide contributes 32 screening records');
+  assert.deepEqual(MOH.filter((r) => r.disabled).map((r) => r.id), [DIABETES_SWAP.mohRetired],
+    'diabetes is the only MOH record withdrawn, in favour of USPSTF');
   assert.deepEqual(MOH.filter((r) => r.grade !== 'MOH').map((r) => r.id), [],
     'MOH records carry no USPSTF letter grade');
   assert.deepEqual(MOH.filter((r) => !r.criteria || !r.service || !r.action).map((r) => r.id), []);
@@ -526,6 +643,8 @@ test('each superseded USPSTF record is switched off and points at its MOH replac
   const claimed = new Map<number, number>();
   for (const r of MOH) for (const old of r.supersedes ?? []) claimed.set(old, r.id);
   assert.equal(claimed.size, 6, 'six USPSTF records are replaced');
+  assert.ok(!claimed.has(DIABETES_SWAP.uspstfLive),
+    'the diabetes record is no longer claimed by any MOH record');
 
   for (const [oldId, mohId] of claimed) {
     const old = CATALOGUE.find((r) => r.id === oldId)!;
@@ -538,10 +657,15 @@ test('each superseded USPSTF record is switched off and points at its MOH replac
   }
 });
 
-test('MOH widens diabetes screening: 35+ regardless of BMI', () => {
+test('USPSTF gates diabetes screening on a raised BMI, 35-70', () => {
+  // `ids` re-enables switched-off records, so the live diabetes card is
+  // pinned by the switch test above, not here. This covers the matching only.
   const lean = profile({ birthDate: born(1986), gender: 'ذكر', heightCm: 175, weightKg: 68 });
-  assert.ok(ids(lean).includes(1009), 'a lean 40-year-old is screened under MOH');
-  assert.ok(!ids(lean).includes(23), 'the USPSTF version it replaced stays hidden');
+  assert.ok(!ids(lean).includes(23), 'a lean 40-year-old is not screened under USPSTF');
+  const heavy = profile({ birthDate: born(1986), gender: 'ذكر', heightCm: 175, weightKg: 90 });
+  assert.ok(ids(heavy).includes(23), 'the same man at BMI 29.4 is');
+  assert.ok(!ids(profile({ ...heavy, birthDate: born(1955) })).includes(23),
+    'and 71 is past the upper bound USPSTF sets');
 
   const young = profile({ birthDate: born(2000), gender: 'ذكر', heightCm: 170, weightKg: 90 });
   assert.ok(!ids(young).includes(1010), 'under 35 needs a risk factor as well as the BMI');
@@ -557,6 +681,173 @@ test('MOH widens diabetes screening: 35+ regardless of BMI', () => {
     'PCOS is one of the qualifying risks MOH lists for women under 35');
 });
 
+test('a current smoker gets both smoking cards, on separate topics', () => {
+  const smoker = profile({ birthDate: born(1986), gender: 'ذكر', smokingStatus: 'نعم' });
+  const out = ids(smoker);
+  assert.ok(out.includes(31), 'the USPSTF cessation card');
+  assert.ok(out.includes(1028), 'and the MOH cardiovascular-risk card');
+
+  // Same trigger, different topics: sharing one would collapse them to a
+  // single card and silently drop whichever lost the tie.
+  const topic = (id: number) => CATALOGUE.find((r) => r.id === id)!.criteria!.topic;
+  assert.notEqual(topic(31), topic(1028));
+
+  const quit = ids(profile({ ...smoker, smokingStatus: 'سابقاً' }));
+  assert.ok(!quit.includes(1028), 'someone who has already quit is not told to quit');
+  const never = ids(profile({ ...smoker, smokingStatus: 'لا' }));
+  assert.ok(!never.includes(1028), 'nor is someone who never smoked');
+});
+
+test('the newly approved grade-B records reach the right people', () => {
+  assert.ok(ids(profile({ birthDate: born(1996), gender: 'ذكر' })).includes(8),
+    'anxiety screening reaches a 30-year-old');
+  assert.ok(!ids(profile({ birthDate: born(1955), gender: 'ذكر' })).includes(8),
+    'but stops at 64');
+
+  assert.ok(ids(profile({ birthDate: born(2022), gender: 'أنثى' })).includes(59),
+    'vision screening reaches a 4-year-old');
+  assert.ok(ids(profile({
+    birthDate: born(1996), gender: 'أنثى', isPregnant: 'نعم',
+  })).includes(60), 'breastfeeding support reaches a pregnant woman');
+
+  // Child obesity is gated on the BMI-for-age curve, not the adult 30: at 7
+  // the 95th percentile is 19.2, so a flat cut-off would miss almost every
+  // obese child.
+  const boy7 = { birthDate: born(2019), gender: 'ذكر' as const, heightCm: 122 };
+  assert.ok(!ids(profile({ ...boy7, weightKg: 26 })).includes(1), 'BMI 17.5 is not high');
+  assert.ok(ids(profile({ ...boy7, weightKg: 30 })).includes(1), 'BMI 20.2 is');
+
+  // Child and adult weight interventions share a topic, so 18 gets one card.
+  const at18 = ids(profile({
+    birthDate: born(2008), gender: 'ذكر', heightCm: 170, weightKg: 95,
+  }));
+  assert.ok(at18.includes(1003) && !at18.includes(1),
+    'an 18-year-old gets the adult programme, not both');
+});
+
+test('the HPV vaccine splits at 15 and stops at 26', () => {
+  const girl = (year: number) => ids(profile({ birthDate: born(year), gender: 'أنثى' }));
+  assert.ok(girl(2014).includes(1031), 'a 12-year-old gets the two-dose card');
+  assert.ok(!girl(2014).includes(1033), 'and not the three-dose one');
+  assert.ok(girl(2006).includes(1033), 'a 20-year-old gets the three-dose card');
+  assert.ok(!girl(2006).includes(1031), 'and not the two-dose one');
+
+  // MOH caps the recommendation at 26; 27-45 is "less benefit", not advice.
+  assert.ok(girl(2000).includes(1033), '26 is the last year offered');
+  assert.ok(!girl(1999).includes(1033), '27 is past it');
+  assert.ok(!girl(1985).includes(1033), 'and a 41-year-old is nowhere near it');
+
+  // Safety in pregnancy is unproven, so the card steps aside.
+  assert.ok(!ids(profile({
+    birthDate: born(2006), gender: 'أنثى', isPregnant: 'نعم',
+  })).includes(1033), 'not offered while pregnant');
+
+  // The vaccine is female-only here: that is what the source we were given says.
+  const boy = ids(profile({ birthDate: born(2014), gender: 'ذكر' }));
+  assert.ok(!boy.includes(1031) && !boy.includes(1033), 'no HPV card reaches a boy');
+});
+
+test('MOH sets the cervical smear interval, replacing the USPSTF one', () => {
+  const w = profile({ birthDate: born(1986), gender: 'أنثى', isPregnant: 'لا' });
+  const out = ids(w);
+  assert.ok(out.includes(1032), 'a 40-year-old woman gets the local pathway card');
+  assert.ok(!out.includes(53), 'and not the USPSTF record it replaced');
+
+  const card = matchRecommendations(RECS, w, TODAY).find((r) => r.id === 1032)!;
+  assert.equal(card.frequency, 'كل سنة إلى سنتين', 'the ministry interval, not every 3 years');
+
+  // MOH names no age at all, so the band is inherited and must stay bounded:
+  // "every female" taken literally would send a child for a smear.
+  assert.ok(!ids(profile({ birthDate: born(2014), gender: 'أنثى' })).includes(1032),
+    'a 12-year-old is not sent for a smear');
+  assert.ok(!ids(profile({ birthDate: born(1950), gender: 'أنثى', isPregnant: 'لا' })).includes(1032),
+    'nor is a 76-year-old');
+});
+
+test('the flu vaccine reaches pregnant women, not only the chronically ill', () => {
+  const pregnant = profile({
+    birthDate: born(1996), gender: 'أنثى', isPregnant: 'نعم', heightCm: 165, weightKg: 62,
+  });
+  const out = ids(pregnant);
+  assert.ok(out.includes(1030), 'pregnancy alone qualifies her');
+  assert.ok(!out.includes(1020), 'and she is shown one flu card, not two');
+
+  const notPregnant = ids(profile({ ...pregnant, isPregnant: 'لا' }));
+  assert.ok(!notPregnant.includes(1030) && !notPregnant.includes(1020),
+    'a healthy non-pregnant woman gets neither');
+  assert.ok(ids(profile({ ...pregnant, isPregnant: 'لا', riskFactors: ['diabetes'] })).includes(1020),
+    'a chronic condition still qualifies her');
+});
+
+test('the shingles vaccine starts at 50, or at 18 when immunocompromised', () => {
+  const at = (year: number, risks: string[] = []) =>
+    ids(profile({ birthDate: born(year), gender: 'ذكر', riskFactors: risks }));
+
+  assert.ok(at(1970).includes(1023), 'a 56-year-old qualifies on age alone');
+  assert.ok(!at(1990).includes(1023) && !at(1990).includes(1024),
+    'a healthy 36-year-old does not');
+  assert.ok(at(1990, ['immunocompromised']).includes(1024), 'but does once immunocompromised');
+  // MOH sets the floor at 18; ACIP's 19 used to cut off a year of eligibility.
+  assert.ok(at(2008, ['immunocompromised']).includes(1024), '18 is inside the band');
+  assert.ok(!at(2009, ['immunocompromised']).includes(1024), '17 is not');
+
+  // One topic, so an immunocompromised 60-year-old sees a single card.
+  const older = at(1960, ['immunocompromised']);
+  assert.ok(older.includes(1023) && !older.includes(1024), 'age card wins past 50');
+});
+
+test('obesity pulls lipid screening below the 35/45 starting age', () => {
+  // A man under 35 is outside the routine band, so only a risk factor gets
+  // him the early card. Obesity is the one MOH lists that we were missing.
+  const young = { birthDate: born(1996), gender: 'ذكر' as const, heightCm: 175 };
+  assert.ok(!ids(profile({ ...young, weightKg: 75 })).includes(1007), 'BMI 24.5 does not');
+  assert.ok(!ids(profile({ ...young, weightKg: 88 })).includes(1007),
+    'nor does merely overweight (BMI 28.7): MOH lists السمنة');
+  assert.ok(ids(profile({ ...young, weightKg: 95 })).includes(1007), 'BMI 31.0 does');
+
+  // The other two the ministry lists still work on their own.
+  for (const p of [
+    profile({ ...young, weightKg: 75, riskFactors: ['diabetes'] }),
+    profile({ ...young, weightKg: 75, smokingStatus: 'نعم' }),
+  ]) assert.ok(ids(p).includes(1007), 'diabetes and smoking each qualify alone');
+
+  // Obesity must say so on the card; it comes from the BMI, not a checkbox,
+  // so without this it would qualify him and then go unnamed.
+  const why = matchRecommendations(RECS, profile({ ...young, weightKg: 95 }), TODAY)
+    .find((r) => r.id === 1007)!.reasons.join(' | ');
+  assert.ok(why.includes('السمنة') && why.includes('31'), why);
+
+  // Women keep their own band: 45, not 35.
+  const w = { birthDate: born(1986), gender: 'أنثى' as const, isPregnant: 'لا' as const, heightCm: 165 };
+  assert.ok(ids(profile({ ...w, weightKg: 90 })).includes(1008), 'a 40-year-old woman is early');
+  assert.ok(!ids(profile({ ...w, weightKg: 90 })).includes(1006), 'and not yet in the routine band');
+});
+
+test('kidney screening fires on any one of the four MOH risk factors', () => {
+  const adult = { birthDate: born(1981), gender: 'ذكر' as const, heightCm: 175, weightKg: 75 };
+  assert.ok(!ids(profile(adult)).includes(1029), 'no risk factor, no kidney card');
+
+  for (const factor of ['hypertension', 'diabetes', 'chronic_heart_disease']) {
+    assert.ok(ids(profile({ ...adult, riskFactors: [factor] })).includes(1029),
+      `${factor} alone is enough`);
+  }
+  // Obesity is the fourth, and comes from the BMI rather than a checkbox.
+  assert.ok(ids(profile({ ...adult, weightKg: 95 })).includes(1029), 'BMI 31.0 is enough');
+  assert.ok(!ids(profile({ ...adult, weightKg: 85 })).includes(1029),
+    'but merely overweight (BMI 27.8) is not: MOH lists السمنة');
+
+  // Screening is for finding the disease, so it steps aside once it is known.
+  assert.ok(!ids(profile({ ...adult, riskFactors: ['diabetes', 'chronic_kidney_disease'] })).includes(1029),
+    'someone already diagnosed is not sent for screening');
+
+  const why = matchRecommendations(RECS, profile({
+    ...adult, riskFactors: ['hypertension', 'pcos'],
+  }), TODAY).find((r) => r.id === 1029)!.reasons.join(' | ');
+  assert.ok(why.includes(RISK_LABEL.hypertension), 'the qualifying factor is named');
+  assert.ok(!why.includes(RISK_LABEL.pcos),
+    'an unrelated ticked factor is not credited with the kidney risk');
+});
+
 test('MOH narrows mammography to the local 40-69 band', () => {
   const at72 = ids(profile({ birthDate: born(1954), gender: 'أنثى', isPregnant: 'لا' }));
   assert.ok(!at72.includes(1011), '72 is outside the local 40-69 target');
@@ -569,16 +860,32 @@ test('MOH osteoporosis screening reaches men, and women a decade earlier', () =>
   const man68 = ids(profile({ birthDate: born(1958), gender: 'ذكر' }));
   assert.ok(man68.includes(1017), 'men 65+ are screened; USPSTF never screened men at all');
 
-  const woman62 = ids(profile({ birthDate: born(1964), gender: 'أنثى', isPregnant: 'لا' }));
-  assert.ok(woman62.includes(1016), 'women 60+ are screened, not 65+');
-  assert.ok(!woman62.includes(54), 'the USPSTF 65+ record it replaced stays hidden');
+  const woman66 = ids(profile({ birthDate: born(1960), gender: 'أنثى', isPregnant: 'لا' }));
+  assert.ok(woman66.includes(1016), 'women are screened on age alone from 65');
+  assert.ok(!woman66.includes(54), 'the USPSTF 65+ record it replaced stays hidden');
+  assert.ok(!ids(profile({ birthDate: born(1964), gender: 'أنثى', isPregnant: 'لا' })).includes(1016),
+    'a 62-year-old needs a reason beyond her age');
 
+  // Under 65 the trigger is menopause or any one risk factor, from 40 up.
   const w55 = { birthDate: born(1971), gender: 'أنثى' as const, isPregnant: 'لا' as const };
-  assert.ok(!ids(profile(w55)).includes(1018), '50-59 needs a risk factor');
+  assert.ok(!ids(profile(w55)).includes(1018), 'neither on its own, no card');
+  assert.ok(ids(profile({ ...w55, riskFactors: ['menopause'] })).includes(1018),
+    'menopause alone qualifies her');
   assert.ok(ids(profile({ ...w55, riskFactors: ['parental_hip_fracture'] })).includes(1018),
     'any single risk factor is enough; the list is an OR, not an AND');
   assert.ok(ids(profile({ ...w55, heightCm: 165, weightKg: 52 })).includes(1018),
     'BMI under 20 is itself one of the risk factors');
+
+  const w45 = { birthDate: born(1981), gender: 'أنثى' as const, isPregnant: 'لا' as const };
+  assert.ok(ids(profile({ ...w45, riskFactors: ['menopause'] })).includes(1018),
+    'the band now starts at 40, where the menopause question starts');
+  assert.ok(!ids(profile({
+    birthDate: born(1990), gender: 'أنثى', isPregnant: 'لا', riskFactors: ['menopause'],
+  })).includes(1018), 'but not below 40, where the question is never asked');
+
+  // Men keep their own band; the MOH page does not cover them.
+  assert.ok(!ids(profile({ ...w45, gender: 'ذكر', riskFactors: ['parental_hip_fracture'] })).includes(1019),
+    'a 45-year-old man is still outside the male 50-64 band');
 });
 
 test('the bariatric threshold drops from 40 to 35 with a comorbidity', () => {
@@ -627,21 +934,51 @@ test('MOH cards are sorted ahead of USPSTF ones', () => {
   assert.ok(lastMoh < firstUspstf, 'every MOH card precedes every USPSTF card');
 });
 
-test('MOH records carry a frequency, and no dead source link', () => {
+test('MOH records carry a frequency, and cite only moh.gov.sa', () => {
   const withoutFrequency = MOH.filter((r) => !r.frequency).map((r) => r.id);
-  // The two "individual decision" records have no fixed interval by design.
-  assert.deepEqual(withoutFrequency, [1004, 1012, 1014, 1015],
-    'only the referral/individual-decision records omit a frequency');
-  assert.deepEqual(MOH.filter((r) => r.url).map((r) => r.id), [],
-    'the guide is internal, so no MOH record may claim a public URL');
+  // The "individual decision" records have no fixed interval by design, and
+  // 1028 is lifestyle advice rather than a service that is repeated on a clock.
+  assert.deepEqual(withoutFrequency, [1004, 1012, 1014, 1028],
+    'only the referral, individual-decision and lifestyle records omit a frequency');
+  // Most of the guide is internal and so has no link. Where a record does cite
+  // a public page, it must be the ministry's own, never a third party's.
+  const foreign = MOH.filter((r) => r.url && !r.url.startsWith('https://www.moh.gov.sa/'));
+  assert.deepEqual(foreign.map((r) => r.id), [],
+    'an MOH record may only link to moh.gov.sa');
 });
 
-test('the live USPSTF set is exactly grade A', () => {
+test('the colorectal pathway splits average risk from high risk', () => {
+  // MOH scopes FIT to 45-75 "with no symptoms and no family history"; anyone
+  // high risk goes straight to colonoscopy instead, at any screening age.
+  const averageRisk = ids(profile({ birthDate: born(1971), gender: 'ذكر' }));
+  assert.ok(averageRisk.includes(1013), 'a 55-year-old at average risk is offered FIT');
+  assert.ok(!averageRisk.includes(1015), 'and not the high-risk colonoscopy card');
+
+  const highRisk = ids(profile({
+    birthDate: born(1971), gender: 'ذكر', riskFactors: ['family_history_crc'],
+  }));
+  assert.ok(!highRisk.includes(1013), 'a family history rules FIT out');
+  assert.ok(highRisk.includes(1015), 'and routes the same 55-year-old to colonoscopy');
+
+  // The exclusion must not open a gap: every age FIT covers stays covered.
+  for (const year of [1981, 1971, 1951]) {
+    const covered = ids(profile({
+      birthDate: born(year), gender: 'أنثى', riskFactors: ['ibd'],
+    }));
+    assert.ok(covered.includes(1015),
+      `a high-risk person born ${year} still gets a colorectal recommendation`);
+  }
+});
+
+test('the live USPSTF set is grade A, plus the approved exceptions', () => {
   const liveUspstf = CATALOGUE
     .filter((r) => r.source !== 'MOH' && !r.disabled && !r.superseded_by);
-  assert.deepEqual([...new Set(liveUspstf.map((r) => r.grade))], ['A'],
-    'grades B, C, D and I are all withheld');
   assert.equal(liveUspstf.length, 10);
+  assert.deepEqual(
+    liveUspstf.filter((r) => r.grade !== 'A').map((r) => r.id).sort((a, b) => a - b),
+    APPROVED_BELOW_A,
+    'grades B, C, D and I are withheld unless the record is approved by name',
+  );
 
   // The rule is enforced on the data, so a D or I added later is caught here
   // rather than silently reaching a user.

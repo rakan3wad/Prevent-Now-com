@@ -435,3 +435,17 @@ textarea {
   color: rgb(255 255 255);
   font-weight: 700;
 }
+
+/* Some official texts list their conditions as bullets. Tailwind's preflight
+   strips the markers, and centring runs the items together, so the list is
+   restored and aligned to the start of the line. */
+.markdown-content ul {
+  list-style: disc;
+  text-align: start;
+  padding-inline-start: 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.markdown-content li {
+  margin-top: 0.375rem;
+}

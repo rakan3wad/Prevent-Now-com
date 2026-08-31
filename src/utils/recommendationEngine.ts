@@ -50,7 +50,7 @@ export interface Recommendation {
   disabled?: boolean;
   /** Which authority wrote this rule. Absent means USPSTF. */
   source?: 'MOH' | 'USPSTF';
-  /** How often to repeat the service, in the user's own words. MOH only. */
+  /** How often to repeat the service, in the user's own words. */
   frequency?: string;
   /** USPSTF ids this MOH record replaces. Those records carry `superseded_by`. */
   supersedes?: number[];
@@ -220,6 +220,9 @@ const BARIATRIC_COMORBIDITIES = ['diabetes', 'hypertension', 'sleep_apnea'];
 const OSTEOPOROSIS_RISKS = [
   'prior_fragility_fracture', 'parental_hip_fracture', 'long_term_steroids',
   'sickle_cell', 'early_menopause', 'diabetes',
+  // MOH screens a woman under 65 once her periods have stopped, on the same
+  // "or" as the rest of the list, so it joins them rather than gating apart.
+  'menopause',
 ];
 /** Risks that pull lipid screening below 35 (men) / 45 (women). */
 const LIPID_EARLY_RISKS = ['diabetes', 'family_history_cvd'];
@@ -228,6 +231,9 @@ const DIABETES_EARLY_RISKS = [
   'family_history_diabetes', 'hypertension', 'dyslipidemia',
   'prior_gestational_diabetes', 'pcos',
 ];
+/** Conditions that qualify a person for kidney-function screening. Obesity is
+ *  on the MOH list too, but comes from the BMI rather than a checkbox. */
+const CKD_RISKS = ['hypertension', 'diabetes', 'chronic_heart_disease'];
 
 /**
  * Facts the engine cannot know until the user has seen the risk-factor
@@ -240,6 +246,7 @@ const RISK_GATED_FACTS = [
   'chronic_disease_any', 'pcv_indication', 'hepb_vaccine_indication',
   'immunocompromised', 'osteoporosis_risk_factor', 'diabetes_early_risk',
   'dyslipidemia_early_risk', 'crc_high_risk', 'high_risk_breast',
+  'ckd_risk_factor',
 ];
 
 export interface DerivedFacts {
@@ -338,7 +345,10 @@ export function deriveFacts(profile: HealthProfile, today: Date = new Date()): D
       || facts.has('smoker_ever') || facts.has('bmi_under_20')) {
     facts.add('osteoporosis_risk_factor');
   }
-  if (LIPID_EARLY_RISKS.some((k) => facts.has(k)) || facts.has('smoker_current')) {
+  // Smoking and obesity are on the MOH list too; both are derived rather than
+  // ticked, so they sit outside LIPID_EARLY_RISKS.
+  if (LIPID_EARLY_RISKS.some((k) => facts.has(k))
+      || facts.has('smoker_current') || facts.has('bmi_obese')) {
     facts.add('dyslipidemia_early_risk');
   }
   if (DIABETES_EARLY_RISKS.some((k) => facts.has(k))) facts.add('diabetes_early_risk');
@@ -352,6 +362,9 @@ export function deriveFacts(profile: HealthProfile, today: Date = new Date()): D
     facts.add('high_risk_breast');
   }
   if (facts.has('family_history_crc') || facts.has('ibd')) facts.add('crc_high_risk');
+  if (CKD_RISKS.some((k) => facts.has(k)) || facts.has('bmi_obese')) {
+    facts.add('ckd_risk_factor');
+  }
 
   // A derived fact that is now settled must not also be reported as unknown.
   facts.forEach((k) => unknown.delete(k));
@@ -445,7 +458,7 @@ export const RISK_LABEL: Record<string, string> = {
   increased_risk_sti_hiv: 'عوامل خطر فيروس نقص المناعة أو الأمراض المنقولة جنسيًا',
   increased_risk_hiv: 'عوامل خطر فيروس نقص المناعة',
   increased_risk_sti: 'عوامل خطر الأمراض المنقولة جنسيًا',
-  family_history_breast_ovarian: 'تاريخ عائلي أو شخصي لسرطان الثدي أو المبيض',
+  family_history_breast_ovarian: 'إصابة سابقة بسرطان الثدي أو تاريخ عائلي لسرطان الثدي أو المبيض',
   increased_risk_breast_cancer: 'خطر متزايد للإصابة بسرطان الثدي',
   // --- MOH additions ---
   chronic_heart_disease: 'مرض قلب مزمن',
@@ -459,13 +472,14 @@ export const RISK_LABEL: Record<string, string> = {
   long_term_steroids: 'استخدام الكورتيزون لأكثر من 3 أشهر',
   sickle_cell: 'فقر الدم المنجلي',
   early_menopause: 'انقطاع الطمث بين 40 و50 سنة',
+  menopause: 'انقطاع الطمث (توقف الدورة 12 شهراً متتالياً)',
   sleep_apnea: 'انقطاع النفس النومي',
   family_history_diabetes: 'تاريخ عائلي للإصابة بالسكري',
   family_history_crc: 'تاريخ عائلي لسرطان القولون أو الأورام الغدية',
   ibd: 'مرض التهاب الأمعاء المزمن',
   pcos: 'متلازمة تكيّس المبايض',
   prior_gestational_diabetes: 'سكري حمل سابق',
-  prior_chest_radiation: 'علاج إشعاعي سابق للصدر',
+  prior_chest_radiation: 'علاج إشعاعي على الصدر قبل عمر 30 سنة',
 };
 
 /** Arabic for the composite facts, used when one gates a recommendation. */
@@ -499,8 +513,43 @@ export const MISSING_FACT_LABEL: Record<string, string> = {
   osteoporosis_risk_factor: 'عوامل خطر هشاشة العظام',
   diabetes_early_risk: 'عوامل خطر السكري',
   dyslipidemia_early_risk: 'عوامل خطر أمراض القلب',
-  crc_high_risk: 'التاريخ العائلي لسرطان القولون',
-  high_risk_breast: 'التاريخ العائلي لسرطان الثدي/المبيض',
+  // Both of these are satisfied by more than one ticked factor, so they name
+  // the group of questions rather than any single one of them.
+  crc_high_risk: 'عوامل خطر سرطان القولون',
+  high_risk_breast: 'عوامل خطر سرطان الثدي',
+  ckd_risk_factor: 'عوامل خطر أمراض الكلى',
+};
+
+/**
+ * What each composite is actually made of. The reason line names only these,
+ * so a ticked factor is never credited with a risk it has nothing to do with:
+ * without it, sickle-cell anaemia turns up as a reason to check your lipids.
+ */
+const COMPOSITE_COMPONENTS: Record<string, string[]> = {
+  chronic_disease_any: CHRONIC_DISEASES,
+  pcv_indication: PCV_CONDITIONS,
+  hepb_vaccine_indication: ['diabetes', 'chronic_kidney_disease', 'chronic_liver_disease'],
+  osteoporosis_risk_factor: OSTEOPOROSIS_RISKS,
+  dyslipidemia_early_risk: LIPID_EARLY_RISKS,
+  diabetes_early_risk: DIABETES_EARLY_RISKS,
+  crc_high_risk: ['family_history_crc', 'ibd'],
+  high_risk_breast: ['family_history_breast_ovarian', 'prior_chest_radiation'],
+  ckd_risk_factor: CKD_RISKS,
+};
+
+/** Components that come from smoking or the BMI rather than a checkbox. */
+const COMPOSITE_EXTRAS: Record<string, { fact: string; say: (bmi: number | null) => string }[]> = {
+  osteoporosis_risk_factor: [
+    { fact: 'smoker_ever', say: () => 'التدخين' },
+    { fact: 'bmi_under_20', say: (b) => `مؤشر كتلة جسم منخفض (${b})` },
+  ],
+  dyslipidemia_early_risk: [
+    { fact: 'smoker_current', say: () => 'التدخين' },
+    { fact: 'bmi_obese', say: (b) => `السمنة (مؤشر كتلة الجسم ${b})` },
+  ],
+  ckd_risk_factor: [
+    { fact: 'bmi_obese', say: (b) => `السمنة (مؤشر كتلة الجسم ${b})` },
+  ],
 };
 
 const COMPOSITE_LABEL: Record<string, string> = {
@@ -512,8 +561,20 @@ const COMPOSITE_LABEL: Record<string, string> = {
   diabetes_early_risk: 'عامل خطر يستدعي فحص السكري مبكرًا',
   crc_high_risk: 'عامل خطر لسرطان القولون',
   high_risk_breast: 'عامل خطر مرتفع لسرطان الثدي',
+  ckd_risk_factor: 'عامل خطر لأمراض الكلى المزمنة',
   bariatric_candidate: 'مؤشر كتلة جسم يستوجب تقييمًا جراحيًا',
 };
+
+/**
+ * Labelled facts the engine derives from a checkbox rather than asking for.
+ * Naming one alongside the box the reader actually ticked makes a reason read
+ * as two separate findings when it is really one restated, so they are left
+ * out of the "factors behind this" list.
+ */
+const DERIVED_SYNONYMS = new Set([
+  'increased_risk_breast_cancer', // from family_history_breast_ovarian
+  'increased_risk_hiv', 'increased_risk_sti', // both from increased_risk_sti_hiv
+]);
 
 const CVD_COMPONENT_LABELS = CVD_COMPONENTS.concat('smoker_current');
 
@@ -602,13 +663,16 @@ export function explainMatch(
       case 'dyslipidemia_early_risk':
       case 'diabetes_early_risk':
       case 'crc_high_risk':
-      case 'high_risk_breast': {
-        const behind = Object.keys(RISK_LABEL)
-          .filter((k) => facts.has(k) && k !== key)
-          .map((k) => RISK_LABEL[k]);
-        if (facts.has('smoker_ever') && key === 'osteoporosis_risk_factor') behind.push('التدخين');
-        if (facts.has('bmi_under_20') && key === 'osteoporosis_risk_factor') {
-          behind.push(`مؤشر كتلة جسم منخفض (${bmi})`);
+      case 'high_risk_breast':
+      case 'ckd_risk_factor': {
+        const behind = (COMPOSITE_COMPONENTS[key] ?? [])
+          .filter((k) => facts.has(k) && !DERIVED_SYNONYMS.has(k))
+          .map((k) => RISK_LABEL[k])
+          .filter(Boolean);
+        // Smoking and BMI qualify for some of these too, but neither is a
+        // ticked box, so each is spelled out rather than looked up.
+        for (const extra of COMPOSITE_EXTRAS[key] ?? []) {
+          if (facts.has(extra.fact)) behind.push(extra.say(bmi));
         }
         reasons.push(
           behind.length > 0
