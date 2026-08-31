@@ -194,6 +194,21 @@ const Screening = () => {
     return () => window.removeEventListener('pageshow', onPageShow);
   }, [resetScreening]);
 
+  /**
+   * Height and weight are required, not optional: without a BMI the engine
+   * cannot settle any record gated on it, so those recommendations come back
+   * as "we need more information" rather than as an answer. Asking up front
+   * is better than showing someone a half-finished result.
+   */
+  const missingField = useMemo(() => {
+    if (!formData.gender) return 'يرجى اختيار الجنس للحصول على توصيات دقيقة';
+    if (!Number(formData.height)) return 'يرجى إدخال الطول: بعض التوصيات تعتمد على مؤشر كتلة الجسم';
+    if (!Number(formData.weight)) return 'يرجى إدخال الوزن: بعض التوصيات تعتمد على مؤشر كتلة الجسم';
+    return null;
+  }, [formData.gender, formData.height, formData.weight]);
+
+  const canSubmit = !!formData.birthDate && missingField === null;
+
   /** For under-20s the adult 25/30 cut-offs do not apply; show their own. */
   const childCut = useMemo(
     () => (age && age.years < 20 ? childBmi95(age.years, formData.gender) : null),
@@ -310,7 +325,7 @@ const Screening = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.birthDate) return;
+    if (!canSubmit) return;
 
     track('screening_click');
 
@@ -713,15 +728,17 @@ const Screening = () => {
           {/* Submit */}
           <div className="flex flex-col items-center mt-8 gap-3">
             <button
-              disabled={isLoading || !formData.birthDate || !formData.gender}
+              disabled={isLoading || !canSubmit}
               className={`bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors duration-200 ${
-                (isLoading || !formData.birthDate || !formData.gender) ? 'opacity-50 cursor-not-allowed' : ''
+                (isLoading || !canSubmit) ? 'opacity-50 cursor-not-allowed' : ''
               }`}
             >
               {isLoading ? 'جاري التحميل...' : 'فحص'}
             </button>
-            {!formData.gender && formData.birthDate && (
-              <p className="text-amber-200 text-sm">يرجى اختيار الجنس للحصول على توصيات دقيقة</p>
+            {/* Named one at a time, in form order, so the reader is sent to a
+                single field rather than handed a list to cross-reference. */}
+            {formData.birthDate && missingField && (
+              <p className="text-amber-200 text-sm">{missingField}</p>
             )}
             {loadError && <p className="text-red-300 text-sm">{loadError}</p>}
           </div>
