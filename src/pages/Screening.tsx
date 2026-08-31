@@ -126,8 +126,8 @@ const GRADE_STYLE: Record<string, string> = {
   MOH: 'bg-violet-500/25 text-violet-100 border-violet-300/50',
 };
 
-/* Every screening starts from here. Nothing about a previous visit — on this
-   browser or any other — is allowed to pre-fill it: the answers are health
+/* Every screening starts from here. Nothing about a previous visit (on this
+   browser or any other) is allowed to pre-fill it: the answers are health
    data, and a device that has never been used for a screening must show an
    empty form, not someone else's. */
 const BLANK_FORM: FormData = {
@@ -181,7 +181,7 @@ const Screening = () => {
     setLoadError(null);
   }, []);
 
-  /* A normal load already starts blank — component state is the only place
+  /* A normal load already starts blank: component state is the only place
      answers live, and nothing is written to storage. The gap is the
      back/forward cache: returning to the page restores the whole live DOM and
      React tree, answers and result cards included, without ever re-mounting.

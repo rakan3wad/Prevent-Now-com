@@ -12,7 +12,7 @@ dist
 dist-ssr
 *.local
 
-# Secrets — Supabase keys and the Telegram bot token live here
+# Secrets: Supabase keys and the Telegram bot token live here
 .env
 .env.*
 !.env.example
