@@ -33,3 +33,6 @@ supabase/.temp
 
 # Word lock files
 ~$*
+
+# Source documents the catalogue was built from (large binaries, kept locally)
+docs/
