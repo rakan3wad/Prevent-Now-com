@@ -18,6 +18,7 @@ import {
   isChildBmiHigh,
   RISK_LABEL,
   MISSING_FACT_LABEL,
+  EXCLUDED_LABEL,
   type HealthProfile,
   type Recommendation,
 } from './recommendationEngine.ts';
@@ -988,12 +989,94 @@ test('the live USPSTF set is grade A, plus the approved exceptions', () => {
   assert.deepEqual(forbidden.map((r) => r.id), [], 'a D or I record must be disabled');
 });
 
+/**
+ * A screening test looks for a condition nobody has found yet. Handing it to
+ * someone who has just told us they were diagnosed years ago reads as the app
+ * not listening, and it is the wrong advice besides: what they need is
+ * follow-up of a known diagnosis, not a first look for it.
+ *
+ * Each case pairs the persona the record is written for with the same persona
+ * carrying the diagnosis, so the record has to stay reachable to pass. An
+ * `excludes` entry that silently orphans its own card fails here too.
+ */
+const DIAGNOSED_CASES: { id: number; why: string; diagnosis: string; p: Partial<HealthProfile> }[] = [
+  {
+    id: 23, why: 'فحص السكري (USPSTF 35-70)', diagnosis: 'diabetes',
+    p: { birthDate: born(1971), gender: 'ذكر', weightKg: 85 },
+  },
+  {
+    id: 1010, why: 'فحص السكري المبكر (MOH، دون 35)', diagnosis: 'diabetes',
+    p: { birthDate: born(2001), gender: 'ذكر', weightKg: 85, riskFactors: ['family_history_diabetes'] },
+  },
+  {
+    id: 1001, why: 'فحص ضغط الدم', diagnosis: 'hypertension',
+    p: { birthDate: born(1971), gender: 'ذكر' },
+  },
+  {
+    id: 1016, why: 'هشاشة العظام، نساء 65+', diagnosis: 'has_osteoporosis',
+    p: { birthDate: born(1956), gender: 'أنثى' },
+  },
+  {
+    id: 1017, why: 'هشاشة العظام، رجال 65+', diagnosis: 'has_osteoporosis',
+    p: { birthDate: born(1956), gender: 'ذكر' },
+  },
+  {
+    id: 1018, why: 'هشاشة العظام المبكر، نساء 40-64', diagnosis: 'has_osteoporosis',
+    p: { birthDate: born(1976), gender: 'أنثى', riskFactors: ['prior_fragility_fracture'] },
+  },
+  {
+    id: 1019, why: 'هشاشة العظام المبكر، رجال 50-64', diagnosis: 'has_osteoporosis',
+    p: { birthDate: born(1971), gender: 'ذكر', riskFactors: ['prior_fragility_fracture'] },
+  },
+];
+
+test('a diagnosed condition is never handed back as a screening recommendation', () => {
+  for (const { id, why, diagnosis, p } of DIAGNOSED_CASES) {
+    assert.ok(ids(profile(p)).includes(id),
+      `${why} (id=${id}) must still reach the persona it was written for`);
+    const withDx = profile({ ...p, riskFactors: [...(p.riskFactors ?? []), diagnosis] });
+    assert.ok(!ids(withDx).includes(id),
+      `${why} (id=${id}) was offered to someone who ticked "${diagnosis}"`);
+  }
+});
+
+test('a screening card does not claim the reader is free of what it screens for', () => {
+  // The reason line is the one place the exclusion becomes visible. It must
+  // say "no diagnosis on record", not "you do not have it": the card exists
+  // precisely because nobody has looked yet.
+  const fiftyYearOld = matchRecommendations(
+    RECS, profile({ birthDate: born(1976), gender: 'ذكر' }), TODAY,
+  );
+  const colon = fiftyYearOld.find((r) => r.id === 1013);
+  assert.ok(colon, 'a 50-year-old should be offered colorectal screening');
+  assert.deepEqual(
+    colon!.reasons.filter((line) => /[a-z]_[a-z]/.test(line)), [],
+    `a raw fact key reached the card: ${colon!.reasons.join(' | ')}`,
+  );
+
+  const bp = fiftyYearOld.find((r) => r.id === 1001);
+  assert.ok(bp, 'a 50-year-old should be offered blood-pressure screening');
+  assert.ok(
+    bp!.reasons.some((line) => line.includes('تشخيص سابق بارتفاع ضغط الدم')),
+    `the blood-pressure card should cite the absent diagnosis: ${bp!.reasons.join(' | ')}`,
+  );
+});
+
 test('no internal fact key can leak into a card as raw text', () => {
   // "نحتاج معلومات إضافية" prints MISSING_FACT_LABEL[key] and falls back to
   // the key itself, so an unlabelled key reaches the user as e.g. "bmi_obese".
   const gating = new Set(CATALOGUE.flatMap((r) => r.criteria!.requires));
   const unlabelled = [...gating].filter((k) => !MISSING_FACT_LABEL[k]);
   assert.deepEqual(unlabelled, [], `these keys would print raw: ${unlabelled.join(', ')}`);
+
+  // The exclusion reason line falls back the same way, and used to print
+  // "لا يوجد لديك crc_high_risk" on every average-risk colorectal card.
+  // cvd_risk_factor is the one key with a hand-written sentence of its own, so
+  // it never reaches either map and listing it in one would be dead data.
+  const blocking = new Set(CATALOGUE.flatMap((r) => r.criteria!.excludes));
+  blocking.delete('cvd_risk_factor');
+  const unnamed = [...blocking].filter((k) => !EXCLUDED_LABEL[k] && !RISK_LABEL[k]);
+  assert.deepEqual(unnamed, [], `these keys would print raw when absent: ${unnamed.join(', ')}`);
 });
 
 test('an unanswered gating fact is described in Arabic, not as a key', () => {

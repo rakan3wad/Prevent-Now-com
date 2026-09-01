@@ -571,6 +571,21 @@ const COMPOSITE_LABEL: Record<string, string> = {
  * as two separate findings when it is really one restated, so they are left
  * out of the "factors behind this" list.
  */
+/**
+ * How to name a disqualifying condition in a "this reaches you because you do
+ * not have it" line. RISK_LABEL names the box the reader ticks, which is the
+ * wrong phrase under a negation: printing "لا يوجد لديك ارتفاع ضغط الدم" on a
+ * card whose whole purpose is to look for it asserts the very thing being
+ * screened for. What the record actually knows is that nobody has diagnosed
+ * it yet, so that is what these say. Keys absent here fall back to RISK_LABEL.
+ */
+export const EXCLUDED_LABEL: Record<string, string> = {
+  hypertension: 'تشخيص سابق بارتفاع ضغط الدم',
+  diabetes: 'تشخيص سابق بالسكري',
+  crc_high_risk: 'عامل خطر مرتفع لسرطان القولون',
+  smoker_ever: 'تاريخ تدخين',
+};
+
 const DERIVED_SYNONYMS = new Set([
   'increased_risk_breast_cancer', // from family_history_breast_ovarian
   'increased_risk_hiv', 'increased_risk_sti', // both from increased_risk_sti_hiv
@@ -692,7 +707,7 @@ export function explainMatch(
     reasons.push(
       key === 'cvd_risk_factor'
         ? `لا توجد ${g('لديك', 'لديكِ')} عوامل خطر قلبية معروفة`
-        : `لا يوجد ${g('لديك', 'لديكِ')} ${RISK_LABEL[key] ?? key}`,
+        : `لا يوجد ${g('لديك', 'لديكِ')} ${EXCLUDED_LABEL[key] ?? RISK_LABEL[key] ?? key}`,
     );
   }
 

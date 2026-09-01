@@ -1220,8 +1220,10 @@
       "requires": [
         "bmi_overweight_or_obese"
       ],
-      "excludes": [],
-      "note": "السكري: يتطلب زيادة وزن/سمنة"
+      "excludes": [
+        "diabetes"
+      ],
+      "note": "السكري: يتطلب زيادة وزن/سمنة، ولا ينطبق على من سبق تشخيصه"
     },
     "service": "فحص السكري ومقدمات السكري",
     "action": "اطلب فحص السكر التراكمي (HbA1c) أو سكر الدم الصائم.",
@@ -3528,7 +3530,9 @@
       "gender": "both",
       "pregnancy": "any",
       "requires": [],
-      "excludes": [],
+      "excludes": [
+        "hypertension"
+      ],
       "topic": "hypertension_screening"
     }
   },
@@ -3722,7 +3726,9 @@
         "bmi_overweight_or_obese",
         "diabetes_early_risk"
       ],
-      "excludes": [],
+      "excludes": [
+        "diabetes"
+      ],
       "topic": "diabetes_screening"
     }
   },
@@ -3855,7 +3861,9 @@
       "gender": "female",
       "pregnancy": "any",
       "requires": [],
-      "excludes": [],
+      "excludes": [
+        "has_osteoporosis"
+      ],
       "topic": "osteoporosis_female"
     }
   },
@@ -3875,7 +3883,9 @@
       "gender": "male",
       "pregnancy": "any",
       "requires": [],
-      "excludes": [],
+      "excludes": [
+        "has_osteoporosis"
+      ],
       "topic": "osteoporosis_male"
     }
   },
@@ -3897,7 +3907,9 @@
       "requires": [
         "osteoporosis_risk_factor"
       ],
-      "excludes": [],
+      "excludes": [
+        "has_osteoporosis"
+      ],
       "topic": "osteoporosis_female"
     }
   },
@@ -3919,7 +3931,9 @@
       "requires": [
         "osteoporosis_risk_factor"
       ],
-      "excludes": [],
+      "excludes": [
+        "has_osteoporosis"
+      ],
       "topic": "osteoporosis_male"
     }
   },
