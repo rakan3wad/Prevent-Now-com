@@ -1,4 +1,3 @@
-import React from 'react';
 import { Shield } from 'lucide-react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
 import Screening from './pages/Screening';
