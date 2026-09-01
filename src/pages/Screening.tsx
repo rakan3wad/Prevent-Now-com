@@ -13,7 +13,6 @@ import {
   classifyBmiMoh,
   MOH_BMI_BANDS,
   childBmi95,
-  GRADE_LABEL,
   SOURCE_LABEL,
   type HealthProfile,
   type MatchedRecommendation,
@@ -117,14 +116,6 @@ const TONE_STYLE: Record<string, string> = {
  */
 const SEHHATY_APP_URL =
   'https://apps.apple.com/sa/app/%D8%B5%D8%AD%D8%AA%D9%8A-sehhaty/id1459266578';
-
-const GRADE_STYLE: Record<string, string> = {
-  A: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40',
-  B: 'bg-teal-500/20 text-teal-200 border-teal-400/40',
-  C: 'bg-amber-500/20 text-amber-200 border-amber-400/40',
-  // The local pathway gets its own colour so it is distinguishable at a glance.
-  MOH: 'bg-violet-500/25 text-violet-100 border-violet-300/50',
-};
 
 /* Every screening starts from here. Nothing about a previous visit (on this
    browser or any other) is allowed to pre-fill it: the answers are health
@@ -428,14 +419,7 @@ const Screening = () => {
     >
       <div className="flex flex-col gap-5">
         {/* Title: the service itself, not the third-person population string */}
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h3 className="text-xl font-bold text-white">{rec.service ?? rec.population}</h3>
-          <span className={`shrink-0 px-3 py-1.5 text-xs rounded-full border ${GRADE_STYLE[rec.grade] ?? 'bg-white/10 text-white border-white/20'}`}>
-            {rec.source === 'MOH'
-              ? GRADE_LABEL.MOH
-              : `درجة ${rec.grade}: ${GRADE_LABEL[rec.grade] ?? 'غير محددة'}`}
-          </span>
-        </div>
+        <h3 className="text-xl font-bold text-white">{rec.service ?? rec.population}</h3>
 
         {rec.frequency && (
           <p className="text-teal-100/90 text-sm flex gap-2">
@@ -746,14 +730,9 @@ const Screening = () => {
           {/* Results */}
           {showRecommendations && (
             <div className="mt-8 mx-auto max-w-4xl px-4">
-              <h2 ref={recommendationsRef} className="text-3xl text-white font-bold mb-2 text-center">
+              <h2 ref={recommendationsRef} className="text-3xl text-white font-bold mb-8 text-center">
                 التوصيات المناسبة لك
               </h2>
-              <p className="text-gray-300 text-sm text-center mb-8">
-                مبنية على مسار وزارة الصحة (تجمع الشرقية الصحي)، وعلى توصيات فرقة العمل
-                الأمريكية للخدمات الوقائية (USPSTF). عند اختلافهما يُعتمد مسار وزارة الصحة.
-                هذه المعلومات للتوعية فقط ولا تغني عن استشارة الطبيب.
-              </p>
 
               {eligible.length === 0 ? (
                 <div className="text-center text-white bg-white/10 p-8 rounded-lg">
