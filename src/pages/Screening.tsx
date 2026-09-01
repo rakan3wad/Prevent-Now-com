@@ -13,6 +13,7 @@ import {
   classifyBmiMoh,
   MOH_BMI_BANDS,
   childBmi95,
+  relevantRiskFactors,
   SOURCE_LABEL,
   type HealthProfile,
   type MatchedRecommendation,
@@ -116,6 +117,14 @@ const TONE_STYLE: Record<string, string> = {
  */
 const SEHHATY_APP_URL =
   'https://apps.apple.com/sa/app/%D8%B5%D8%AD%D8%AA%D9%8A-sehhaty/id1459266578';
+
+const loadRecommendations = async (): Promise<Recommendation[]> => {
+  const response = await fetch('/recommendations.json');
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data = await response.json();
+  if (!Array.isArray(data)) throw new Error('Unexpected recommendations payload');
+  return data as Recommendation[];
+};
 
 /* Every screening starts from here. Nothing about a previous visit (on this
    browser or any other) is allowed to pre-fill it: the answers are health
@@ -235,6 +244,20 @@ const Screening = () => {
     && (age?.years ?? 0) >= 40 && (age?.years ?? 0) <= 65;
   const showObesityRisks = isAdult && bmi !== null && bmi >= 30;
 
+  /* Fetched while the form is still being filled, because the risk questions
+     are chosen by asking the engine what each answer would change, and that
+     needs the catalogue in hand before submit. */
+  useEffect(() => {
+    let cancelled = false;
+    loadRecommendations()
+      .then(recs => { if (!cancelled) setCatalogue(recs); })
+      /* Deliberately silent for the user: without the catalogue the form
+         simply asks everything, which is the safe direction. Submit fetches
+         again and reports the failure there, where it does block a result. */
+      .catch(error => console.error('Could not preload the recommendations:', error));
+    return () => { cancelled = true; };
+  }, []);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -264,6 +287,54 @@ const Screening = () => {
     riskFactorsAnswered: showRiskSection,
   }), [formData, showPregnancyQuestion, showRiskSection]);
 
+  /**
+   * The risk questions, narrowed to the ones whose answer would change what
+   * this person is shown. At 25 with a normal BMI most of the list decides
+   * nothing, and a question that decides nothing is only a longer form.
+   *
+   * The groups above still say who it is appropriate to ask; this says which
+   * of those questions is worth their time. Both have to agree before a
+   * checkbox appears.
+   */
+  const riskGroups = useMemo(() => [
+    { title: 'أمراض القلب والأوعية الدموية', options: CVD_RISK_OPTIONS },
+    ...(showChronicDiseases ? [{ title: 'الأمراض المزمنة', options: CHRONIC_DISEASE_OPTIONS }] : []),
+    { title: 'عوامل خطر أخرى', options: OTHER_RISK_OPTIONS },
+    ...(showObesityRisks ? [{ title: 'مرتبط بالوزن', options: OBESITY_RISK_OPTIONS }] : []),
+    ...(showOsteoporosisRisks ? [{
+      title: 'عوامل خطر هشاشة العظام',
+      options: isFemale
+        ? [
+          ...OSTEOPOROSIS_RISK_OPTIONS,
+          ...FEMALE_OSTEOPOROSIS_OPTIONS,
+          ...(showMenopauseQuestion ? [MENOPAUSE_OPTION] : []),
+        ]
+        : OSTEOPOROSIS_RISK_OPTIONS,
+    }] : []),
+    ...(isFemale ? [{ title: 'صحة المرأة', options: FEMALE_RISK_OPTIONS }] : []),
+  ], [showChronicDiseases, showObesityRisks, showOsteoporosisRisks, showMenopauseQuestion, isFemale]);
+
+  /* null means "we cannot tell yet", which shows every question rather than
+     shortening a medical questionnaire on the strength of a failed fetch. */
+  const relevantKeys = useMemo(() => {
+    if (!catalogue || !showRiskSection) return null;
+    const offered = riskGroups.flatMap(group => group.options.map(opt => opt.key));
+    return relevantRiskFactors(catalogue, buildProfile(), offered);
+  }, [catalogue, showRiskSection, riskGroups, buildProfile]);
+
+  const visibleRiskGroups = useMemo(() => riskGroups
+    .map(group => ({
+      ...group,
+      /* An answer already given stays on screen whatever the engine says: a
+         checkbox that disappears when ticked cannot be undone. */
+      options: group.options.filter(opt =>
+        relevantKeys === null
+        || relevantKeys.has(opt.key)
+        || formData.riskFactors.includes(opt.key)),
+    }))
+    .filter(group => group.options.length > 0),
+  [riskGroups, relevantKeys, formData.riskFactors]);
+
   /* Height and weight can also be entered from inside the BMI result card, so
      the list is re-matched when they change. Deliberately does not re-record
      the submission or fire analytics again: this is the same screening, not a
@@ -272,14 +343,6 @@ const Screening = () => {
     if (!showRecommendations || !catalogue) return;
     setResults(matchRecommendations(catalogue, buildProfile()));
   }, [showRecommendations, catalogue, buildProfile]);
-
-  const loadRecommendations = async (): Promise<Recommendation[]> => {
-    const response = await fetch('/recommendations.json');
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data = await response.json();
-    if (!Array.isArray(data)) throw new Error('Unexpected recommendations payload');
-    return data as Recommendation[];
-  };
 
   const storeSubmission = async (profile: HealthProfile, matched: MatchedRecommendation[]) => {
     const insert = supabase.from('screening_submissions').insert([{
@@ -325,7 +388,8 @@ const Screening = () => {
     setShowRecommendations(false);
 
     try {
-      const recommendations = await loadRecommendations();
+      // Normally already in hand from the preload; re-fetched only if that failed.
+      const recommendations = catalogue ?? await loadRecommendations();
       setCatalogue(recommendations);
       const profile = buildProfile();
       const matched = matchRecommendations(recommendations, profile);
@@ -518,7 +582,7 @@ const Screening = () => {
     title: string,
     options: { key: string; label: string }[],
   ) => (
-    <div className="mb-4">
+    <div className="mb-4" key={title}>
       <label className="block text-white mb-2">{title}</label>
       <div className="space-y-2">
         {options.map(opt => (
@@ -685,27 +749,13 @@ const Screening = () => {
           )}
 
           {/* Risk factors */}
-          {showRiskSection && (
+          {showRiskSection && visibleRiskGroups.length > 0 && (
             <div className="space-y-4">
               <h2 className="text-2xl text-white font-bold mb-1">عوامل الخطر</h2>
               <p className="text-gray-300 text-sm mb-4">
                 اختر ما ينطبق عليك. هذه الإجابات تحدد أي التوصيات تنطبق عليك فعليًا.
               </p>
-              {renderCheckboxGroup('أمراض القلب والأوعية الدموية', CVD_RISK_OPTIONS)}
-              {showChronicDiseases && renderCheckboxGroup('الأمراض المزمنة', CHRONIC_DISEASE_OPTIONS)}
-              {renderCheckboxGroup('عوامل خطر أخرى', OTHER_RISK_OPTIONS)}
-              {showObesityRisks && renderCheckboxGroup('مرتبط بالوزن', OBESITY_RISK_OPTIONS)}
-              {showOsteoporosisRisks && renderCheckboxGroup(
-                'عوامل خطر هشاشة العظام',
-                isFemale
-                  ? [
-                    ...OSTEOPOROSIS_RISK_OPTIONS,
-                    ...FEMALE_OSTEOPOROSIS_OPTIONS,
-                    ...(showMenopauseQuestion ? [MENOPAUSE_OPTION] : []),
-                  ]
-                  : OSTEOPOROSIS_RISK_OPTIONS,
-              )}
-              {isFemale && renderCheckboxGroup('صحة المرأة', FEMALE_RISK_OPTIONS)}
+              {visibleRiskGroups.map(group => renderCheckboxGroup(group.title, group.options))}
             </div>
           )}
 

@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 
 import {
   matchRecommendations,
+  relevantRiskFactors,
   calculateAge,
   calculateBMI,
   isChildBmiHigh,
@@ -1096,4 +1097,103 @@ test('an unanswered gating fact is described in Arabic, not as a key', () => {
   const weightLoss = noBmi.find((r) => r.id === 1003);
   assert.ok(weightLoss, 'the MOH weight-loss card should be conditional without a BMI');
   assert.deepEqual(weightLoss!.missingFacts.map((k) => MISSING_FACT_LABEL[k]), ['الطول والوزن']);
+});
+
+/* ------------------------------- which risk questions are worth asking ---- */
+
+/**
+ * A hand-built catalogue, so each case states one rule and nothing else. The
+ * real file is exercised by the persona above it.
+ */
+const rec = (over: Partial<Recommendation> & { id: number }): Recommendation => ({
+  population: `test ${over.id}`,
+  recommendation: '',
+  grade: 'A',
+  url: '',
+  ...over,
+  criteria: {
+    age_min: 0, age_max: null, gender: 'both', pregnancy: 'any',
+    requires: [], excludes: [],
+    ...(over.criteria ?? {}),
+  },
+});
+
+const adult = (over: Partial<HealthProfile> = {}) =>
+  profile({ birthDate: born(1986), gender: 'ذكر', ...over });
+
+test('a risk factor no record reacts to is not worth asking about', () => {
+  const recs = [rec({ id: 1, criteria: { requires: ['diabetes'] } as never })];
+  const relevant = relevantRiskFactors(recs, adult(), ['diabetes', 'ibd'], TODAY);
+
+  assert.ok(relevant.has('diabetes'), 'diabetes gates record 1');
+  assert.ok(!relevant.has('ibd'), 'nothing in this catalogue reads ibd');
+});
+
+test('a risk factor that would add a card is worth asking about', () => {
+  const recs = [rec({ id: 1, criteria: { requires: ['pcos'] } as never })];
+
+  assert.deepEqual([...matchRecommendations(recs, adult(), TODAY)], []);
+  assert.ok(relevantRiskFactors(recs, adult(), ['pcos'], TODAY).has('pcos'));
+});
+
+test('a risk factor that would take a card away is worth asking about', () => {
+  // "Screen adults who are not known to have hypertension": saying yes removes
+  // the card rather than adding one, and the question still has to be asked.
+  const recs = [rec({ id: 1, criteria: { excludes: ['hypertension'] } as never })];
+
+  assert.deepEqual(matchRecommendations(recs, adult(), TODAY).map((r) => r.id), [1]);
+  assert.ok(relevantRiskFactors(recs, adult(), ['hypertension'], TODAY).has('hypertension'));
+});
+
+test('a risk factor that only settles a "may apply" card is worth asking about', () => {
+  const recs = [rec({ id: 1, criteria: { requires: ['hypertension'] } as never })];
+  // riskFactorsAnswered false is what puts hypertension into the unknown set.
+  const unanswered = adult({ riskFactorsAnswered: false });
+
+  const before = matchRecommendations(recs, unanswered, TODAY);
+  assert.equal(before[0].eligibility, 'conditional', 'unanswered means "may apply"');
+  assert.ok(relevantRiskFactors(recs, unanswered, ['hypertension'], TODAY).has('hypertension'));
+});
+
+test('a factor that only counts alongside another appears once that one is ticked', () => {
+  const recs = [rec({ id: 1, criteria: { requires: ['diabetes', 'sleep_apnea'] } as never })];
+  const keys = ['diabetes', 'sleep_apnea'];
+
+  // Neither alone reaches the record, so neither question earns its place yet.
+  const cold = relevantRiskFactors(recs, adult(), keys, TODAY);
+  assert.deepEqual([...cold], [], 'nothing to ask before either is known');
+
+  // Once one is ticked the other decides the card, so it is offered.
+  const warm = relevantRiskFactors(recs, adult({ riskFactors: ['diabetes'] }), keys, TODAY);
+  assert.ok(warm.has('sleep_apnea'), 'the partner question now matters');
+  // Unticking diabetes would not change anything either, since the card stays
+  // out of reach while sleep_apnea is unanswered. The form keeps a ticked box
+  // on screen regardless of this answer, so it can always be undone.
+  assert.ok(!warm.has('diabetes'), 'removing it alone still reaches no record');
+});
+
+test('age and BMI decide which questions the real catalogue asks', () => {
+  const keys = Object.keys(RISK_LABEL);
+  const young = relevantRiskFactors(RECS, profile({
+    birthDate: born(2004), gender: 'ذكر', heightCm: 175, weightKg: 68,
+  }), keys, TODAY);
+  const older = relevantRiskFactors(RECS, profile({
+    birthDate: born(1970), gender: 'ذكر', heightCm: 175, weightKg: 110,
+  }), keys, TODAY);
+
+  assert.ok(young.size > 0, 'a 22-year-old still has some questions worth asking');
+  assert.ok(older.size > young.size,
+    `a 56-year-old with a BMI of 36 should be asked more, not fewer ` +
+    `(young=${young.size}, older=${older.size})`);
+
+  // Early DEXA is offered to a man of 50 to 64 who carries a risk factor, so
+  // the question decides the card and has to be asked.
+  assert.ok(older.has('parental_hip_fracture'), 'asked of a 56-year-old man');
+  assert.ok(!young.has('parental_hip_fracture'), 'not asked of a 22-year-old');
+
+  // Past 65 age alone qualifies him, so the same question stops mattering.
+  const past65 = relevantRiskFactors(RECS, profile({
+    birthDate: born(1960), gender: 'ذكر', heightCm: 175, weightKg: 110,
+  }), keys, TODAY);
+  assert.ok(!past65.has('parental_hip_fracture'), 'age already settles it at 66');
 });

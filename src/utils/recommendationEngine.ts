@@ -800,3 +800,63 @@ export function matchRecommendations(
     return a.id - b.id; // stable, reproducible output
   });
 }
+
+/* ------------------------------------------------- which questions matter */
+
+/**
+ * Everything about a person's outcome that a reader would notice: which cards
+ * they get, whether each one applies or only may apply, and what each one is
+ * still waiting to be told.
+ */
+function outcomeSignature(matched: MatchedRecommendation[]): string {
+  return matched
+    .map((r) => `${r.id}:${r.eligibility}:${[...r.missingFacts].sort().join('|')}`)
+    .sort()
+    .join(',');
+}
+
+/**
+ * Of `keys`, the risk factors whose answer would change what this person is
+ * shown. Asking someone whether they have inflammatory bowel disease is only
+ * worth their time if the answer moves something, and at 25 with a normal BMI
+ * most of the list moves nothing.
+ *
+ * The question asked of each key is "would toggling this change the outcome",
+ * so it holds in both directions: an unticked factor that would add, remove or
+ * qualify a card is relevant, and so is a ticked one whose removal would undo
+ * that. Change means any of the three things a reader can see, per
+ * `outcomeSignature`: a card appearing, a card disappearing (an `excludes`
+ * rule), or a card moving between "applies" and "may apply".
+ *
+ * Nothing here restates the eligibility rules. It asks the same engine the
+ * real match uses, so a new record in recommendations.json starts surfacing
+ * its own question with no change to this file or to the form.
+ *
+ * Returns an empty set for a profile with no birth date, since the matcher
+ * cannot place such a person at all.
+ */
+export function relevantRiskFactors(
+  recommendations: Recommendation[],
+  profile: HealthProfile,
+  keys: string[],
+  today: Date = new Date(),
+): Set<string> {
+  const relevant = new Set<string>();
+  if (!profile.birthDate) return relevant;
+
+  const baseline = outcomeSignature(matchRecommendations(recommendations, profile, today));
+
+  for (const key of keys) {
+    const toggled = profile.riskFactors.includes(key)
+      ? profile.riskFactors.filter((k) => k !== key)
+      : [...profile.riskFactors, key];
+    const probe = matchRecommendations(
+      recommendations,
+      { ...profile, riskFactors: toggled },
+      today,
+    );
+    if (outcomeSignature(probe) !== baseline) relevant.add(key);
+  }
+
+  return relevant;
+}
