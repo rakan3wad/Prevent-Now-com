@@ -20,34 +20,21 @@ const Contact = () => {
     }));
   };
 
-  const sendTelegramMessage = async (email: string, message: string) => {
-    const botToken = import.meta.env.VITE_TELEGRAM_BOT_TOKEN;
-    const chatId = import.meta.env.VITE_TELEGRAM_CHAT_ID;
-    
-    if (!botToken || !chatId) {
-      throw new Error('Telegram configuration is missing');
-    }
-    
-    const text = `New Contact Form Submission\n\nEmail: ${email}\nMessage: ${message}`;
-    
-    try {
-      const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: text,
-        }),
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to send Telegram message');
-      }
-    } catch (error) {
-      console.error('Error sending Telegram message:', error);
-      throw error;
+  /**
+   * Delivery goes through /api/contact, a Vercel function, because the bot
+   * token must never reach the browser: a VITE_ variable is inlined into the
+   * public bundle, where any visitor can read it and take over the bot.
+   */
+  const deliverMessage = async (email: string, message: string) => {
+    const response = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, message }),
+    });
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      throw new Error(`Contact endpoint returned ${response.status}: ${detail}`);
     }
   };
 
@@ -70,8 +57,7 @@ const Contact = () => {
 
       if (supabaseError) throw supabaseError;
 
-      // Send Telegram message
-      await sendTelegramMessage(formData.email, formData.message);
+      await deliverMessage(formData.email, formData.message);
 
       setSubmitStatus({
         type: 'success',
