@@ -1,17 +1,24 @@
 import React from 'react';
-import { Shield, Heart, Users, Brain } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
 import Screening from './pages/Screening';
 import Contact from './pages/Contact';
 
-function PreventionCard({ icon: Icon, title, description }: { 
-  icon: React.ElementType, 
-  title: string, 
-  description: string 
+/* Each card is one of the questions the screening answers, so the mark is a
+   question glyph rather than a topic icon: the four of them read as a list of
+   things the visitor probably cannot answer, which is the point of the page. */
+function PreventionCard({ title, description }: {
+  title: string,
+  description: string
 }) {
   return (
     <div className="bg-white/10 backdrop-blur-lg p-6 rounded-2xl hover:transform hover:scale-105 transition-all duration-300 animate-fadeIn">
-      <Icon className="w-12 h-12 mb-4 text-teal-300" />
+      <span
+        aria-hidden="true"
+        className="w-12 h-12 mb-4 rounded-xl bg-teal-300/15 text-teal-300 text-2xl font-bold flex items-center justify-center"
+      >
+        ؟
+      </span>
       <h3 className="text-xl font-bold mb-2 text-white">{title}</h3>
       <p className="text-gray-200">{description}</p>
     </div>
@@ -38,43 +45,41 @@ function Home() {
       <main className="min-h-screen pt-24 px-8 bg-gradient-to-br from-purple-700 via-purple-800 to-teal-900">
         <div className="container mx-auto px-4 py-16">
           <div className="flex flex-col items-start space-y-8 animate-slideDown">
-            <h1 className="text-6xl font-bold text-white mb-4 leading-tight">
-              الوقاية
-              <span className="block text-2xl text-teal-300 mt-2">خير من العلاج</span>
+            {/* Sized down from text-6xl: the headline is a full sentence now,
+                and at that size it took four lines on a phone. */}
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight max-w-3xl">
+              هل تعرف الفحوصات التي تحتاجها هذه السنة؟
+              <span className="block text-xl md:text-2xl text-teal-300 mt-3">الإجابة تبعد عنك دقيقتين</span>
             </h1>
-            
+
             <p className="text-xl text-gray-200 max-w-2xl">
-              نقدم لكم أفضل الممارسات والنصائح للحفاظ على صحتكم وسلامتكم. الوقاية هي أساس الصحة المستدامة والحياة السعيدة.
+              لكل عمر وحالة صحية فحوصات وقائية موصى بها، ومعظمنا لا يعرف أيها يخصه. أجب عن بضعة أسئلة، واحصل على قائمتك أنت.
             </p>
 
-            <button 
+            <button
               onClick={() => navigate('/screening')}
               className="bg-teal-500 hover:bg-teal-400 text-white font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105 hover:shadow-lg"
             >
-              ابدأ رحلة الوقاية
+              اعرف الإجابة
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mt-16 animate-slideUp">
             <PreventionCard
-              icon={Shield}
-              title="الحماية الشخصية"
-              description="اتخاذ التدابير اللازمة لحماية نفسك والآخرين من المخاطر الصحية"
+              title="هل أحتاج فحص السكري؟"
+              description="يعتمد على عمرك ووزنك وتاريخك العائلي"
             />
             <PreventionCard
-              icon={Heart}
-              title="صحة القلب"
-              description="الحفاظ على صحة القلب والأوعية الدموية من خلال نمط حياة صحي"
+              title="متى أبدأ فحص القولون؟"
+              description="السن الموصى بها تختلف بحسب عوامل الخطر"
             />
             <PreventionCard
-              icon={Users}
-              title="صحة الأسرة"
-              description="رعاية صحة جميع أفراد الأسرة من خلال التوعية والفحوصات الدورية"
+              title="هل التطعيمات تخصني؟"
+              description="بعضها موصى به لأصحاب الأمراض المزمنة"
             />
             <PreventionCard
-              icon={Brain}
-              title="الصحة النفسية"
-              description="الاهتمام بالصحة النفسية والعقلية كجزء أساسي من الصحة العامة"
+              title="وكم مرة أعيد الفحص؟"
+              description="لكل فحص تكراره الخاص، لا قاعدة واحدة"
             />
           </div>
 
