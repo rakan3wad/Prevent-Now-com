@@ -103,6 +103,13 @@ const MENOPAUSE_OPTION = {
   label: 'توقف الدورة الشهرية تماماً لمدة 12 شهراً متتالياً',
 };
 
+interface RiskGroup {
+  title: string;
+  options: { key: string; label: string }[];
+  /** Shown in full even where the relevance filter would drop its questions. */
+  alwaysAsk?: boolean;
+}
+
 /** Colour for a measurement the user should read at a glance. */
 const TONE_STYLE: Record<string, string> = {
   ok: 'bg-green-500/15 border-green-400/30 text-green-200',
@@ -243,6 +250,10 @@ const Screening = () => {
   const showMenopauseQuestion = isFemale
     && (age?.years ?? 0) >= 40 && (age?.years ?? 0) <= 65;
   const showObesityRisks = isAdult && bmi !== null && bmi >= 30;
+  /* From 20 a woman is always asked the women's health questions, even when
+     none of them would change her result today: the section vanishing for a
+     normal BMI or from 40 reads as the form forgetting about her. */
+  const alwaysAskWomensHealth = isFemale && (age?.years ?? 0) >= 20;
 
   /* Fetched while the form is still being filled, because the risk questions
      are chosen by asking the engine what each answer would change, and that
@@ -296,7 +307,7 @@ const Screening = () => {
    * of those questions is worth their time. Both have to agree before a
    * checkbox appears.
    */
-  const riskGroups = useMemo(() => [
+  const riskGroups = useMemo((): RiskGroup[] => [
     { title: 'أمراض القلب والأوعية الدموية', options: CVD_RISK_OPTIONS },
     ...(showChronicDiseases ? [{ title: 'الأمراض المزمنة', options: CHRONIC_DISEASE_OPTIONS }] : []),
     { title: 'عوامل خطر أخرى', options: OTHER_RISK_OPTIONS },
@@ -311,8 +322,12 @@ const Screening = () => {
         ]
         : OSTEOPOROSIS_RISK_OPTIONS,
     }] : []),
-    ...(isFemale ? [{ title: 'صحة المرأة', options: FEMALE_RISK_OPTIONS }] : []),
-  ], [showChronicDiseases, showObesityRisks, showOsteoporosisRisks, showMenopauseQuestion, isFemale]);
+    ...(isFemale ? [{
+      title: 'صحة المرأة',
+      options: FEMALE_RISK_OPTIONS,
+      alwaysAsk: alwaysAskWomensHealth,
+    }] : []),
+  ], [showChronicDiseases, showObesityRisks, showOsteoporosisRisks, showMenopauseQuestion, isFemale, alwaysAskWomensHealth]);
 
   /* null means "we cannot tell yet", which shows every question rather than
      shortening a medical questionnaire on the strength of a failed fetch. */
@@ -328,7 +343,8 @@ const Screening = () => {
       /* An answer already given stays on screen whatever the engine says: a
          checkbox that disappears when ticked cannot be undone. */
       options: group.options.filter(opt =>
-        relevantKeys === null
+        group.alwaysAsk
+        || relevantKeys === null
         || relevantKeys.has(opt.key)
         || formData.riskFactors.includes(opt.key)),
     }))
