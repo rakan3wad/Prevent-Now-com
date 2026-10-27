@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  summarize, riyadhDay, ageAt, ageBand, bmiBand, cell, SMALL,
+  summarize, riyadhDay, ageAt, ageBand, bmiBand, cell, rangeStart, SMALL,
   type StoredEvent, type StoredSubmission,
 } from './summary.ts';
 
@@ -142,4 +142,10 @@ test('age and BMI bands use the spec cut-offs', () => {
   assert.equal(bmiBand(29.95), '25-29.9');
   assert.equal(bmiBand(30), '30+');
   assert.equal(bmiBand(null), null);
+});
+
+test('a 7-day range starts at Riyadh midnight six days before today', () => {
+  // 2026-10-27 22:00 UTC is already 28 Oct in Riyadh.
+  assert.equal(rangeStart(7, new Date('2026-10-27T22:00:00Z')), '2026-10-21T21:00:00.000Z');
+  assert.equal(rangeStart(1, new Date('2026-10-27T10:00:00Z')), '2026-10-26T21:00:00.000Z');
 });

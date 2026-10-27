@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import Screening from './pages/Screening';
 import Contact from './pages/Contact';
+import DashboardStats from './pages/DashboardStats';
 import { record } from './utils/recorder';
 
 /* Each card is one of the questions the screening answers, so the mark is a
@@ -116,6 +117,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/screening" element={<Screening />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/dashboard-stats" element={<DashboardStats />} />
       </Routes>
     </>
   );

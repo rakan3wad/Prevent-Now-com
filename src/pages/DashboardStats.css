@@ -1,0 +1,85 @@
+.stats-card {
+  background: rgb(255 255 255 / 0.1);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  backdrop-filter: blur(4px);
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.stats-table th,
+.stats-table td {
+  text-align: start;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+.stats-table th {
+  font-weight: 700;
+}
+
+.stats-trend {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 160px;
+}
+.stats-trend-day {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 100%;
+}
+.stats-bar {
+  flex: 1;
+  min-height: 1px;
+  border-radius: 2px 2px 0 0;
+}
+.stats-bar-visitors { background: #5eead4; }
+.stats-bar-completed { background: #fbbf24; }
+.stats-key {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  vertical-align: middle;
+  margin-inline-end: 0.25rem;
+}
+
+.print-only { display: none; }
+
+/* The sponsor PDF: white paper, dark text, no controls. */
+@media print {
+  @page { size: A4; margin: 15mm; }
+
+  .no-print { display: none !important; }
+  .print-only { display: block; }
+
+  .stats-page {
+    background: #fff !important;
+    color: #111 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+  .stats-page .text-gray-200,
+  .stats-page .text-gray-300 { color: #555 !important; }
+  .stats-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    backdrop-filter: none;
+  }
+  .stats-table th,
+  .stats-table td { border-bottom-color: #ddd; }
+  .stats-section { break-inside: avoid; }
+
+  .stats-print-header h1 { font-size: 1.6rem; font-weight: 700; }
+  .stats-print-header p { color: #555; }
+
+  .stats-bar,
+  .stats-key {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

@@ -45,6 +45,12 @@ export function riyadhDay(iso: string): string {
   return new Date(Date.parse(iso) + RIYADH_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/** UTC instant of Riyadh midnight at the start of a range of `days` days ending today. */
+export function rangeStart(days: number, now: Date = new Date()): string {
+  const today = Date.parse(riyadhDay(now.toISOString()));
+  return new Date(today - (days - 1) * DAY_MS - RIYADH_OFFSET_MS).toISOString();
+}
+
 export function ageAt(birthDate: string, at: string): number | null {
   const born = /^(\d{4})-(\d{2})-(\d{2})/.exec(birthDate);
   if (!born) return null;
