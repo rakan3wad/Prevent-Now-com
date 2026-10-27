@@ -91,7 +91,7 @@ function breakdown(keys: readonly string[], values: (string | null)[]): Breakdow
   return all.map(key => ({ key, value: cell(known.filter(v => v === key).length, known.length) }));
 }
 
-function parseDetail(detail: string | null): Record<string, unknown> {
+export function parseDetail(detail: string | null): Record<string, unknown> {
   try {
     const value = detail ? JSON.parse(detail) : null;
     return value && typeof value === 'object' ? value : {};

@@ -109,7 +109,7 @@ export default function DashboardStats() {
   const buildExcel = async () => {
     if (!data || !summary) return;
     const { default: writeXlsxFile } = await import('write-excel-file/browser');
-    const sheet = submissionSheet(data.submissions, catalogue);
+    const sheet = submissionSheet(data.submissions, catalogue, data.events);
     const asCell = (c: Cell) => (c.count === SMALL ? 'Fewer than 5' : c.count);
     const summaryRows = [
       ['Period', range.en],

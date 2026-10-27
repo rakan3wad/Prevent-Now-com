@@ -32,11 +32,11 @@ function sub(over: Partial<StoredSubmission> = {}): StoredSubmission {
   };
 }
 
-test('there are 15 fixed columns and one per screening in the catalogue', () => {
+test('there are 16 fixed columns and one per screening in the catalogue', () => {
   const { headers } = submissionSheet([], CATALOGUE);
-  assert.equal(FIXED_HEADERS.length, 15);
-  assert.equal(headers.length, 15 + CATALOGUE.length);
-  assert.equal(headers[15], `${SERVICE_EN[CATALOGUE[0].id]} (${CATALOGUE[0].id})`);
+  assert.equal(FIXED_HEADERS.length, 16);
+  assert.equal(headers.length, 16 + CATALOGUE.length);
+  assert.equal(headers[16], `${SERVICE_EN[CATALOGUE[0].id]} (${CATALOGUE[0].id})`);
 });
 
 test('every header is in English', () => {
@@ -59,14 +59,14 @@ test('every funnel step has an English label', () => {
 
 test('a shown screening is Yes and every other one is No', () => {
   const { rows } = submissionSheet([sub()], CATALOGUE);
-  const col = 15 + CATALOGUE.findIndex(r => r.id === 8);
+  const col = 16 + CATALOGUE.findIndex(r => r.id === 8);
   assert.equal(rows[0][col], 'Yes');
-  assert.equal(rows[0].slice(15).filter(v => v === 'Yes').length, 1);
+  assert.equal(rows[0].slice(16).filter(v => v === 'Yes').length, 1);
 });
 
 test('a conditional screening is No', () => {
   const { rows } = submissionSheet([sub({ recommendations: [{ id: 8, eligibility: 'conditional', missing_facts: ['x'] }] })], CATALOGUE);
-  assert.ok(rows[0].slice(15).every(v => v === 'No'));
+  assert.ok(rows[0].slice(16).every(v => v === 'No'));
 });
 
 test('a missing height stays empty, never 0', () => {
@@ -94,4 +94,28 @@ test('basic columns carry the stored answers in English and the age at submissio
 test('no cell in a full row is in Arabic', () => {
   const { rows } = submissionSheet([sub({ birth_date_type: 'هجري', gender: 'ذكر', smoking_status: 'نعم', is_pregnant: null })], CATALOGUE);
   assert.deepEqual(rows[0].filter(v => typeof v === 'string' && /[\u0600-\u06FF]/.test(v)), []);
+});
+
+test('book appointment clicks are listed on the submission they followed', () => {
+  const device = '00000000-0000-4000-8000-00000000000a';
+  const other = '00000000-0000-4000-8000-00000000000b';
+  const click = (at: string, id: number, device_id = device, name = 'book_appointment') =>
+    ({ created_at: at, device_id, name, path: '/screening', detail: JSON.stringify({ recommendation_id: id }) });
+  const subs = [
+    sub({ id: 1, created_at: '2026-10-27T10:00:00.000Z' }),
+    sub({ id: 2, created_at: '2026-10-27T11:00:00.000Z' }),
+  ];
+  const events = [
+    click('2026-10-27T09:59:00.000Z', 4),           // before any submission: ignored
+    click('2026-10-27T10:05:00.000Z', 8),
+    click('2026-10-27T10:06:00.000Z', 8),           // a repeat click counts once
+    click('2026-10-27T10:07:00.000Z', 26, device, 'open_source'),
+    click('2026-10-27T10:08:00.000Z', 29, other),   // another device
+    click('2026-10-27T11:01:00.000Z', 26),
+  ];
+  const { rows } = submissionSheet(subs, CATALOGUE, events);
+  const col = FIXED_HEADERS.indexOf('Book appointment clicked');
+  assert.equal(rows[0][col], `${SERVICE_EN[8]} (8)`);
+  assert.equal(rows[1][col], `${SERVICE_EN[26]} (26)`);
+  assert.equal(submissionSheet([sub()], CATALOGUE, [])['rows'][0][col], null);
 });

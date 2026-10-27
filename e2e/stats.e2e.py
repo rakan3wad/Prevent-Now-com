@@ -49,6 +49,8 @@ with sync_playwright() as p:
     expect(source).to_be_visible(timeout=15000)
     with one.expect_page():
         source.click()
+    with one.expect_page():
+        page.locator('a', has_text='حجز موعد').first.click()
     page.wait_for_timeout(1500)  # let the beacon and the submission land
 
     # Device 2: only opens the home page.
@@ -88,14 +90,15 @@ with sync_playwright() as p:
     rows = list(ws.iter_rows(values_only=True))
     assert len(rows) == 2, f'expected header + 1 row, got {len(rows)}'
     header, row = rows
-    assert len(header) == 15 + 78, len(header)
+    assert len(header) == 16 + 78, len(header)
     assert row[header.index('Gender')] == 'Female'
     assert row[header.index('Age')] in (54, 55)
-    assert 'Yes' in row[15:]
+    assert 'Yes' in row[16:]
+    assert row[header.index('Book appointment clicked')], 'book click not on the row'
     assert not any(isinstance(v, str) and any('\u0600' <= ch <= '\u06ff' for ch in v) for r in rows for v in r), 'Arabic left in Excel'
     assert not ws.sheet_view.rightToLeft
     assert 'Summary' in wb.sheetnames
-    print('excel ok:', row[15:].count('Yes'), 'screenings shown')
+    print('excel ok:', row[16:].count('Yes'), 'screenings shown')
 
     # PDF.
     dash.emulate_media(media='print')
