@@ -97,7 +97,15 @@ export default function DashboardStats() {
     [catalogue],
   );
 
-  const downloadExcel = async () => {
+  const downloadExcel = () => {
+    setLoadError(null);
+    buildExcel().catch(error => {
+      console.error('Could not build the Excel file:', error);
+      setLoadError('تعذّر إنشاء ملف Excel. حاول مرة أخرى.');
+    });
+  };
+
+  const buildExcel = async () => {
     if (!data || !summary) return;
     const { default: writeXlsxFile } = await import('write-excel-file/browser');
     const sheet = submissionSheet(data.submissions, catalogue);
