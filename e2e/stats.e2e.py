@@ -89,12 +89,13 @@ with sync_playwright() as p:
     assert len(rows) == 2, f'expected header + 1 row, got {len(rows)}'
     header, row = rows
     assert len(header) == 15 + 78, len(header)
-    assert row[header.index('الجنس')] == 'أنثى'
-    assert row[header.index('العمر')] in (54, 55)
-    assert 'نعم' in row[15:]
-    assert ws.sheet_view.rightToLeft
+    assert row[header.index('Gender')] == 'Female'
+    assert row[header.index('Age')] in (54, 55)
+    assert 'Yes' in row[15:]
+    assert not any(isinstance(v, str) and any('\u0600' <= ch <= '\u06ff' for ch in v) for r in rows for v in r), 'Arabic left in Excel'
+    assert not ws.sheet_view.rightToLeft
     assert 'Summary' in wb.sheetnames
-    print('excel ok:', row[15:].count('نعم'), 'screenings shown')
+    print('excel ok:', row[15:].count('Yes'), 'screenings shown')
 
     # PDF.
     dash.emulate_media(media='print')

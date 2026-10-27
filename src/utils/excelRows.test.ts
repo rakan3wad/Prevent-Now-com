@@ -11,8 +11,10 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { submissionSheet, FIXED_HEADERS } from './excelRows.ts';
+import { SERVICE_EN, RISK_EN, FUNNEL_EN } from './exportEnglish.ts';
+import { summarize } from './summary.ts';
 import type { StoredSubmission } from './summary.ts';
-import type { Recommendation } from './recommendationEngine.ts';
+import { RISK_LABEL, type Recommendation } from './recommendationEngine.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CATALOGUE: Recommendation[] = JSON.parse(
@@ -34,24 +36,42 @@ test('there are 15 fixed columns and one per screening in the catalogue', () => 
   const { headers } = submissionSheet([], CATALOGUE);
   assert.equal(FIXED_HEADERS.length, 15);
   assert.equal(headers.length, 15 + CATALOGUE.length);
-  assert.equal(headers[15], `${CATALOGUE[0].service} (${CATALOGUE[0].id})`);
+  assert.equal(headers[15], `${SERVICE_EN[CATALOGUE[0].id]} (${CATALOGUE[0].id})`);
 });
 
-test('a shown screening is نعم and every other one is لا', () => {
+test('every header is in English', () => {
+  const { headers } = submissionSheet([], CATALOGUE);
+  assert.deepEqual(headers.filter(h => /[\u0600-\u06FF]/.test(h)), []);
+});
+
+test('every screening in the catalogue has an English name', () => {
+  assert.deepEqual(CATALOGUE.filter(r => !SERVICE_EN[r.id]).map(r => r.id), []);
+});
+
+test('every risk factor has an English label', () => {
+  assert.deepEqual(Object.keys(RISK_LABEL).filter(k => !RISK_EN[k]), []);
+});
+
+test('every funnel step has an English label', () => {
+  const { funnel } = summarize([], []);
+  assert.deepEqual(funnel.filter(f => !FUNNEL_EN[f.label]).map(f => f.label), []);
+});
+
+test('a shown screening is Yes and every other one is No', () => {
   const { rows } = submissionSheet([sub()], CATALOGUE);
   const col = 15 + CATALOGUE.findIndex(r => r.id === 8);
-  assert.equal(rows[0][col], 'نعم');
-  assert.equal(rows[0].slice(15).filter(v => v === 'نعم').length, 1);
+  assert.equal(rows[0][col], 'Yes');
+  assert.equal(rows[0].slice(15).filter(v => v === 'Yes').length, 1);
 });
 
-test('a conditional screening is لا', () => {
+test('a conditional screening is No', () => {
   const { rows } = submissionSheet([sub({ recommendations: [{ id: 8, eligibility: 'conditional', missing_facts: ['x'] }] })], CATALOGUE);
-  assert.ok(rows[0].slice(15).every(v => v === 'لا'));
+  assert.ok(rows[0].slice(15).every(v => v === 'No'));
 });
 
 test('a missing height stays empty, never 0', () => {
   const { rows } = submissionSheet([sub({ height: null })], CATALOGUE);
-  assert.equal(rows[0][FIXED_HEADERS.indexOf('الطول (سم)')], null);
+  assert.equal(rows[0][FIXED_HEADERS.indexOf('Height (cm)')], null);
 });
 
 test('the date is shown in Riyadh time', () => {
@@ -59,12 +79,19 @@ test('the date is shown in Riyadh time', () => {
   assert.equal(rows[0][1], '2026-10-28 00:30');
 });
 
-test('basic columns carry the stored answers and the age at submission', () => {
-  const { rows } = submissionSheet([sub()], CATALOGUE);
+test('basic columns carry the stored answers in English and the age at submission', () => {
+  const { rows } = submissionSheet([sub({ smoking_status: 'سابقاً' })], CATALOGUE);
   const at = (h: typeof FIXED_HEADERS[number]) => rows[0][FIXED_HEADERS.indexOf(h)];
-  assert.equal(at('رقم الإرسال'), 7);
-  assert.equal(at('العمر'), 55);
-  assert.equal(at('الجنس'), 'أنثى');
-  assert.equal(at('الحمل'), 'لا');
-  assert.notEqual(at('عوامل الخطر'), 'diabetes', 'risk keys are shown as their Arabic labels');
+  assert.equal(at('Submission ID'), 7);
+  assert.equal(at('Age'), 55);
+  assert.equal(at('Calendar'), 'Gregorian');
+  assert.equal(at('Gender'), 'Female');
+  assert.equal(at('Smoking'), 'Former smoker');
+  assert.equal(at('Pregnant'), 'No');
+  assert.equal(at('Risk factors'), 'Diabetes or prediabetes');
+});
+
+test('no cell in a full row is in Arabic', () => {
+  const { rows } = submissionSheet([sub({ birth_date_type: 'هجري', gender: 'ذكر', smoking_status: 'نعم', is_pregnant: null })], CATALOGUE);
+  assert.deepEqual(rows[0].filter(v => typeof v === 'string' && /[\u0600-\u06FF]/.test(v)), []);
 });

@@ -5,6 +5,7 @@ import {
   type Breakdown, type Cell, type StoredEvent, type StoredSubmission,
 } from '../utils/summary';
 import { submissionSheet } from '../utils/excelRows';
+import { FUNNEL_EN, SERVICE_EN } from '../utils/exportEnglish';
 import type { Recommendation } from '../utils/recommendationEngine';
 
 /* The password lives only for this tab: closing it logs out, and nothing
@@ -12,10 +13,10 @@ import type { Recommendation } from '../utils/recommendationEngine';
 const PASSWORD_KEY = 'sp_admin';
 
 const RANGES = [
-  { label: 'آخر 7 أيام', days: 7 },
-  { label: 'آخر 30 يومًا', days: 30 },
-  { label: 'آخر 90 يومًا', days: 90 },
-  { label: 'كل الفترة', days: null },
+  { label: 'آخر 7 أيام', en: 'Last 7 days', days: 7 },
+  { label: 'آخر 30 يومًا', en: 'Last 30 days', days: 30 },
+  { label: 'آخر 90 يومًا', en: 'Last 90 days', days: 90 },
+  { label: 'كل الفترة', en: 'All time', days: null },
 ] as const;
 type Range = typeof RANGES[number];
 
@@ -109,21 +110,21 @@ export default function DashboardStats() {
     if (!data || !summary) return;
     const { default: writeXlsxFile } = await import('write-excel-file/browser');
     const sheet = submissionSheet(data.submissions, catalogue);
-    const asCell = (c: Cell) => (c.count === SMALL ? SMALL : c.count);
+    const asCell = (c: Cell) => (c.count === SMALL ? 'Fewer than 5' : c.count);
     const summaryRows = [
-      ['الفترة', range.label],
-      ['زوار الموقع', summary.headline.visitors],
-      ['كشوفات مكتملة', summary.headline.completed],
-      ['توصيات قُدّمت', summary.headline.recommendations],
+      ['Period', range.en],
+      ['Site visitors', summary.headline.visitors],
+      ['Completed screenings', summary.headline.completed],
+      ['Recommendations given', summary.headline.recommendations],
       [],
-      ...summary.funnel.map(f => [f.label, f.devices]),
+      ...summary.funnel.map(f => [FUNNEL_EN[f.label] ?? f.label, f.devices]),
       [],
-      ['الفحص', 'عدد من ظهر لهم', 'حجز موعد', 'المصدر'],
-      ...summary.perScreening.map(p => [serviceName(p.id), asCell(p.received), p.book, p.source]),
+      ['Screening', 'People shown it', 'Book appointment clicks', 'Source clicks'],
+      ...summary.perScreening.map(p => [SERVICE_EN[p.id] ?? serviceName(p.id), asCell(p.received), p.book, p.source]),
     ];
     await writeXlsxFile([
-      { sheet: 'Submissions', rightToLeft: true, data: [sheet.headers, ...sheet.rows] },
-      { sheet: 'Summary', rightToLeft: true, data: summaryRows },
+      { sheet: 'Submissions', data: [sheet.headers, ...sheet.rows] },
+      { sheet: 'Summary', data: summaryRows },
     ]).toFile(`start-preventing-stats-${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 

@@ -1,0 +1,140 @@
+/**
+ * English for the Excel export, which goes to English readers while the site
+ * and the PDF stay Arabic. USPSTF names follow the topic on the linked page.
+ *
+ * A screening, risk factor or funnel step added later needs an entry here;
+ * excelRows.test.ts fails until it has one.
+ */
+
+export const SERVICE_EN: Record<number, string> = {
+  1: 'Obesity in children and adolescents: behavioral interventions',
+  2: 'Falls prevention exercise (older adults)',
+  4: 'Breast cancer screening (mammogram)',
+  7: 'Folic acid supplementation',
+  8: 'Anxiety screening (adults)',
+  9: 'Depression screening (adults)',
+  10: 'Latent tuberculosis screening',
+  11: 'Anxiety screening (children and adolescents)',
+  12: 'Depression screening (adolescents)',
+  14: 'Statin for heart disease prevention',
+  16: 'Healthy lifestyle counseling (no CVD risk factors)',
+  17: 'Low-dose aspirin for heart disease prevention',
+  18: 'Fluoride supplements for children',
+  20: 'Low-dose aspirin to prevent preeclampsia',
+  21: 'Chlamydia and gonorrhea screening',
+  23: 'Prediabetes and type 2 diabetes screening',
+  24: 'Gestational diabetes screening',
+  25: 'Healthy weight gain in pregnancy counseling',
+  26: 'Colorectal cancer screening',
+  29: 'Hypertension screening',
+  30: 'Lung cancer screening (low-dose CT)',
+  31: 'Tobacco use screening and cessation support',
+  33: 'Hepatitis B screening',
+  34: 'Healthy diet and activity counseling (high CVD risk)',
+  35: 'STI prevention counseling',
+  36: 'Drug use screening',
+  37: 'Tobacco use prevention (children and adolescents)',
+  38: 'Hepatitis C screening',
+  39: 'Abdominal aortic aneurysm screening',
+  41: 'Asymptomatic bacteriuria screening',
+  42: 'Breast cancer risk-reducing medications',
+  43: 'BRCA-related cancer risk assessment',
+  44: 'Hepatitis B screening in pregnancy',
+  47: 'Perinatal depression prevention counseling',
+  48: 'Newborn eye ointment (gonococcal prophylaxis)',
+  49: 'Unhealthy alcohol use screening',
+  50: 'Intimate partner violence screening',
+  51: 'Weight loss behavioral interventions',
+  53: 'Cervical cancer screening',
+  54: 'Osteoporosis screening',
+  56: 'Prostate cancer screening (PSA)',
+  57: 'Skin cancer prevention counseling',
+  59: 'Vision screening for amblyopia',
+  60: 'Breastfeeding support',
+  61: 'Rh(D) blood type screening',
+  67: 'Blood pressure monitoring in pregnancy',
+  1001: 'Hypertension screening (MOH)',
+  1002: 'BMI measurement (MOH)',
+  1003: 'Intensive behavioral weight loss program (MOH)',
+  1004: 'Bariatric surgery assessment (MOH)',
+  1005: 'Lipid panel (MOH)',
+  1006: 'Lipid panel (MOH)',
+  1007: 'Early lipid panel (MOH)',
+  1008: 'Early lipid panel (MOH)',
+  1009: 'Prediabetes and diabetes screening (MOH)',
+  1010: 'Early diabetes screening (MOH)',
+  1011: 'Mammogram (MOH)',
+  1012: 'Early mammogram (MOH)',
+  1013: 'Colon cancer screening (MOH)',
+  1014: 'Colon cancer screening, individual decision (MOH)',
+  1015: 'Colonoscopy for high-risk people (MOH)',
+  1016: 'Osteoporosis screening, DEXA (MOH)',
+  1017: 'Osteoporosis screening, DEXA (MOH)',
+  1018: 'Early osteoporosis screening, DEXA (MOH)',
+  1019: 'Early osteoporosis screening, DEXA (MOH)',
+  1020: 'Seasonal flu vaccine (MOH)',
+  1021: 'Pneumococcal vaccine, PCV (MOH)',
+  1022: 'Pneumococcal vaccine, PCV (MOH)',
+  1023: 'Shingles vaccine, Shingrix (MOH)',
+  1024: 'Shingles vaccine, Shingrix (MOH)',
+  1025: 'Hepatitis B vaccine (MOH)',
+  1026: 'RSV vaccine (MOH)',
+  1028: 'Quitting smoking for heart health (MOH)',
+  1029: 'Kidney function test (MOH)',
+  1030: 'Seasonal flu vaccine (MOH)',
+  1031: 'HPV vaccine (MOH)',
+  1032: 'Cervical cancer screening (MOH)',
+  1033: 'HPV vaccine (MOH)',
+};
+
+export const RISK_EN: Record<string, string> = {
+  hypertension: 'High blood pressure',
+  diabetes: 'Diabetes or prediabetes',
+  dyslipidemia: 'High cholesterol',
+  family_history_cvd: 'Family history of early heart disease',
+  increased_risk_sti_hiv: 'HIV or STI risk factors',
+  increased_risk_hiv: 'HIV risk factors',
+  increased_risk_sti: 'STI risk factors',
+  family_history_breast_ovarian: 'Prior breast cancer or family history of breast or ovarian cancer',
+  increased_risk_breast_cancer: 'Increased breast cancer risk',
+  chronic_heart_disease: 'Chronic heart disease',
+  chronic_lung_disease: 'Chronic lung disease',
+  chronic_kidney_disease: 'Chronic kidney disease or dialysis',
+  chronic_liver_disease: 'Chronic liver disease',
+  immunocompromised: 'Weakened or suppressed immunity',
+  has_osteoporosis: 'Diagnosed osteoporosis',
+  prior_fragility_fracture: 'Prior fracture from a minor fall',
+  parental_hip_fracture: 'Parent with a hip fracture',
+  long_term_steroids: 'Steroid use for over 3 months',
+  sickle_cell: 'Sickle cell anemia',
+  early_menopause: 'Menopause between 40 and 50',
+  menopause: 'Menopause (12 months without a period)',
+  sleep_apnea: 'Sleep apnea',
+  family_history_diabetes: 'Family history of diabetes',
+  family_history_crc: 'Family history of colon cancer or adenomas',
+  ibd: 'Inflammatory bowel disease',
+  pcos: 'Polycystic ovary syndrome',
+  prior_gestational_diabetes: 'Prior gestational diabetes',
+  prior_chest_radiation: 'Chest radiation before age 30',
+};
+
+/** The stored form answers, per column, since نعم means different things. */
+export const CALENDAR_EN: Record<string, string> = { 'ميلادي': 'Gregorian', 'هجري': 'Hijri' };
+export const GENDER_EN: Record<string, string> = { 'ذكر': 'Male', 'أنثى': 'Female' };
+export const SMOKING_EN: Record<string, string> = {
+  'نعم': 'Current smoker', 'سابقاً': 'Former smoker', 'لا': 'Never smoked',
+};
+export const YES_NO_EN: Record<string, string> = { 'نعم': 'Yes', 'لا': 'No' };
+
+export const FUNNEL_EN: Record<string, string> = {
+  'زوار الموقع': 'Site visitors',
+  'زوار صفحة الكشف': 'Visited the screening page',
+  'بدأوا الكشف': 'Started the screening',
+  'وصلوا إلى بيانات إضافية': 'Reached additional details',
+  'وصلوا إلى عوامل الخطر': 'Reached risk factors',
+  'أكملوا الكشف': 'Completed the screening',
+};
+
+/** Unknown values pass through rather than vanish. */
+export const en = (map: Record<string, string>, value: string | null) =>
+  value === null ? null : map[value] ?? value;
