@@ -1,7 +1,9 @@
 import { Shield } from 'lucide-react';
-import { Routes, Route, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import Screening from './pages/Screening';
 import Contact from './pages/Contact';
+import { record } from './utils/recorder';
 
 /* Each card is one of the questions the screening answers, so the mark is a
    question glyph rather than a topic icon: the four of them read as a list of
@@ -97,13 +99,25 @@ function Home() {
   );
 }
 
+/** One page_view per route change. The dashboard's own visits are not visitors. */
+function PageViews() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (pathname !== '/dashboard-stats') record('page_view');
+  }, [pathname]);
+  return null;
+}
+
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/screening" element={<Screening />} />
-      <Route path="/contact" element={<Contact />} />
-    </Routes>
+    <>
+      <PageViews />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/screening" element={<Screening />} />
+        <Route path="/contact" element={<Contact />} />
+      </Routes>
+    </>
   );
 }
 

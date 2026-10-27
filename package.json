@@ -14,7 +14,6 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.7.2",
     "@libsql/client": "^0.18.0",
-    "@supabase/supabase-js": "^2.47.10",
     "lucide-react": "^0.344.0",
     "moment-hijri": "^3.0.0",
     "react": "^18.3.1",
@@ -33,7 +32,6 @@
     "eslint-plugin-react-refresh": "^0.4.11",
     "globals": "^15.9.0",
     "postcss": "^8.4.35",
-    "supabase": "^2.6.8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5.5.3",
     "typescript-eslint": "^8.3.0",

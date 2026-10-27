@@ -3,8 +3,8 @@ import "./Screening.css";
 import '@fortawesome/fontawesome-free/css/all.css';
 import ReactMarkdown from 'react-markdown';
 import DatePicker from '../components/DatePicker';
-import { supabase } from '../lib/supabase';
 import { track } from '../utils/analytics';
+import { record, saveSubmission } from '../utils/recorder';
 import {
   matchRecommendations,
   calculateAge,
@@ -324,6 +324,27 @@ const Screening = () => {
     .filter(group => group.options.length > 0),
   [riskGroups, relevantKeys, formData.riskFactors]);
 
+  /* Funnel events, each once per page visit: the first answer, then each
+     later section the first time it appears. */
+  const initialForm = React.useRef(formData);
+  const recorded = React.useRef(new Set<string>());
+  const recordOnce = useCallback((key: string, fire: () => void) => {
+    if (recorded.current.has(key)) return;
+    recorded.current.add(key);
+    fire();
+  }, []);
+  useEffect(() => {
+    if (formData !== initialForm.current) recordOnce('start', () => record('screening_start'));
+  }, [formData, recordOnce]);
+  useEffect(() => {
+    if (showRiskSection) recordOnce('step2', () => record('screening_step', { step: 2 }));
+  }, [showRiskSection, recordOnce]);
+  useEffect(() => {
+    if (showRiskSection && visibleRiskGroups.length > 0) {
+      recordOnce('step3', () => record('screening_step', { step: 3 }));
+    }
+  }, [showRiskSection, visibleRiskGroups.length, recordOnce]);
+
   /* Height and weight can also be entered from inside the BMI result card, so
      the list is re-matched when they change. Deliberately does not re-record
      the submission or fire analytics again: this is the same screening, not a
@@ -333,37 +354,29 @@ const Screening = () => {
     setResults(matchRecommendations(catalogue, buildProfile()));
   }, [showRecommendations, catalogue, buildProfile]);
 
-  const storeSubmission = async (profile: HealthProfile, matched: MatchedRecommendation[]) => {
-    const insert = supabase.from('screening_submissions').insert([{
-      birth_date: formData.birthDate,
+  const storeSubmission = (profile: HealthProfile, matched: MatchedRecommendation[]) => {
+    const d = formData.birthDate;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    // Never let storage delay or block the user's result: not awaited, bounded, failures swallowed.
+    void saveSubmission({
+      birth_date: d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : null,
       birth_date_type: formData.birthDateType,
-      gender: formData.gender,
+      gender: formData.gender || null,
       weight: formData.weight ? parseFloat(formData.weight) : null,
       height: formData.height ? parseFloat(formData.height) : null,
       bmi,
-      is_pregnant: profile.isPregnant === 'نعم',
-      smoking_status: formData.smokingStatus,
+      // The raw answer, so "not asked" is never stored as "no".
+      is_pregnant: showPregnancyQuestion && profile.isPregnant ? profile.isPregnant : null,
+      smoking_status: showRiskSection ? formData.smokingStatus || null : null,
       pack_years: formData.packYears ? parseFloat(formData.packYears) : null,
       years_since_quit: formData.yearsSinceQuit ? parseFloat(formData.yearsSinceQuit) : null,
       risk_factors: formData.riskFactors,
       recommendations: matched.map(rec => ({
         id: rec.id,
-        population: rec.population,
-        grade: rec.grade,
-        url: rec.url,
         eligibility: rec.eligibility,
         missing_facts: rec.missingFacts,
       })),
-    }]);
-
-    // Never let analytics storage delay or block the user's result.
-    const timeout = new Promise<void>(resolve => setTimeout(resolve, 3000));
-    await Promise.race([
-      insert.then(({ error }: { error: unknown }) => {
-        if (error) console.error('Error storing data:', error);
-      }),
-      timeout,
-    ]).catch(err => console.error('Failed to store data:', err));
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -371,6 +384,7 @@ const Screening = () => {
     if (!canSubmit) return;
 
     track('screening_click');
+    record('screening_complete');
 
     setIsLoading(true);
     setLoadError(null);
@@ -385,7 +399,7 @@ const Screening = () => {
 
       setResults(matched);
       setShowRecommendations(true);
-      void storeSubmission(profile, matched);
+      storeSubmission(profile, matched);
     } catch (error) {
       console.error('Could not produce recommendations:', error);
       // Showing an unfiltered or partly-filtered list would be worse than
@@ -523,7 +537,10 @@ const Screening = () => {
           href={SEHHATY_APP_URL}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => track('book_appointment', { recommendation_id: rec.id })}
+          onClick={() => {
+            track('book_appointment', { recommendation_id: rec.id });
+            record('book_appointment', { recommendation_id: rec.id });
+          }}
           className="self-start bg-teal-500 hover:bg-teal-600 text-white font-bold px-5 py-2.5 rounded-lg transition-colors duration-200 flex items-center gap-2"
         >
           <i className="fas fa-calendar-check"></i>
@@ -549,7 +566,10 @@ const Screening = () => {
             href={rec.url}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => track('open_source', { recommendation_id: rec.id })}
+            onClick={() => {
+              track('open_source', { recommendation_id: rec.id });
+              record('open_source', { recommendation_id: rec.id });
+            }}
             className="text-teal-400 hover:text-teal-300 transition-colors text-sm flex items-center gap-2 self-start bg-white/5 px-4 py-2 rounded-lg"
           >
             <i className="fas fa-external-link-alt"></i>

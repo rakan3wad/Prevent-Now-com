@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { record } from '../utils/recorder';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -44,20 +44,8 @@ const Contact = () => {
     setSubmitStatus({ type: null, message: '' });
 
     try {
-      // Store in Supabase
-      const { error: supabaseError } = await supabase
-        .from('contact_messages')
-        .insert([
-          {
-            email: formData.email,
-            message: formData.message,
-            created_at: new Date().toISOString(),
-          }
-        ]);
-
-      if (supabaseError) throw supabaseError;
-
       await deliverMessage(formData.email, formData.message);
+      record('contact_sent');
 
       setSubmitStatus({
         type: 'success',
