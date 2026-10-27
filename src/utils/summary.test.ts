@@ -15,9 +15,12 @@ import {
 const A = '00000000-0000-4000-8000-00000000000a';
 const B = '00000000-0000-4000-8000-00000000000b';
 
+let nextDevice = 0;
+/** Each call is a different person unless the test passes a device_id. */
 function sub(over: Partial<StoredSubmission> = {}): StoredSubmission {
+  const device_id = `00000000-0000-4000-9000-${String(nextDevice++).padStart(12, '0')}`;
   return {
-    id: 1, created_at: '2026-10-27T10:00:00.000Z', device_id: A,
+    id: 1, created_at: '2026-10-27T10:00:00.000Z', device_id,
     birth_date: '1971-03-04', birth_date_type: 'ميلادي', gender: 'أنثى',
     height: 160, weight: 70, bmi: 27.3, is_pregnant: 'لا', smoking_status: 'لا',
     pack_years: null, years_since_quit: null, risk_factors: [],
@@ -148,4 +151,31 @@ test('a 7-day range starts at Riyadh midnight six days before today', () => {
   // 2026-10-27 22:00 UTC is already 28 Oct in Riyadh.
   assert.equal(rangeStart(7, new Date('2026-10-27T22:00:00Z')), '2026-10-21T21:00:00.000Z');
   assert.equal(rangeStart(1, new Date('2026-10-27T10:00:00Z')), '2026-10-26T21:00:00.000Z');
+});
+
+test('a device that submits twice counts once, using its latest answers', () => {
+  const devices = Array.from({ length: 6 }, (_, i) => `00000000-0000-4000-8000-00000000001${i}`);
+  const subs = devices.flatMap((device_id, i) => [
+    sub({ id: i * 2, device_id, gender: 'ذكر', created_at: '2026-10-27T10:00:00Z' }),
+    sub({ id: i * 2 + 1, device_id, gender: 'أنثى', created_at: '2026-10-27T11:00:00Z' }),
+  ]);
+  const s = summarize(subs, []);
+  assert.equal(s.headline.completed, 12, 'headline counts screenings');
+  assert.equal(s.funnel[s.funnel.length - 1].devices, 6, 'funnel counts people');
+  const g = Object.fromEntries(s.gender.map(x => [x.key, x.value]));
+  assert.deepEqual(g['أنثى'], { count: 6, percent: 100 });
+  assert.equal(g['ذكر'].count, 0);
+  assert.equal(s.perScreening[0].received.count, 6);
+});
+
+test('each funnel step reports its share of the step before', () => {
+  const events = [
+    ev('page_view'), ev('page_view', { device_id: B }),
+    ev('page_view', { path: '/screening' }),
+  ];
+  const s = summarize([], events);
+  assert.equal(s.funnel[0].fromPrevious, null);
+  assert.equal(s.funnel[1].fromPrevious, 50);
+  assert.equal(s.funnel[2].fromPrevious, 0);
+  assert.equal(s.funnel[3].fromPrevious, null, 'no share of an empty step');
 });

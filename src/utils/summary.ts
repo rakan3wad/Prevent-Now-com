@@ -26,7 +26,8 @@ export type Breakdown = { key: string; value: Cell }[];
 
 export type Summary = {
   headline: { visitors: number; completed: number; recommendations: number };
-  funnel: { label: string; devices: number }[];
+  /** `fromPrevious`: percent of the step before, null for the first step or after an empty one. */
+  funnel: { label: string; devices: number; fromPrevious: number | null }[];
   perScreening: { id: number; received: Cell; book: number; source: number }[];
   avgRecommendations: number | null;
   gender: Breakdown;
@@ -111,43 +112,62 @@ function daysBetween(first: string, last: string): string[] {
   return days;
 }
 
+function withShares(steps: { label: string; devices: number }[]): Summary['funnel'] {
+  return steps.map((step, i) => {
+    const before = i > 0 ? steps[i - 1].devices : 0;
+    return { ...step, fromPrevious: before > 0 ? (step.devices / before) * 100 : null };
+  });
+}
+
 export function summarize(subs: StoredSubmission[], events: StoredEvent[]): Summary {
   const views = events.filter(e => e.name === 'page_view');
   const step = (n: number) => (e: StoredEvent) => e.name === 'screening_step' && parseDetail(e.detail).step === n;
   const eligible = subs.map(s => s.recommendations.filter(r => r.eligibility === 'eligible'));
   const given = eligible.reduce((sum, list) => sum + list.length, 0);
 
+  /* Totals about people use each device's latest screening, so someone who
+     corrects an answer and submits again is counted once, as they ended up. */
+  const latest = new Map<string, StoredSubmission>();
+  for (const s of subs) {
+    const seen = latest.get(s.device_id);
+    if (!seen || s.created_at >= seen.created_at) latest.set(s.device_id, s);
+  }
+  const people = [...latest.values()];
+  const shownToPeople = people.map(s => s.recommendations.filter(r => r.eligibility === 'eligible'));
+
   const received = new Map<number, number>();
-  for (const id of eligible.flat().map(r => r.id)) received.set(id, (received.get(id) ?? 0) + 1);
+  for (const id of shownToPeople.flat().map(r => r.id)) received.set(id, (received.get(id) ?? 0) + 1);
   const clicks = (name: string, id: number) => events.filter(e =>
     e.name === name && parseDetail(e.detail).recommendation_id === id).length;
 
   const days = [...views.map(e => riyadhDay(e.created_at)), ...subs.map(s => riyadhDay(s.created_at))].sort();
-  const pregnancyAnswers = subs.map(s => s.is_pregnant).filter(p => p !== null);
+  const pregnancyAnswers = people.map(s => s.is_pregnant).filter(p => p !== null);
 
   return {
     headline: { visitors: devices(views, () => true), completed: subs.length, recommendations: given },
-    funnel: [
+    funnel: withShares([
       { label: 'زوار الموقع', devices: devices(views, () => true) },
       { label: 'زوار صفحة الكشف', devices: devices(views, e => e.path === '/screening') },
       { label: 'بدأوا الكشف', devices: devices(events, e => e.name === 'screening_start') },
       { label: 'وصلوا إلى بيانات إضافية', devices: devices(events, step(2)) },
       { label: 'وصلوا إلى عوامل الخطر', devices: devices(events, step(3)) },
-      { label: 'أكملوا الكشف', devices: subs.length },
-    ],
+      { label: 'أكملوا الكشف', devices: people.length },
+    ]),
     perScreening: [...received.entries()]
       .sort((a, b) => b[1] - a[1])
       .map(([id, count]) => ({
         id,
-        received: cell(count, subs.length),
+        received: cell(count, people.length),
         book: clicks('book_appointment', id),
         source: clicks('open_source', id),
       })),
-    avgRecommendations: subs.length > 0 ? given / subs.length : null,
-    gender: breakdown(['ذكر', 'أنثى'], subs.map(s => s.gender)),
-    ageBands: breakdown(AGE_BANDS, subs.map(s => ageBand(s.birth_date ? ageAt(s.birth_date, s.created_at) : null))),
-    smoking: breakdown(['نعم', 'سابقاً', 'لا'], subs.map(s => s.smoking_status)),
-    bmiBands: breakdown(BMI_BANDS, subs.map(s => bmiBand(s.bmi))),
+    avgRecommendations: people.length > 0
+      ? shownToPeople.reduce((sum, list) => sum + list.length, 0) / people.length
+      : null,
+    gender: breakdown(['ذكر', 'أنثى'], people.map(s => s.gender)),
+    ageBands: breakdown(AGE_BANDS, people.map(s => ageBand(s.birth_date ? ageAt(s.birth_date, s.created_at) : null))),
+    smoking: breakdown(['نعم', 'سابقاً', 'لا'], people.map(s => s.smoking_status)),
+    bmiBands: breakdown(BMI_BANDS, people.map(s => bmiBand(s.bmi))),
     pregnantAmongAsked: cell(pregnancyAnswers.filter(p => p === 'نعم').length, pregnancyAnswers.length),
     daily: days.length === 0 ? [] : daysBetween(days[0], days[days.length - 1]).map(day => ({
       day,

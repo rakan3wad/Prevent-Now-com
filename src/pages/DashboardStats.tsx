@@ -212,19 +212,16 @@ export default function DashboardStats() {
               <h2 className="text-xl font-bold mb-3">مسار الزوار</h2>
               <table className="stats-table">
                 <tbody>
-                  {summary.funnel.map((step, i) => {
-                    const first = summary.funnel[0].devices;
-                    return (
-                      <tr key={step.label}>
-                        <td>{step.label}</td>
-                        <td>{fmt(step.devices)}</td>
-                        <td className="text-gray-300">{i === 0 || first === 0 ? '' : pct((step.devices / first) * 100)}</td>
-                      </tr>
-                    );
-                  })}
+                  {summary.funnel.map(step => (
+                    <tr key={step.label}>
+                      <td>{step.label}</td>
+                      <td>{fmt(step.devices)}</td>
+                      <td className="text-gray-300">{pct(step.fromPrevious)}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
-              <p className="text-xs text-gray-300 mt-2">النسب من إجمالي زوار الموقع.</p>
+              <p className="text-xs text-gray-300 mt-2">كل نسبة من عدد الخطوة السابقة. كل شخص يُحسب مرة واحدة حسب جهازه.</p>
             </section>
 
             <section className="stats-section stats-card">

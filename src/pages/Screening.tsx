@@ -399,7 +399,12 @@ const Screening = () => {
 
       setResults(matched);
       setShowRecommendations(true);
-      storeSubmission(profile, matched);
+      try {
+        storeSubmission(profile, matched);
+      } catch (error) {
+        // Saving is never worth hiding a result the user already has.
+        console.error('Submission not stored:', error);
+      }
     } catch (error) {
       console.error('Could not produce recommendations:', error);
       // Showing an unfiltered or partly-filtered list would be worse than

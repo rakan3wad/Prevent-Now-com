@@ -3,8 +3,9 @@
  * before anything reaches the database.
  *
  * Both endpoints are public, so every field is checked for type and size here
- * and anything unexpected is refused outright: a refused record costs one
- * missing data point, an accepted bad one corrupts every total built on it.
+ * and anything malformed is refused outright: an accepted bad record corrupts
+ * every total built on it. Implausible numbers are the one exception; see
+ * optionalNumber.
  */
 
 export const EVENT_NAMES = [
@@ -78,12 +79,17 @@ function optionalText(value: unknown, max = MAX_TEXT): string | null {
   return value;
 }
 
-/** Form fields arrive as numbers or as the raw input string; blank means unanswered. */
+/**
+ * Form fields arrive as numbers or as the raw input string; blank means
+ * unanswered. A value of the wrong type is refused, but an implausible one
+ * (a height typed in metres) is only dropped, so one typo does not cost the
+ * whole submission.
+ */
 function optionalNumber(value: unknown, min: number, max: number): number | null {
   if (value === undefined || value === null || value === '') return null;
   const n = typeof value === 'string' ? Number(value) : value;
-  if (typeof n !== 'number' || !Number.isFinite(n) || n < min || n > max) throw new Invalid();
-  return n;
+  if (typeof n !== 'number' || !Number.isFinite(n)) throw new Invalid();
+  return n < min || n > max ? null : n;
 }
 
 function optionalDate(value: unknown): string | null {

@@ -88,8 +88,11 @@ test('a height that is not a number is refused', () => {
   assert.equal(validateSubmission({ ...ADULT_WOMAN, height: 'abc' }), null);
 });
 
-test('a height out of range is refused', () => {
-  assert.equal(validateSubmission({ ...ADULT_WOMAN, height: 1000 }), null);
+test('a height typed in metres is dropped, and the rest of the submission kept', () => {
+  const s = validateSubmission({ ...ADULT_WOMAN, height: 1.7, bmi: 242 });
+  assert.equal(s?.height, null);
+  assert.equal(s?.bmi, null);
+  assert.equal(s?.gender, 'أنثى');
 });
 
 test('more than 200 recommendations is refused', () => {

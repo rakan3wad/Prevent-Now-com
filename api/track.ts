@@ -4,9 +4,9 @@
  * Public by necessity, so every event is validated against a fixed list of
  * names and sizes before it is stored. See src/utils/records.ts.
  */
-import { db } from './_db';
-import { readBody, type Req, type Res } from './_body';
-import { validateEvent, MAX_BODY_BYTES } from '../src/utils/records';
+import { db } from './_db.js';
+import { readBody, type Req, type Res } from './_body.js';
+import { validateEvent, MAX_BODY_BYTES } from '../src/utils/records.js';
 
 export default async function handler(req: Req, res: Res) {
   if (req.method !== 'POST') {

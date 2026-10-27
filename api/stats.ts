@@ -11,9 +11,9 @@
  *   ADMIN_PASSWORD  long random password for /dashboard-stats
  *   plus TURSO_DATABASE_URL and TURSO_AUTH_TOKEN (see api/_db.ts)
  */
-import { db } from './_db';
-import type { Req, Res } from './_body';
-import { passwordMatches } from '../src/utils/password';
+import { db } from './_db.js';
+import type { Req, Res } from './_body.js';
+import { passwordMatches } from '../src/utils/password.js';
 
 const parseList = (text: unknown) => JSON.parse(String(text ?? '[]'));
 
