@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.7.2",
+    "@libsql/client": "^0.18.0",
     "@supabase/supabase-js": "^2.47.10",
     "lucide-react": "^0.344.0",
     "moment-hijri": "^3.0.0",
