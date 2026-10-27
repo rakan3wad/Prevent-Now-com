@@ -133,26 +133,20 @@ const loadRecommendations = async (): Promise<Recommendation[]> => {
   return data as Recommendation[];
 };
 
-/* Every screening starts from here. Nothing about a previous visit (on this
-   browser or any other) is allowed to pre-fill it: the answers are health
-   data, and a device that has never been used for a screening must show an
-   empty form, not someone else's. */
-const BLANK_FORM: FormData = {
-  birthDate: null,
-  birthDateType: 'ميلادي',
-  gender: '',
-  weight: '',
-  height: '',
-  isPregnant: '',
-  smokingStatus: '',
-  packYears: '',
-  yearsSinceQuit: '',
-  riskFactors: [],
-};
-
 const Screening = () => {
   const recommendationsRef = React.useRef<HTMLHeadingElement | null>(null);
-  const [formData, setFormData] = useState<FormData>(BLANK_FORM);
+  const [formData, setFormData] = useState<FormData>({
+    birthDate: null,
+    birthDateType: 'ميلادي',
+    gender: '',
+    weight: '',
+    height: '',
+    isPregnant: '',
+    smokingStatus: '',
+    packYears: '',
+    yearsSinceQuit: '',
+    riskFactors: [],
+  });
 
   const [results, setResults] = useState<MatchedRecommendation[]>([]);
   /* Kept so that entering a height and weight from inside a result card can
@@ -179,27 +173,6 @@ const Screening = () => {
       recommendationsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [showRecommendations, results]);
-
-  const resetScreening = useCallback(() => {
-    setFormData(BLANK_FORM);
-    setResults([]);
-    setCatalogue(null);
-    setShowRecommendations(false);
-    setLoadError(null);
-  }, []);
-
-  /* A normal load already starts blank: component state is the only place
-     answers live, and nothing is written to storage. The gap is the
-     back/forward cache: returning to the page restores the whole live DOM and
-     React tree, answers and result cards included, without ever re-mounting.
-     `persisted` is true only on that restore path, so this clears it. */
-  useEffect(() => {
-    const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) resetScreening();
-    };
-    window.addEventListener('pageshow', onPageShow);
-    return () => window.removeEventListener('pageshow', onPageShow);
-  }, [resetScreening]);
 
   /**
    * Height and weight are required, not optional: without a BMI the engine
@@ -652,10 +625,7 @@ const Screening = () => {
       </div>
 
       <div className="container mx-auto px-4 md:px-8 lg:px-32 xl:px-64 py-8">
-        {/* autoComplete="off" throughout: a browser profile synced to a new
-            phone or laptop carries saved form values with it, which is the one
-            way a "fresh" device could arrive pre-filled. */}
-        <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-8" autoComplete="off">
+        <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-8">
           {/* Basic info */}
           <div className="space-y-4">
             <h2 className="text-2xl text-white font-bold mb-4">المعلومات الأساسية</h2>
@@ -677,7 +647,7 @@ const Screening = () => {
 
             <div className="mb-4">
               <label className="block text-white mb-2">الجنس</label>
-              <select name="gender" value={formData.gender} onChange={handleInputChange} className={inputClass} autoComplete="off">
+              <select name="gender" value={formData.gender} onChange={handleInputChange} className={inputClass}>
                 <option value="">اختر</option>
                 <option value="ذكر">ذكر</option>
                 <option value="أنثى">أنثى</option>
@@ -687,13 +657,13 @@ const Screening = () => {
             <div>
               <label className="block text-white mb-2">الطول (سم)</label>
               <input type="number" name="height" value={formData.height} onChange={handleInputChange}
-                className={inputClass} placeholder="170" min="0" autoComplete="off" />
+                className={inputClass} placeholder="170" min="0" />
             </div>
 
             <div>
               <label className="block text-white mb-2">الوزن (كجم)</label>
               <input type="number" name="weight" value={formData.weight} onChange={handleInputChange}
-                className={inputClass} placeholder="70" min="0" autoComplete="off" />
+                className={inputClass} placeholder="70" min="0" />
               {bmi === null && (formData.height || formData.weight) && (
                 <p className="mt-2 text-gray-300 text-sm">
                   أدخل الطول والوزن معًا لحساب مؤشر كتلة الجسم، فبعض التوصيات تعتمد عليه.
@@ -724,7 +694,7 @@ const Screening = () => {
 
               <div className="mb-4">
                 <label className="block text-white mb-2">هل تدخن؟</label>
-                <select name="smokingStatus" value={formData.smokingStatus} onChange={handleInputChange} className={inputClass} autoComplete="off">
+                <select name="smokingStatus" value={formData.smokingStatus} onChange={handleInputChange} className={inputClass}>
                   <option value="">اختر</option>
                   <option value="نعم">نعم، مدخن حاليًا</option>
                   <option value="سابقاً">سابقاً، وقد أقلعت</option>
@@ -738,7 +708,7 @@ const Screening = () => {
                     عدد سنوات التدخين × عدد العلب يوميًا (علبة/سنة)
                   </label>
                   <input type="number" name="packYears" value={formData.packYears} onChange={handleInputChange}
-                    className={inputClass} placeholder="مثال: 20" min="0" autoComplete="off" />
+                    className={inputClass} placeholder="مثال: 20" min="0" />
                 </div>
               )}
 
@@ -746,7 +716,7 @@ const Screening = () => {
                 <div>
                   <label className="block text-white mb-2">كم سنة مضت منذ الإقلاع؟</label>
                   <input type="number" name="yearsSinceQuit" value={formData.yearsSinceQuit} onChange={handleInputChange}
-                    className={inputClass} placeholder="مثال: 8" min="0" autoComplete="off" />
+                    className={inputClass} placeholder="مثال: 8" min="0" />
                 </div>
               )}
 
@@ -754,7 +724,7 @@ const Screening = () => {
               {showPregnancyQuestion && (
                 <div className="mb-4">
                   <label className="block text-white mb-2">هل أنتِ حامل؟</label>
-                  <select name="isPregnant" value={formData.isPregnant} onChange={handleInputChange} className={inputClass} autoComplete="off">
+                  <select name="isPregnant" value={formData.isPregnant} onChange={handleInputChange} className={inputClass}>
                     <option value="">اختر</option>
                     <option value="نعم">نعم</option>
                     <option value="لا">لا</option>

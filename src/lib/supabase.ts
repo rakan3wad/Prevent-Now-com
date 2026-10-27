@@ -1,5 +1,22 @@
 import { createClient } from '@supabase/supabase-js';
 
+type Submission = Record<string, unknown>;
+type InsertResult = { error: unknown; data: unknown };
+interface StorageClient {
+  from: (table: string) => {
+    insert: (data: Submission | Submission[]) => InsertResult | PromiseLike<InsertResult>;
+  };
+}
+
+function isNetworkError(error: unknown): boolean {
+  if (error instanceof TypeError) return true;
+  if (!error || typeof error !== 'object') return false;
+  const detail = error as { message?: unknown; code?: unknown; name?: unknown };
+  return (typeof detail.message === 'string' && detail.message.includes('fetch'))
+    || detail.code === 'NETWORK_ERROR'
+    || detail.name === 'FetchError';
+}
+
 // Get environment variables
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -7,14 +24,13 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 // Create a mock Supabase client for offline/fallback mode
 const createMockClient = () => {
   // This is a simplified mock implementation
-  const mockStorage: Record<string, any[]> = {
+  const mockStorage: Record<string, unknown[]> = {
     'screening_submissions': []
   };
 
   return {
     from: (table: string) => ({
-      insert: (data: any) => {
-        console.log(`Mock inserting into ${table}:`, data);
+      insert: (data: Submission | Submission[]) => {
         if (!mockStorage[table]) mockStorage[table] = [];
         mockStorage[table].push(Array.isArray(data) ? [...data] : data);
         return { error: null, data: data };
@@ -22,8 +38,7 @@ const createMockClient = () => {
       select: () => {
         return { data: mockStorage[table] || [], error: null };
       },
-      upsert: (data: any) => {
-        console.log(`Mock upserting into ${table}:`, data);
+      upsert: (data: Submission | Submission[]) => {
         if (!mockStorage[table]) mockStorage[table] = [];
         mockStorage[table].push(Array.isArray(data) ? [...data] : data);
         return { error: null, data: data };
@@ -36,7 +51,7 @@ const createMockClient = () => {
 };
 
 // Create real Supabase client with fallback
-let supabaseClient: any;
+let supabaseClient: StorageClient;
 let isOfflineMode = false;
 
 // Check if Supabase is reachable
@@ -49,7 +64,7 @@ const checkConnection = async () => {
   try {
     await fetch(supabaseUrl, { method: 'HEAD', mode: 'no-cors' });
     return true;
-  } catch (error) {
+  } catch {
     console.warn('Supabase server appears to be unreachable, using offline mode');
     return false;
   }
@@ -102,19 +117,16 @@ export const supabase = {
     
     return {
       ...originalFrom,
-      insert: async (data: any) => {
+      insert: async (data: Submission | Submission[]) => {
         try {
           // Try to use the real client first
           if (!isOfflineMode) {
             try {
               const result = await originalFrom.insert(data);
               return result;
-            } catch (error: any) {
+            } catch (error: unknown) {
               // If there's a network error, fall back to mock
-              if (error instanceof TypeError || 
-                  (error.message && error.message.includes('fetch')) || 
-                  error.code === 'NETWORK_ERROR' || 
-                  error.name === 'FetchError') {
+              if (isNetworkError(error)) {
                 console.warn('Network error when inserting data, using fallback storage');
                 isOfflineMode = true;
                 const mockClient = createMockClient();

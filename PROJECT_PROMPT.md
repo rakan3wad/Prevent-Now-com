@@ -1,9 +1,9 @@
-# ابدأ الوقاية (Start Preventing): Project Specification as a Prompt
+# ابدأ الوقاية (Start Preventing) — Project Specification as a Prompt
 
 This document describes the entire project in enough detail to rebuild it from
 scratch. Read it as a single, long build prompt: everything below is a
 requirement, not a suggestion. Wording of the user-facing strings is Arabic and
-deliberate: copy it verbatim unless a section says otherwise.
+deliberate — copy it verbatim unless a section says otherwise.
 
 ---
 
@@ -14,10 +14,10 @@ personalised list for one person.
 
 **The dataset is drawn from exactly two sources, and nothing else:**
 
-1. **وزارة الصحة السعودية (Saudi Ministry of Health)**: national preventive
+1. **وزارة الصحة السعودية (Saudi Ministry of Health)** — national preventive
    programmes and published MOH guidance. This is the *primary* source: it is
    the guidance that actually governs care in the reader's country.
-2. **USPSTF: Grade A recommendations only.** Grades B, C, D and I are **out of
+2. **USPSTF — Grade A recommendations only.** Grades B, C, D and I are **out of
    scope** and must not appear in the dataset. Grade A is "recommends the
    service; there is high certainty that the net benefit is substantial", and
    restricting to it means every card the app shows is a settled, high-certainty
@@ -26,13 +26,13 @@ personalised list for one person.
 Anything from any other body (ACS, AHA, WHO, NICE, …) does not belong in this
 app, however sensible it looks.
 
-The user enters a small health profile: birth date, sex, height, weight,
+The user enters a small health profile — birth date, sex, height, weight,
 pregnancy, smoking history, and a handful of risk factors. On submit, the app
 matches that profile against the curated dataset and renders two groups of cards:
 
-1. **تنطبق عليك**: recommendations that definitely apply, each explaining *why*
+1. **تنطبق عليك** — recommendations that definitely apply, each explaining *why*
    it reached this specific person, quoting their own numbers back to them.
-2. **قد تنطبق عليك**: recommendations that hinge on a fact the user has not
+2. **قد تنطبق عليك** — recommendations that hinge on a fact the user has not
    supplied yet, naming exactly which fact is missing.
 
 It is a health-awareness tool, not a diagnostic one. Every results view carries
@@ -49,7 +49,7 @@ the disclaimer that it does not replace consulting a physician.
   preserved verbatim, but tucked inside a collapsed `<details>` block.
 - **Two sources, MOH first.** Every record declares which body it came from.
   Where MOH and USPSTF Grade A cover the same ground, the MOH version wins and
-  the USPSTF one is suppressed: see `topic` de-duplication in §4. The reader
+  the USPSTF one is suppressed — see `topic` de-duplication in §4. The reader
   is in Saudi Arabia; the national programme is what they can actually walk into
   a clinic and ask for.
 - **Never state an unverified number.** Every age band, interval and cut-off in
@@ -78,7 +78,7 @@ the disclaimer that it does not replace consulting a physician.
 | Icons | `lucide-react` (home page cards) and Font Awesome Free classes (`fas fa-*`) inside the screening/contact pages |
 | Markdown | `react-markdown` for the official recommendation text |
 | Hijri dates | `moment-hijri` (with a local `src/types/moment-hijri.d.ts` shim) |
-| Backend | Supabase (`@supabase/supabase-js`): anonymous inserts only |
+| Backend | Supabase (`@supabase/supabase-js`) — anonymous inserts only |
 | Analytics | Umami cloud, deferred CDN script |
 | Font | Tajawal from Google Fonts, imported in `src/index.css` |
 | Tests | Node's built-in test runner over TypeScript, no test framework |
@@ -132,7 +132,7 @@ supabase/migrations/20250125_create_screening_submissions.sql
 `recommendations.json`, `src/recommendations.json`, and
 `src/pages/recommendations.json`. They hold the old 50-record USPSTF-all-grades
 list with **no `criteria` blocks**, so they are dead weight and would silently
-produce zero matches if wired up, and worse, they now carry Grade B and C
+produce zero matches if wired up — and worse, they now carry Grade B and C
 records this project no longer ships. The app fetches `/recommendations.json`,
 which resolves to `public/recommendations.json`. Treat `public/` as the only
 source of truth, and delete the copies.
@@ -152,7 +152,7 @@ origin in a `source` field:
 ### 4.1 The USPSTF Grade A set
 
 Filtering the previous 50-record dataset to Grade A leaves exactly **12**
-records. These are the complete USPSTF half of the dataset, and nothing may be added to it:
+records. These are the complete USPSTF half of the dataset — do not add to it:
 
 | id | service | band | notes |
 | --- | --- | --- | --- |
@@ -169,15 +169,15 @@ records. These are the complete USPSTF half of the dataset, and nothing may be a
 | 53 | فحص سرطان عنق الرحم | ♀ 21–65 | topic `cervical` |
 | 61 | تحليل فصيلة الدم والعامل الرايزيسي (Rh) | ♀ حامل 15–49 | |
 
-**Consequence to design around:** across all 12, `requires` uses only two facts -
+**Consequence to design around:** across all 12, `requires` uses only two facts —
 `increased_risk_hiv` and `increased_risk_sti`. Everything the engine derives
 about BMI, smoking and cardiovascular risk (lung CT, AAA, obesity interventions,
-depression, BRCA, aspirin in pregnancy: all Grade B) is gone with the filter.
+depression, BRCA, aspirin in pregnancy — all Grade B) is gone with the filter.
 Those derivations stay in the code **only because MOH records use them**; if an
 MOH record does not consume a derived fact, delete the derivation rather than
 leaving dead machinery behind. §4.3 flags which facts survive.
 
-### 4.2 The MOH set: sourcing rule and candidate list
+### 4.2 The MOH set — sourcing rule and candidate list
 
 Every MOH record must cite a specific published page or document in
 `url`, and its `criteria.note` must name the clause the band came from.
@@ -190,26 +190,26 @@ The starting points:
 - Sehhaty / the periodic health examination (الفحص الدوري)
 
 **Candidate list.** These are the MOH programmes the app should cover. Every age
-band, interval and cut-off below is a **placeholder pending verification**: 
+band, interval and cut-off below is a **placeholder pending verification** —
 open the cited MOH source and replace it before shipping. Do not ship a number
 from this table on its authority.
 
 | # | service (card title) | Who, roughly | Gate | Verify |
 | --- | --- | --- | --- | --- |
-| M1 | الفحص الطبي قبل الزواج | adults intending marriage | `planning_marriage` | ✅ mandatory nationally: confirm the tested conditions (الثلاسيميا، فقر الدم المنجلي، وأمراض معدية) |
-| M2 | برنامج التطعيمات الوطني للأطفال | 0–18 | - | ⚠️ full schedule + ages from the MOH immunisation table |
-| M3 | فحص حديثي الولادة | 0 | - | ⚠️ which conditions the newborn screening panel covers |
+| M1 | الفحص الطبي قبل الزواج | adults intending marriage | `planning_marriage` | ✅ mandatory nationally — confirm the tested conditions (الثلاسيميا، فقر الدم المنجلي، وأمراض معدية) |
+| M2 | برنامج التطعيمات الوطني للأطفال | 0–18 | — | ⚠️ full schedule + ages from the MOH immunisation table |
+| M3 | فحص حديثي الولادة | 0 | — | ⚠️ which conditions the newborn screening panel covers |
 | M4 | لقاح الإنفلونزا الموسمي | annual; priority groups | `chronic_disease_any` \| age \| pregnancy | ⚠️ MOH priority-group definition |
 | M5 | لقاحات الحج والعمرة | intending pilgrims | `planning_hajj_umrah` | ⚠️ current required vaccines + timing |
-| M6 | الكشف المبكر عن سرطان الثدي (الماموغرام) | women, mid-life onward | - | ⚠️ **start age and interval**: MOH's programme differs from USPSTF; USPSTF mammography is Grade B and therefore absent, so this record is the only breast-cancer card |
-| M7 | الكشف المبكر عن سرطان القولون والمستقيم | adults | - | ⚠️ start age: topic `colorectal`, competes with USPSTF #26 (50–75) |
+| M6 | الكشف المبكر عن سرطان الثدي (الماموغرام) | women, mid-life onward | — | ⚠️ **start age and interval** — MOH's programme differs from USPSTF; USPSTF mammography is Grade B and therefore absent, so this record is the only breast-cancer card |
+| M7 | الكشف المبكر عن سرطان القولون والمستقيم | adults | — | ⚠️ start age — topic `colorectal`, competes with USPSTF #26 (50–75) |
 | M8 | فحص السكري من النوع الثاني | adults, earlier with risk factors | `bmi_overweight_or_obese`, `family_history_diabetes` | ⚠️ start age and the risk-factor trigger |
-| M9 | فحص الدهون في الدم | adults | - | ⚠️ start age and interval |
-| M10 | قياس ضغط الدم | adults | - | ⚠️ topic `blood_pressure`, competes with USPSTF #29 (18+) |
+| M9 | فحص الدهون في الدم | adults | — | ⚠️ start age and interval |
+| M10 | قياس ضغط الدم | adults | — | ⚠️ topic `blood_pressure`, competes with USPSTF #29 (18+) |
 | M11 | عيادات مكافحة التدخين | smokers | `smoker_ever` | ⚠️ topic `tobacco`, competes with USPSTF #31 |
 | M12 | الرعاية الصحية أثناء الحمل (الفحص الدوري للحوامل) | pregnant women | `pregnancy: only` | ⚠️ visit schedule and included tests |
-| M13 | فحص هشاشة العظام | postmenopausal women | `postmenopausal` | ⚠️ whether MOH publishes a screening age at all: **drop the record if it does not** |
-| M14 | النشاط البدني والغذاء الصحي | everyone | - | ⚠️ the MOH activity/dietary targets to quote in `action` |
+| M13 | فحص هشاشة العظام | postmenopausal women | `postmenopausal` | ⚠️ whether MOH publishes a screening age at all — **drop the record if it does not** |
+| M14 | النشاط البدني والغذاء الصحي | everyone | — | ⚠️ the MOH activity/dietary targets to quote in `action` |
 
 A candidate whose MOH source cannot be found is **dropped**, not softened into a
 vaguely-worded card. Fourteen honest records beat twenty invented ones.
@@ -227,13 +227,13 @@ vaguely-worded card. Fourteen honest records beat twenty invented ones.
   "source": "uspstf_a",            // "moh" | "uspstf_a"
 
   // Official population string, third person, Arabic. Shown only inside the
-  // collapsed "official text" section: never as a card title.
+  // collapsed "official text" section — never as a card title.
   "population": "البالغون ممن هم في سن 50 إلى 75 عامًا",
 
   // Official recommendation body, Arabic, Markdown. Rendered verbatim.
   "recommendation": "**التوصية الطبية:** ...",
 
-  // "A" on every uspstf_a record (a data-validation handle: the test suite
+  // "A" on every uspstf_a record (a data-validation handle — the test suite
   // asserts it). null on moh records: MOH does not grade its guidance, and
   // nothing in the UI displays this field.
   "grade": "A",
@@ -245,7 +245,7 @@ vaguely-worded card. Fourteen honest records beat twenty invented ones.
   "pregnancy": "False",
   "gender": "both",
 
-  // Short service name: this is the CARD TITLE.
+  // Short service name — this is the CARD TITLE.
   "service": "فحص سرطان القولون والمستقيم",
   // What the reader should actually do, phrased for a person.
   "action": "يُنصح بإجراء فحص للكشف المبكر عن سرطان القولون والمستقيم",
@@ -266,56 +266,56 @@ vaguely-worded card. Fourteen honest records beat twenty invented ones.
 
 ### `criteria` field semantics
 
-- **`age_min` / `age_max`**: inclusive band in completed years. `age_max: null`
+- **`age_min` / `age_max`** — inclusive band in completed years. `age_max: null`
   means open-ended.
-- **`gender`**: `both` matches anyone; `male` requires `ذكر`; `female` requires
+- **`gender`** — `both` matches anyone; `male` requires `ذكر`; `female` requires
   `أنثى`.
 - **`pregnancy`**
-  - `only`: pregnancy is the point of the recommendation. Reaches only women
+  - `only` — pregnancy is the point of the recommendation. Reaches only women
     who answered "pregnant: yes". (USPSTF #44, #45, #52, #61, plus MOH M12.)
-  - `included`: a general adult recommendation whose *text* happens to mention
+  - `included` — a general adult recommendation whose *text* happens to mention
     pregnancy. It must **still reach men and non-pregnant women**.
-  - `excluded`: does not apply during pregnancy.
-  - `any`: pregnancy irrelevant.
-- **`requires`**: every listed fact must be *known true* for the card to be
+  - `excluded` — does not apply during pregnancy.
+  - `any` — pregnancy irrelevant.
+- **`requires`** — every listed fact must be *known true* for the card to be
   "eligible"; any that is *unknown* makes it "conditional"; any that is *known
   false* drops the card entirely.
-- **`excludes`**: a hard veto. If any listed fact is true, the card is dropped,
+- **`excludes`** — a hard veto. If any listed fact is true, the card is dropped,
   no matter what else matched.
-- **`topic`**: records covering the same ground. Only the best-fitting member
+- **`topic`** — records covering the same ground. Only the best-fitting member
   of a topic is ever shown. With two sources, `topic` now does double duty:
-  1. **Within a source**: general vs pregnancy-specific (`syphilis`,
+  1. **Within a source** — general vs pregnancy-specific (`syphilis`,
      `hepatitis_b`), or paediatric vs adult.
-  2. **Across sources**: `colorectal`, `blood_pressure` and `tobacco` each have
+  2. **Across sources** — `colorectal`, `blood_pressure` and `tobacco` each have
      an MOH record *and* a USPSTF Grade A record. **MOH wins outright**, before
      any age-headroom comparison (see `betterFit` in §5).
 
 ### The fact vocabulary
 
 Facts are either ticked directly by the user or derived. Keep a fact only if a
-record in the shipped dataset actually names it in `requires`/`excludes` -
+record in the shipped dataset actually names it in `requires`/`excludes` —
 after the Grade A filter, most of the old vocabulary is MOH-driven or dead.
 
 | Fact key | Meaning | Consumed by |
 | --- | --- | --- |
 | `increased_risk_hiv` | ticked | USPSTF #6 |
 | `increased_risk_sti` | ticked | USPSTF #13 |
-| `planning_marriage` | ticked: "أنوي الزواج قريبًا" | MOH M1 |
-| `planning_hajj_umrah` | ticked: "أنوي أداء الحج أو العمرة" | MOH M5 |
+| `planning_marriage` | ticked — "أنوي الزواج قريبًا" | MOH M1 |
+| `planning_hajj_umrah` | ticked — "أنوي أداء الحج أو العمرة" | MOH M5 |
 | `hypertension` | user ticked "ارتفاع ضغط الدم" | component of `chronic_disease_any` |
 | `diabetes` | user ticked "السكري" | component of `chronic_disease_any` |
 | `dyslipidemia` | user ticked "ارتفاع الكوليسترول" | component of `chronic_disease_any` |
 | `family_history_cvd` | early family history of heart disease | component of `cvd_risk_factor` |
-| `family_history_diabetes` | ticked: family history of diabetes | MOH M8 |
+| `family_history_diabetes` | ticked — family history of diabetes | MOH M8 |
 | `chronic_disease_any` | **derived**: hypertension \| diabetes \| dyslipidemia | MOH M4 |
 | `cvd_risk_factor` | **derived**: any CVD component above, or current smoker | MOH M9 (if its band is risk-gated) |
 | `bmi_overweight_or_obese` | **derived**: BMI ≥ 25 | MOH M8 |
-| `bmi_obese` | **derived**: BMI ≥ 30 | MOH obesity guidance: delete if no verified record uses it |
+| `bmi_obese` | **derived**: BMI ≥ 30 | MOH obesity guidance — delete if no verified record uses it |
 | `smoker_current` | **derived**: smoking status = نعم | component of `cvd_risk_factor` |
 | `smoker_ever` | **derived**: current or former smoker | MOH M11 |
 | `postmenopausal` | ticked (women only) | MOH M13 |
 
-**Retired with the Grade A filter**: `bmi_high_child`, `smoker_20py_recent`,
+**Retired with the Grade A filter** — `bmi_high_child`, `smoker_20py_recent`,
 `increased_risk_tb`, `family_history_breast_ovarian`,
 `increased_risk_breast_cancer`, `high_risk_preeclampsia`. Their only consumers
 were Grade B recommendations. Delete the derivations, the checkboxes and the
@@ -324,7 +324,7 @@ form asking questions no card can use.
 
 ---
 
-## 5. The matching engine: `src/utils/recommendationEngine.ts`
+## 5. The matching engine — `src/utils/recommendationEngine.ts`
 
 Pure module. **No React, no DOM, no `fetch`.** Every function accepts an
 injectable `today: Date = new Date()` so tests are not time-dependent.
@@ -361,7 +361,7 @@ interface MatchedRecommendation extends Recommendation {
 
 ### `calculateAge(birthDate, today?) → {years, months, days}`
 
-Exact **completed** years/months/days. Do not subtract calendar years: that
+Exact **completed** years/months/days. Do not subtract calendar years — that
 reports people as a year too old between January 1 and their birthday. Borrow
 days from the month preceding `today`, then borrow months from years. Clamp
 years at ≥ 0.
@@ -386,7 +386,7 @@ girls: 2:19.1 3:18.3 4:18.0 5:18.3 6:18.8 7:19.7 8:20.7 9:21.8 10:22.9
 
 Applying the flat adult cut-off of 25 to a child would be badly wrong; that is
 the whole reason this table exists. Note that no card is gated on this any more
-(`bmi_high_child` retired with the Grade A filter): the table survives purely
+(`bmi_high_child` retired with the Grade A filter) — the table survives purely
 so the live BMI panel in §6 tones a child's reading correctly. If a verified MOH
 paediatric-obesity record appears, the fact comes back with it.
 
@@ -397,16 +397,16 @@ paediatric-obesity record appears, the fact comes back with it.
 
 Builds the two sets that drive everything. Rules:
 
-- **BMI**: if BMI is `null`, add `bmi_overweight_or_obese` and `bmi_obese` to
+- **BMI** — if BMI is `null`, add `bmi_overweight_or_obese` and `bmi_obese` to
   `unknown`. Otherwise set the ≥25 / ≥30 facts.
-- **Smoking**: if status is `''`, `smoker_ever` is unknown. Otherwise set
+- **Smoking** — if status is `''`, `smoker_ever` is unknown. Otherwise set
   `smoker_current` / `smoker_ever`.
-- **Chronic disease**: `chronic_disease_any` is true if hypertension, diabetes
+- **Chronic disease** — `chronic_disease_any` is true if hypertension, diabetes
   or dyslipidemia is ticked; *unknown* if the risk section was never answered.
-- **Cardiovascular**: `cvd_risk_factor` is true if any CVD component is ticked
+- **Cardiovascular** — `cvd_risk_factor` is true if any CVD component is ticked
   or the person currently smokes; it is *unknown* if the risk section was never
   answered or smoking status is blank.
-- **Never-seen checkboxes**: if `riskFactorsAnswered` is false, add
+- **Never-seen checkboxes** — if `riskFactorsAnswered` is false, add
   `hypertension`, `diabetes`, `dyslipidemia`, `family_history_cvd`,
   `family_history_diabetes`, `chronic_disease_any`, `increased_risk_hiv`,
   `increased_risk_sti`, `planning_marriage`, `planning_hajj_umrah` and
@@ -425,7 +425,7 @@ Builds the two sets that drive everything. Rules:
 6. Build `reasons` and `measurements` via `explainMatch`.
 7. **De-duplicate by `topic`** using `betterFit`.
 8. Sort: eligible before conditional, then `moh` before `uspstf_a`, then by `id`
-   for a stable, reproducible order. Grade is **not** a sort key any more -
+   for a stable, reproducible order. Grade is **not** a sort key any more —
    every USPSTF record is Grade A and MOH records have no grade, so the old
    `A<B<C<D<I` rank has nothing left to order.
 
@@ -434,11 +434,11 @@ The function must not mutate the input array or any record in it.
 ### `betterFit(a, b, profile, age)`
 
 Of two same-topic candidates, prefer:
-1. the `pregnancy: 'only'` version if the person is pregnant: a
+1. the `pregnancy: 'only'` version if the person is pregnant — a
    pregnancy-specific card beats a general one whatever its source;
-2. then the **`source: 'moh'`** version: national guidance beats USPSTF on the
+2. then the **`source: 'moh'`** version — national guidance beats USPSTF on the
    same topic, whatever the age bands say;
-3. otherwise the band with more **headroom** (`(age_max ?? 200) - age`) i.e.
+3. otherwise the band with more **headroom** — `(age_max ?? 200) - age` — i.e.
    the band the person is moving *into*, not ageing out of. (An 18-year-old gets
    the adult version, a 15-year-old the paediatric one.)
 4. tie-break on lowest `id`.
@@ -456,7 +456,7 @@ Produces the personalised card copy. Never touches the official
   المستهدفة ({age_min}–{age_max} سنة | {age_min} سنة فأكثر)``.
 - Adds a sex line when `gender !== 'both'`.
 - Adds `لأنكِ حامل` when `pregnancy === 'only'`.
-- For each satisfied `requires` key, a bespoke Arabic line: `cvd_risk_factor`
+- For each satisfied `requires` key, a bespoke Arabic line — `cvd_risk_factor`
   names the specific factors present (with التدخين for current smoking),
   `bmi_overweight_or_obese` quotes the reader's BMI, and everything else falls
   back to `لديك/لديكِ {RISK_LABEL[key]}`.
@@ -466,14 +466,14 @@ Produces the personalised card copy. Never touches the official
   selects the form from `profile.gender`. An 18-year-old man must never see
   pregnancy wording or feminine verb forms.
 - `measurements` are added only when the recommendation is actually gated on
-  that number: after the Grade A filter that means BMI alone (tone bad ≥ 30,
+  that number — after the Grade A filter that means BMI alone (tone bad ≥ 30,
   warn ≥ 25, else ok). The pack-years tile goes with `smoker_20py_recent`.
 
 ### Exported label maps
 
 - `SOURCE_LABEL`: `moh` → `وزارة الصحة السعودية`, `uspstf_a` →
-  `USPSTF: توصية من الدرجة A`. Used **only** inside the collapsed official-text
-  block and as the external-link text: never as a badge on the card face.
+  `USPSTF — توصية من الدرجة A`. Used **only** inside the collapsed official-text
+  block and as the external-link text — never as a badge on the card face.
 - `RISK_LABEL`: Arabic label per risk-factor key.
 - `GRADE_LABEL` is **deleted**. Nothing renders a grade any more.
 
@@ -481,7 +481,7 @@ Produces the personalised card copy. Never touches the official
 
 ## 6. Screens
 
-### `/`: Home (`src/App.tsx`)
+### `/` — Home (`src/App.tsx`)
 
 Fixed translucent header (`bg-white/10 backdrop-blur-sm`) with the shield logo
 and the title **ابدأ الوقاية**, plus nav buttons الكشف and تواصل معنا.
@@ -499,12 +499,12 @@ Entrance animations from `index.css`: `animate-slideDown` (hero),
 
 Routes: `/` → Home, `/screening` → Screening, `/contact` → Contact.
 
-### `/screening`: the main screen (`src/pages/Screening.tsx`)
+### `/screening` — the main screen (`src/pages/Screening.tsx`)
 
 Single form, `max-w-2xl`, on the same gradient. A full-screen spinner overlay
 while loading.
 
-**Section 1: المعلومات الأساسية**
+**Section 1 — المعلومات الأساسية**
 - `تاريخ الميلاد` via the custom `DatePicker`. Once set, show
   `العمر: {years} سنة و {months} شهر و {days} يوم` in teal.
 - `الجنس` select: ذكر / أنثى.
@@ -515,8 +515,8 @@ while loading.
   instead of 25/30, and a note states the cut-point and whether the reader is
   above or below it. If only one of height/weight is filled, prompt for both.
 
-**Section 2: بيانات إضافية** (rendered only when age ≥ 13 **and** sex is chosen)
-- `هل تدخن؟`: نعم، مدخن حاليًا / سابقاً، وقد أقلعت / لا، لم أدخن مطلقًا.
+**Section 2 — بيانات إضافية** (rendered only when age ≥ 13 **and** sex is chosen)
+- `هل تدخن؟` — نعم، مدخن حاليًا / سابقاً، وقد أقلعت / لا، لم أدخن مطلقًا.
 - If age ≥ 18 and female: `هل أنتِ حامل؟`.
 
 The pack-years and years-since-quit inputs are **removed**: their only consumer
@@ -528,21 +528,21 @@ The **13** threshold is deliberate: PrEP (#6) and syphilis screening (#13) both
 start at 13, and gating the risk questions at 18 would leave a 14-year-old
 holding cards that ask for information the form never offered.
 
-**Section 3 (عوامل الخطر** (same visibility condition)) checkbox groups:
+**Section 3 — عوامل الخطر** (same visibility condition) — checkbox groups:
 - أمراض القلب والأوعية الدموية: `hypertension`, `diabetes`, `dyslipidemia`,
   `family_history_cvd`, `family_history_diabetes`.
 - عوامل خطر أخرى: `increased_risk_hiv`, `increased_risk_sti`.
 - خطط قادمة (MOH-specific gates): `planning_marriage` (أنوي الزواج قريبًا),
   `planning_hajj_umrah` (أنوي أداء الحج أو العمرة). These two are not health
-  risks: group and label them as plans, not as diseases.
-- صحة المرأة (female only): `postmenopausal` (بلغتُ سن اليأس), included only if
+  risks — group and label them as plans, not as diseases.
+- صحة المرأة (female only): `postmenopausal` (بلغتُ سن اليأس) — include only if
   MOH M13 survives verification.
 
 Every checkbox must be traceable to a `requires`/`excludes` key that some record
 in the shipped dataset actually uses. A checkbox with no consumer is asking a
 stranger for a health fact for nothing; delete it.
 
-**Submit**: button labelled **فحص**, disabled without a birth date or sex; a
+**Submit** — button labelled **فحص**, disabled without a birth date or sex; a
 hint appears if a birth date is set but sex is not.
 
 On submit, in order:
@@ -558,7 +558,7 @@ On submit, in order:
 6. On any error: clear results, keep them hidden, and show
    `تعذّر تحميل التوصيات. يرجى التحقق من الاتصال والمحاولة مرة أخرى.`
 
-**Results**: heading التوصيات المناسبة لك plus the disclaimer, which now names
+**Results** — heading التوصيات المناسبة لك plus the disclaimer, which now names
 both sources: the recommendations come from وزارة الصحة السعودية and from
 USPSTF Grade A guidance, and do not replace consulting a physician. Then the
 `تنطبق عليك (n)` section and the `قد تنطبق عليك (n)` section (the latter prefaced
@@ -566,15 +566,15 @@ by a note that these depend on unanswered questions). An empty match set shows
 an info panel, not a blank area.
 
 **Card anatomy** (teal border for eligible, amber for conditional):
-1. Title = `service` (fallback `population`). **No badge**: no grade pill, no
+1. Title = `service` (fallback `population`). **No badge** — no grade pill, no
    source pill. Every card in the app is high-certainty guidance, so a badge
    would carry no information and would only compete with the service name for
    attention. Source belongs in step 6, where a reader who wants provenance
    goes looking for it.
 2. Tone-coloured measurement tiles (label, big value, optional hint).
-3. `لماذا تظهر لك هذه التوصية؟`: the `reasons` list with check icons
+3. `لماذا تظهر لك هذه التوصية؟` — the `reasons` list with check icons
    (eligible cards only).
-4. `نحتاج معلومات إضافية`: amber panel naming the missing facts through
+4. `نحتاج معلومات إضافية` — amber panel naming the missing facts through
    `MISSING_FACT_LABEL` (conditional cards only).
 5. The `action` line with a stethoscope icon.
 6. Collapsed `<details>` labelled `النص الرسمي للتوصية`, containing
@@ -584,7 +584,7 @@ an info panel, not a blank area.
    `المصدر: {SOURCE_LABEL[rec.source]}` → `rec.url`, `target="_blank"`,
    `rel="noopener noreferrer"`.
 
-### `/contact`: Contact (`src/pages/Contact.tsx`)
+### `/contact` — Contact (`src/pages/Contact.tsx`)
 
 Email + message form on the same gradient. On submit it inserts into the
 Supabase `contact_messages` table **and** posts a plain-text summary to the
@@ -601,7 +601,7 @@ shows an Arabic success or failure banner.
 ## 7. `DatePicker` (`src/components/DatePicker.tsx`)
 
 Birth-date entry with **both** Gregorian (ميلادي) and Hijri (هجري) calendars,
-via three native `<select>`s (year, month, day) rather than a calendar popup,
+via three native `<select>`s — year, month, day — rather than a calendar popup,
 because a birth date decades in the past is faster to pick from dropdowns.
 
 - A two-button segmented toggle switches calendar type; the displayed parts are
@@ -617,12 +617,12 @@ because a birth date decades in the past is faster to pick from dropdowns.
   longer exists.
 - The `Date` is built **from the three parts only**, parsed with an explicit
   format and normalised with `startOf('day')`. Never mutate `moment()` (today)
-  to build it: that leaks today's time and can roll the date over when today's
+  to build it — that leaks today's time and can roll the date over when today's
   day-of-month does not exist in the target month.
 
 ---
 
-## 8. Persistence: `src/lib/supabase.ts` + migration
+## 8. Persistence — `src/lib/supabase.ts` + migration
 
 The client is defensive by design: it starts as an in-memory **mock**, then
 tries to upgrade to a real Supabase client in the background. If the env vars
@@ -630,7 +630,7 @@ are missing, the host is unreachable, or an insert hits a network error, it
 silently degrades to the mock so the screening flow never breaks. Insert results
 are always returned as a structured `{ data, error }` rather than throwing.
 
-The screening insert also races against a 3-second timeout: the user's results
+The screening insert also races against a 3-second timeout — the user's results
 are never held up by analytics storage.
 
 Row shape written to `screening_submissions`: `birth_date`, `birth_date_type`,
@@ -644,7 +644,7 @@ Row shape written to `screening_submissions`: `birth_date`, `birth_date_type`,
 table with `BIGSERIAL` id and `created_at DEFAULT NOW()`, enables RLS, and adds
 two policies: anonymous `INSERT WITH CHECK (true)` and `SELECT USING (true)`.
 The migration still carries several unused legacy columns
-(`last_period_date`, `mental_health`, `medical_history`, `dental_health`, …) -
+(`last_period_date`, `mental_health`, `medical_history`, `dental_health`, …) —
 drop them in a clean rebuild, along with `pack_years` / `years_since_quit` if
 they were ever added. A rebuild must add a `source` column or keep source inside
 the `recommendations` JSONB.
@@ -664,14 +664,14 @@ VITE_TELEGRAM_CHAT_ID=
 
 ---
 
-## 9. Analytics: `src/utils/analytics.ts`
+## 9. Analytics — `src/utils/analytics.ts`
 
 Umami cloud, loaded as a deferred CDN script in `index.html`
 (`https://cloud.umami.is/script.js` with a `data-website-id`). Page views are
 automatic; the only custom event is `screening_click`, fired when فحص is
 pressed.
 
-The `track()` wrapper must swallow every failure: `window.umami` may be absent
+The `track()` wrapper must swallow every failure — `window.umami` may be absent
 because of an ad blocker, a still-downloading script, or no network. **Never
 pass health answers or anything identifying**: event names and coarse counts
 only.
@@ -688,7 +688,7 @@ only.
   `select` aligns right; `.markdown-content` lists get right padding.
 - `src/pages/Screening.css` holds card/markdown/`react-multi-date-picker`
   overrides. Its header documents the removed `text-align: right !important`
-  rules: those fought the centred date dropdowns and centred headings. Do not
+  rules — those fought the centred date dropdowns and centred headings. Do not
   reintroduce blanket `!important` alignment.
 - Palette: purple→teal gradient background, glassmorphism surfaces
   (`bg-white/10`, `border-white/10`, `backdrop-blur`), teal accents
@@ -697,22 +697,22 @@ only.
 
 ---
 
-## 11. Tests: `src/utils/recommendationEngine.test.ts`
+## 11. Tests — `src/utils/recommendationEngine.test.ts`
 
 Node's built-in runner, executed straight from TypeScript via
 `node --experimental-strip-types --test`. They load the **real**
 `public/recommendations.json`, so they are as much data validation as unit
 tests. Fixed `today` values are passed in so no test depends on the wall clock.
 
-The properties they lock down, all of which must be reproduced:
+The properties they lock down — reproduce all of them:
 
 - **Source integrity** (new, and the most important group):
   - every record has a `source` of `moh` or `uspstf_a`, and nothing else;
-  - **no record with `source: 'uspstf_a'` has a grade other than `A`**: this is
+  - **no record with `source: 'uspstf_a'` has a grade other than `A`** — this is
     the test that keeps B/C creep out of the dataset;
   - every `moh` record has a non-empty `url` and a `criteria.note` that
     cites where its band came from;
-  - the `uspstf_a` set is exactly the 12 ids in §4.1: no additions.
+  - the `uspstf_a` set is exactly the 12 ids in §4.1 — no additions.
 - **MOH precedence**: for every topic carried by both sources, and for every
   profile that matches both, the MOH record is the one returned. In particular a
   45-year-old gets the MOH colorectal record, not USPSTF #26, even though #26
@@ -759,7 +759,7 @@ keep them passing against a dataset that no longer contains their subjects.
    that only existed for them (see the retired-facts list in §4.3).
 3. Delete the three `criteria`-less copies of `recommendations.json` outside
    `public/`.
-4. Delete `src/utils/translations.ts`: an unused EN→AR phrase map from an
+4. Delete `src/utils/translations.ts` — an unused EN→AR phrase map from an
    earlier approach that translated recommendation prose at runtime. The dataset
    is now pre-translated.
 5. Move the Telegram call server-side; stop shipping the bot token to the
@@ -767,7 +767,7 @@ keep them passing against a dataset that no longer contains their subjects.
 6. Drop the `SELECT` RLS policy on `screening_submissions`; record `source`
    instead of `grade` and remove the unused legacy columns.
 7. Home and Contact navigate with `window.location.href` in a few places, which
-   forces a full reload inside a SPA: use the router consistently.
+   forces a full reload inside a SPA — use the router consistently.
 8. `src/lib/supabase.ts` is typed with `any` throughout and re-creates a mock
    client on each fallback insert; it deserves a rewrite with real types.
 
